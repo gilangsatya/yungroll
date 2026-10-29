@@ -180,7 +180,7 @@ async function api(req,env,ctx,path,url){
  if(path==='/api/security/config'&&req.method==='GET')return json({turnstileEnabled:Boolean(env.TURNSTILE_SITE_KEY&&env.TURNSTILE_SECRET_KEY),siteKey:env.TURNSTILE_SITE_KEY||null});
  if(path==='/api/health'&&req.method==='GET')return json({ok:true,version:'YUNGROLL v10.4 Cloudflare TEST',mode:'SANDBOX ONLY',db:'D1',photos:'R2',midtransSandboxConfigured:midtransConfigured(env),biteshipConfigured:Boolean(env.BITESHIP_API_KEY&&!env.BITESHIP_API_KEY.startsWith('ISI_')),resendConfigured:emailConfig(env).missing.indexOf('RESEND_API_KEY')===-1,emailEnabled:env.ENABLE_SANDBOX_EMAIL==='true',emailReady:emailConfig(env).ready});
  if(path==='/api/catalog/products'&&req.method==='GET')return json({success:true,products:await listProducts(env)});
- if(path==='/api/midtrans/config'&&req.method==='GET')return json({success:true,sandbox:true,configured:midtransConfigured(env),clientKey:midtransConfigured(env)?env.MIDTRANS_CLIENT_KEY:null,snapScript:'https://app.sandbox.midtrans.com/snap/snap.js',testAmount:10000});
+ if(path==='/api/midtrans/config'&&req.method==='GET')return json({success:true,sandbox:true,configured:midtransConfigured(env),clientKey:midtransConfigured(env)?env.MIDTRANS_CLIENT_KEY:null,snapScript:'https://app.sandbox.midtrans.com/snap/snap.js'});
  if(path==='/api/biteship/check'&&req.method==='GET'){await limit(req,env,'biteship-check',8);const d=await biteship(env,'/v1/couriers');const a=Array.isArray(d.couriers)?d.couriers:[];return json({success:true,message:'Biteship merespons.',availableServiceCount:a.length,sampleServices:a.slice(0,5).map(x=>({courierName:x.courier_name,courierCode:x.courier_code,serviceName:x.courier_service_name}))});}
  if(path==='/api/areas'&&req.method==='GET'){
   await limit(req,env,'areas',35);const q=(url.searchParams.get('q')||'').trim();if(q.length<3||q.length>100)throw err('Ketik nama wilayah/kode pos 3–100 karakter.');
@@ -198,13 +198,6 @@ async function api(req,env,ctx,path,url){
   const prices=(d.pricing||[]).map((r,i)=>({courierName:String(r.courier_name||'Kurir'),courierCode:String(r.courier_code||''),serviceName:String(r.courier_service_name||r.service_name||'Layanan'),serviceCode:String(r.courier_service_code||''),duration:String(r.duration||''),price:Number(r.price)})).filter(r=>Number.isSafeInteger(r.price)&&r.price>=1000&&!/jtr|cargo|truck|heavy/i.test(r.serviceCode+' '+r.serviceName)).sort((a,b)=>a.price-b.price).slice(0,15);
   const pricing=[];for(const r of prices){const quoteId=id();await env.DB.prepare('INSERT INTO shipping_quotes(id,product_id,destination_area_id,price,service_name,expires_at) VALUES(?,?,?,?,?,?)').bind(quoteId,p.id,dest,r.price,r.courierName+' '+r.serviceName,epoch()+180000).run();pricing.push({...r,quoteId});}
   return json({success:true,pricing,quoteMeta:{quantity:1,productId:p.id,destinationAreaId:dest,notAnOrder:true}});
- }
- if(path==='/api/midtrans/create-test'&&req.method==='POST'){
-  requireSameOrigin(req);await limit(req,env,'midtrans-test',6);if(env.ENABLE_TEST_PAYMENT!=='true')throw err('Transaksi tes dinonaktifkan.',403);
-  const orderId='YR-TEST-'+crypto.randomUUID().replace(/-/g,'').slice(0,20),amount=10000;
-  const snap=await createSnap(env,orderId,amount,[{id:'test',price:amount,name:'YUNGROLL Sandbox Test'}]);
-  await env.DB.prepare('INSERT INTO orders(order_id,kind,amount,status,created_at,updated_at) VALUES(?,?,?,?,?,?)').bind(orderId,'test',amount,'pending',now(),now()).run();
-  return json({success:true,orderId,amount,...snap},201);
  }
  if(path==='/api/midtrans/create-checkout'&&req.method==='POST'){
   requireSameOrigin(req);await limit(req,env,'midtrans-checkout',8);if(env.ENABLE_TEST_PAYMENT!=='true')throw err('Checkout uji sedang dinonaktifkan.',403);

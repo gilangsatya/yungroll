@@ -53,7 +53,7 @@
     const p=products.find(v=>v.id===params.get('product'));
     const card=$('#checkoutProduct'),subtotal=$('#summarySubtotal'),shipping=$('#summaryShipping'),total=$('#summaryTotal');
     const area=$('#areaSearch'),results=$('#areaList'),areaStatus=$('#areaStatus'),resultBox=$('#shippingResult'),getRates=$('#getRates');
-    const payBtn=$('#payWithMidtrans'),testBtn=$('#sandboxTestPayment'),message=$('#paymentStatus'),configMessage=$('#sandboxConfigStatus');
+    const payBtn=$('#payWithMidtrans'),message=$('#paymentStatus'),configMessage=$('#sandboxConfigStatus');
     let selectedArea=null,selectedRate=null,searchTimer=0,searchSeq=0,rateSeq=0,working=false,sandboxReady=false,lastOrder=null;
     let cooldownUntil=0,cooldownTimer=null;
     const lastOrderKey='yr-sandbox-last-order-v9-2';
@@ -72,7 +72,7 @@
       if(!contentType.includes('application/json'))throw Error('Server YUNGROLL tidak memberikan respons JSON. Buka website lewat server Wrangler/Cloudflare, jangan file://.');
       const data=await response.json();if(!response.ok||data.success===false){const err=new Error(data.error||`Kesalahan server HTTP ${response.status}`);err.reason=data.reason||'';err.retryAfterSec=Number(data.retryAfterSec)||0;err.providerCode=data.code||'';throw err;}return data;
     }
-    const updateButtons=()=>{const cooling=Date.now()<cooldownUntil;payBtn.disabled=working||cooling||!sandboxReady||!p||p.status!=='Ready'||!selectedArea||!selectedRate;testBtn.disabled=working||cooling||!sandboxReady;};
+    const updateButtons=()=>{const cooling=Date.now()<cooldownUntil;payBtn.disabled=working||cooling||!sandboxReady||!p||p.status!=='Ready'||!selectedArea||!selectedRate;};
     function setCooldown(seconds){
       cooldownUntil=Date.now()+Math.min(3600,Math.max(1,Math.ceil(seconds)))*1000;
       if(cooldownTimer)clearInterval(cooldownTimer);
@@ -185,7 +185,6 @@
       startPayment('/api/midtrans/create-checkout',{productId:p.id,destinationAreaId:selectedArea.id,shippingQuoteId:selectedRate.quoteId,
         name:String(fd.get('name')||''),phone:String(fd.get('phone')||''),email:String(fd.get('email')||''),emailConfirm:String(fd.get('emailConfirm')||''),address:String(fd.get('address')||''),turnstileToken:window.yrTurnstileToken||''});
     });
-    testBtn?.addEventListener('click',()=>startPayment('/api/midtrans/create-test',{}));
     fetch('/api/security/config',{cache:'no-store'}).then(r=>r.json()).then(cfg=>{
       if(!cfg.turnstileEnabled||!cfg.siteKey)return;
       const mount=$('#turnstileMount');mount.hidden=false;

@@ -319,10 +319,7 @@ body[data-theme="flash"] .flash-caption,body[data-theme="flash"] .hero-footnote{
 
 /* Midtrans Sandbox v9.1: checkout extension only — visual system unchanged. */
 .sandbox-callout{padding:12px 15px;border-left:3px solid #b32123;background:#f9e8e6;color:#81272b!important;font-weight:700;font-size:11px!important}
-.sandbox-only-test{margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
-.sandbox-only-test strong{font-size:13px}.sandbox-only-test p{font-size:12px;color:var(--muted);line-height:1.65;max-width:520px}
-.sandbox-only-test .outline-link{background:transparent;cursor:pointer;font:700 12px var(--sans);margin-top:6px}
-#payWithMidtrans:disabled,#sandboxTestPayment:disabled{opacity:.45;cursor:not-allowed}
+#payWithMidtrans:disabled{opacity:.45;cursor:not-allowed}
 .payment-status{font:500 12px/1.7 var(--sans);padding:12px 0;overflow-wrap:anywhere}
 .payment-status.payment-ok{color:#225b36}.payment-status.payment-error{color:#a52727}.payment-status.payment-pending{color:#74531c}
 #checkPaymentStatus{margin-top:8px;background:transparent;cursor:pointer;border:1px solid var(--line);padding:12px}
