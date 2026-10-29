@@ -1,0 +1,66 @@
+# CLAUDE.md
+
+## Tujuan
+YUNGROLL: website bisnis digicam (katalog, checkout, rental informatif) di Cloudflare Workers. Sumber terbaru yang diketahui adalah **v10.4.3**. Pertahankan desain **Flash Editorial** dan kerjakan secara bertahap. Pembayaran memakai **Midtrans Sandbox**, ongkir Biteship, receipt email Resend, dan tautan WhatsApp. Domain: **yungroll.com** (dua huruf L).
+
+## Dokumen rujukan
+Baca hanya yang relevan dengan tugas, lalu periksa file sumber sebenarnya sebelum mengedit:
+- `docs/00_MASTER_HANDOFF.md`: titik awal
+- `docs/CURRENT_SNAPSHOT.md`: status terkini dan bukti tes
+- `docs/DECISION_LOG.md`: keputusan dan isu terbuka
+- `docs/WEBSITE_CODE_HANDOFF.md`: setup, integrasi, alur receipt, catatan production
+- `docs/UI_UX_BASELINE.md`: aturan UI
+
+Semua sudah ada di `docs/`, bersama changelog v10.2 sampai v10.4.3, `TESTING_CHECKLIST.md`, dan draf SRS (`.docx`).
+
+## Struktur Folder
+```
+YUNGROLL/
+├── src/            # worker.js (API, admin, integrasi), core.js (template email), rentals.js, seed-cameras.json
+├── public/         # halaman toko + admin (index, shop, camera, checkout, rent, gallery, guide, flash, admin*), site.js, assets/
+├── tests/          # 7 file *.test.js (node:test, memakai mock)
+├── migrations/     # 0001_schema.sql, 0002_demo_seed.sql (D1)
+├── scripts/        # local-config.mjs (config:init, config:check)
+├── docs/           # handoff, snapshot, decision log, changelog, SRS
+├── package.json, wrangler.jsonc, .dev.vars.example
+└── 01/02/03_*.cmd  # setup, jalankan, uji kode (Windows)
+```
+Belum ada `node_modules` (jalankan `npm install` sebelum `npm run dev`; `check` dan `test` tidak memerlukannya).
+
+## Teknologi
+- HTML/CSS/JS vanilla, Cloudflare Workers + Static Assets, D1 (`env.DB`), R2 (`env.PHOTOS`)
+- Integrasi: Biteship, Midtrans Sandbox, Resend, tautan WhatsApp
+- `worker.js` ditulis padat (satu baris per fungsi). Ikuti gaya itu, jangan memformat ulang file.
+
+## Wajib Dipatuhi
+1. Jangan membaca, mencetak, menyalin, atau merangkum isi `.dev.vars`, `.env`, atau `.wrangler/state`. Jangan meminta rahasia. Sebut nama variabel environment saja.
+2. Jangan commit rahasia atau menaruhnya di dokumen, prompt, screenshot, atau ZIP.
+3. Produk demo/seed bukan stok nyata.
+4. Rental hanya informatif di MVP. Jangan menambah booking/pembayaran otomatis tanpa persetujuan eksplisit.
+5. Midtrans = Sandbox (kunci berawalan `SB-Mid-`). Jangan mengklaim siap Production.
+6. Tes mock/unit tidak membuktikan Biteship live, Inbox delivery, webhook publik, kompatibilitas browser/perangkat, atau kesiapan Production.
+7. Pertahankan ID use case SRS **YGR-001 sampai YGR-009**.
+8. Patch kecil dan terarah. Jangan mendesain ulang Flash Editorial atau mengubah scope/skema tanpa menjelaskan dampaknya dan meminta persetujuan untuk perubahan besar.
+9. Jalankan `npm run check` dan `npm test` bila tersedia. Laporkan persis apa yang dijalankan dan hasil sebenarnya.
+10. Periksa interaksi nyata, validasi, aksesibilitas, dan kondisi gagal. Tampilan yang terlihat bukan bukti fungsi.
+
+## Aturan Kode
+- Rute tulis admin wajib `requireAdmin(req, env, true)` (sesi + CSRF + same-origin). Pertahankan `security()` dan `limit()`.
+- Verifikasi nominal dan status pembayaran lewat Midtrans server-to-server (`getMidtransStatus`), bukan data klien.
+- Status pembayaran dan status receipt terpisah. Resend `accepted` tidak menjamin sampai ke Inbox. Receipt tidak boleh terkirim ganda (`idempotencyKey`, `receipt_status`).
+- Error ke pengguna lewat `err(...)`/`safeError`, bahasa Indonesia, tanpa detail internal untuk status 5xx.
+- Editor produk: brand, model/unit, harga IDR, status, deskripsi kondisi, foto; maks 4 MiB/file; JPG/JPEG/PNG/WebP.
+- Komentar dan teks tampilan memakai bahasa Indonesia.
+- Setelah mengubah JS: `node --check <file>`, lalu `node --test tests/`. Perubahan email/receipt perlu tes baru dan catatan di `docs/`.
+
+## Cara Menjalankan (setelah `package.json` tersedia)
+- Setup sekali: `01_SETUP_LOKAL.cmd`. Jalankan: `02_JALANKAN_WEBSITE.cmd` atau `npm run dev` (bukan `npm dev`).
+- Lokal: `http://127.0.0.1:8787`, admin: `/admin-login.html`.
+
+## Gaya Respons
+Bahasa Indonesia ringkas. Pisahkan fakta, asumsi, saran, dan keputusan yang sudah dikonfirmasi.
+
+## Status
+- Terverifikasi 2026-10-29 setelah penggabungan v10.4.3: `npm run check` exit 0, `npm test` lulus 51/51 (mock, bukan layanan live). Pesan "endpoint failed ... 403" di output tes berasal dari tes penolakan yang memang diharapkan.
+- Kesiapan Production belum diverifikasi.
+- Repo git baru diinisialisasi, belum ada commit.

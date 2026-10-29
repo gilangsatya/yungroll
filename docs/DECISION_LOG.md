@@ -1,0 +1,149 @@
+# DECISION LOG --- YUNGROLL & MUSKETEERS
+
+Tanggal snapshot: 29 Oktober 2026. Keputusan yang belum dikonfirmasi
+secara eksplisit ditandai sebagai usulan atau isu terbuka.
+
+  --------------------------------------------------------------------------------
+  ID                Keputusan/konteks     Status               Implikasi
+  ----------------- --------------------- -------------------- -------------------
+  D-001             Brand ditulis         Confirmed, sumber    Gunakan
+                    **YUNGROLL**; domain  terbaru              `yungroll.com`;
+                    yang dimiliki adalah                       jangan mengulang
+                    `yungroll.com`. Arsip                      typo domain lama.
+                    lama pernah menulis                        
+                    `yungrol.com`.                             
+
+  D-002             Website mendukung     Confirmed            Fakta bisnis
+                    bisnis nyata                               disatukan, format
+                    sekaligus RPL, MPTI,                       deliverable tetap
+                    TPDB.                                      per mata kuliah.
+
+  D-003             Pengembangan          Confirmed            Scope dan estimasi
+                    dilakukan oleh satu                        harus realistis;
+                    developer;                                 jangan mengarang
+                    "Musketeers" adalah                        tim aktif/rapat.
+                    label proyek                               
+                    akademik.                                  
+
+  D-004             Scope SRS saat ini    Confirmed in latest  Jangan mengubah
+                    mencakup 9 use case   SRS                  ID/nama use case
+                    YGR-001--YGR-009.                          tanpa alasan dan
+                                                               sinkronisasi
+                                                               dokumen.
+
+  D-005             Rental hanya          Confirmed            Jangan menambahkan
+                    informasi/ketentuan                        kalender booking
+                    dan kontak; tidak ada                      seolah jadwal
+                    booking atau                               nyata.
+                    pembayaran rental                          
+                    otomatis pada MVP.                         
+
+  D-006             Target stack:         Confirmed as         Jangan menyebut
+                    HTML/CSS/JS,          target/source-code   semua integrasi
+                    Cloudflare Workers +  architecture         sudah diuji live.
+                    Static Assets, D1,                         
+                    R2; Biteship,                              
+                    Midtrans, Resend,                          
+                    WhatsApp.                                  
+
+  D-007             Baseline visual yang  Confirmed            Pertahankan desain
+                    dipilih adalah                             terakhir; jangan
+                    **Flash Editorial**.                       mengganti dengan
+                                                               desain retro-kartun
+                                                               atau redesign
+                                                               generik tanpa
+                                                               diminta.
+
+  D-008             Redesign alternatif   Confirmed user       Fokus pada
+                    yang dihasilkan       feedback             perbaikan terukur
+                    sebelumnya dinilai                         pada desain
+                    jelek dan ditolak                          terpilih, bukan
+                    pengguna.                                  mengganti konsep.
+
+  D-009             Editor produk harus   Confirmed, v10.4.3   Jangan menambahkan
+                    simpel: Merek,                             kembali kategori,
+                    Model/Unit, Harga                          memory card,
+                    jual IDR, Status,                          resolusi, LCD tanpa
+                    Deskripsi kondisi,                         permintaan.
+                    foto.                                      
+
+  D-010             Batas foto maksimum 4 Confirmed in v10.4.3 Preview bukan
+                    MiB per file, preview README/tests         berarti foto sudah
+                    lokal sebelum upload,                      tersimpan; upload
+                    JPG/JPEG/PNG/WebP.                         terjadi saat
+                                                               Simpan. HEIC perlu
+                                                               dikonversi.
+
+  D-011             Pembayaran website    Confirmed in source  Jangan memakai
+                    saat ini menggunakan  code                 transaksi uang
+                    Midtrans Sandbox.                          sungguhan atau
+                                                               menyebut Production
+                                                               aktif.
+
+  D-012             Receipt Resend        Required behavior;   `accepted` bukan
+                    dikirim setelah       live delivery        bukti Inbox. Cek
+                    backend memverifikasi unverified           Resend dashboard
+                    status pembayaran.                         dan domain sender.
+
+  D-013             Tombol Uji Midtrans   Confirmed in         Tes receipt wajib
+                    Rp10.000 hanya        README/source        lewat checkout
+                    menguji koneksi dan                        kamera lengkap
+                    tidak memicu receipt                       dengan email buyer.
+                    pembelian.                                 
+
+  D-014             Template SRS dosen    Confirmed user       Jangan mengubah
+                    harus diikuti persis. preference for SRS   format lain dari
+                    Untuk Bab 1, pengguna formatting           template. Periksa
+                    menegaskan format                          lagi heading/daftar
+                    subbagian `a.1`,                           isi sebelum
+                    `a.2`, `a.3`, `a.4`;                       menyerahkan.
+                    teks hitam dan tidak                       
+                    italic; jangan                             
+                    terlalu menjorok ke                        
+                    kanan.                                     
+
+  D-015             Judul tujuan dalam    Requested in         SRS generated copy
+                    SRS diminta menjadi   conversation; full   masih memiliki
+                    "Tujuan bagi Klien    consistency still    kalimat pembuka
+                    (YUNGROLL)" dan       needs review         "Pemilik YUNGROLL";
+                    "Tujuan bagi Tim                           cek konsistensi
+                    Musketeers".                               istilah sebelum
+                                                               final.
+
+  D-016             Tahap MPTI dikerjakan Current stage per    Jangan mendahului
+                    bertahap; terakhir    user                 CPM/network atau
+                    pengguna menyatakan                        tahap lain kecuali
+                    sedang pada manajemen                      diminta/diarahkan
+                    risiko.                                    dosen.
+
+  D-017             Dua risiko per        Current MPTI work    Pertahankan
+                    subaktivitas WBS pada scope                struktur template
+                    kegiatan 1 dan 2.                          dosen; tidak
+                                                               berarti risiko
+                                                               seluruh sprint
+                                                               sudah dikerjakan.
+
+  D-018             Jawaban harus hemat   Confirmed preference Hindari
+                    token, minim revisi,                       pengulangan, banyak
+                    langsung ke inti.                          alternatif, dan
+                                                               generate ulang
+                                                               total bila patch
+                                                               cukup.
+  --------------------------------------------------------------------------------
+
+## Konflik/hal terbuka yang tidak boleh diputuskan diam-diam
+
+1.  SRS sumber menyebut tujuan "Pemilik YUNGROLL" pada kalimat
+    pengantar, sedangkan subheading sudah diminta menjadi "Klien
+    (YUNGROLL)". Sinkronkan dengan format dosen.
+2.  Bagian 2.5 pada SRS sumber berisi delapan batasan a--h; percakapan
+    kemudian membahas versi ringkas enam poin. Belum ada bukti bahwa
+    versi enam poin sudah menggantikan isi di file final.
+3.  Project Tracking minggu 3 dan 5 memiliki status/output yang tidak
+    selaras; konfirmasi progres aktual sebelum memperbaiki.
+4.  Milestone mencantumkan 8 minggu efektif dan rentang kalender minggu
+    1--12 dengan penyesuaian UTS; pertahankan konteks ini, jangan
+    menyamakan kedua skala.
+5.  TPDB belum memiliki sumber resmi dalam paket saat ini.
+6.  Tidak ada bukti email receipt telah benar-benar masuk Inbox atau
+    website sudah Production.

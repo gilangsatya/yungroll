@@ -1,0 +1,48 @@
+YUNGROLL v10.4.3 — FLASH EDITORIAL + PRODUCT EDITOR + EMAIL RECEIPT (SANDBOX)
+======================================================
+
+FOLDER INI SUDAH FLAT: tidak ada folder proyek kedua.
+PENTING: JANGAN BAGIKAN .dev.vars KE SIAPA PUN.
+
+PERTAMA KALI (FOLDER BARU):
+1. Ekstrak seluruh ZIP, buka folder ini dalam VS Code.
+2. Klik dua kali 01_SETUP_LOKAL.cmd, kalau diminta konfirmasi migrasi ketik Y.
+3. Buka .dev.vars (bukan .dev.vars.example) dan isi ADMIN_PASSWORD minimal 10 karakter.
+4. Untuk testing email, pada file .dev.vars yang SAMA isi:
+   - RESEND_API_KEY
+   - ENABLE_SANDBOX_EMAIL=true
+   - RECEIPT_FROM=YUNGROLL <onboarding@resend.dev> (untuk tes ke email akun Resend SENDIRI)
+   - YUNGROLL_WA_NUMBER=628xxxxxxxxxx (nomor asli, tanpa +)
+   Setelah domain yungroll.com VERIFIED di Resend, ganti pengirim menjadi:
+   RECEIPT_FROM=YUNGROLL <receipt@yungroll.com>
+5. Klik dua kali 02_JALANKAN_WEBSITE.cmd.
+
+RUTIN HARIAN:
+Cukup jalankan 02_JALANKAN_WEBSITE.cmd saja, biarkan terminal tetap terbuka.
+
+ALAMAT:
+  WEBSITE: http://127.0.0.1:8787
+  ADMIN:   http://127.0.0.1:8787/admin-login.html
+  Email:   LOGIN ADMIN > klik 'Uji Email' di bagian atas.
+
+TESTING RECEIPT:
+- Tes A: tombol Kirim email percobaan TANPA checkout
+- Tes B: checkout kamera DEMO, bayar Midtrans SANDBOX, cek status di Midtrans
+- Bila receipt belum muncul, Admin > Pesanan & receipt > Verifikasi Midtrans & cek receipt
+- Tombol Rp10.000 hanya tes Midtrans, TIDAK mengirim receipt pembeli.
+
+DATABASE LOKAL v10.3:
+Data tidak otomatis pindah ke v10.4. Backup & salin .wrangler/state secara manual
+saat kedua server mati; petunjuk ada di README.md.
+
+MASIH TEST/SANDBOX: bukan untuk menerima pembayaran pelanggan nyata.
+Tes kode tanpa email nyata: 03_UJI_KODE_OTOMATIS.cmd
+
+READ FULL INSTRUCTIONS: README.md
+
+EDITOR PRODUK v10.4.3:
+- Form ringkas: Merek, Model/Unit, Harga (IDR), Status, Deskripsi kondisi lengkap.
+- Kategori, memory card, resolusi, dan spesifikasi LCD dihilangkan dari editor/detail publik.
+- Preview foto langsung muncul saat file dipilih; foto diunggah saat tombol Simpan ditekan.
+- Batas 4 MiB per file foto, format JPG/PNG/WebP. Maksimal 4 foto kondisi dan 6 hasil jepretan.
+- Harga masukkan angka tanpa titik, mis. 2350000.

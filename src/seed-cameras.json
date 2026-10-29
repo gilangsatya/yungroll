@@ -1,0 +1,138 @@
+[
+  {
+    "id": "a620-silver-01",
+    "brand": "Canon",
+    "model": "PowerShot A620",
+    "price": 2350000,
+    "status": "Ready",
+    "category": "Pocket classic",
+    "mp": "7.1 MP",
+    "lcd": "2.0 inci",
+    "memory": "SD",
+    "img": "product-canon-float.png",
+    "shots": [
+      "photo-coast.svg",
+      "photo-sunset.svg",
+      "photo-portrait.svg"
+    ],
+    "condition": "Detail kondisi fisik, fungsi LCD, lensa, tombol, flash, serta kelengkapan unit akan dicantumkan di sini."
+  },
+  {
+    "id": "w810-black-01",
+    "brand": "Sony",
+    "model": "Cyber-shot DSC-W810",
+    "price": 1750000,
+    "status": "On hold",
+    "category": "Everyday zoom",
+    "mp": "20.1 MP",
+    "lcd": "2.7 inci",
+    "memory": "SD",
+    "img": "product-sony-float.png",
+    "shots": [
+      "photo-street.svg",
+      "photo-coast.svg"
+    ],
+    "condition": "Informasi kondisi bodi, lensa, layar, dan kelengkapan unit akan dicantumkan di sini."
+  },
+  {
+    "id": "f710-silver-01",
+    "brand": "Fujifilm",
+    "model": "FinePix F710",
+    "price": 1950000,
+    "status": "Sold",
+    "category": "Classic zoom",
+    "mp": "6.3 MP",
+    "lcd": "2.1 inci",
+    "memory": "xD",
+    "img": "product-fuji-float.png",
+    "shots": [
+      "photo-sunset.svg"
+    ],
+    "condition": "Informasi kondisi unit tidak tersedia."
+  },
+  {
+    "id": "s200-silver-01",
+    "brand": "Nikon",
+    "model": "COOLPIX S200",
+    "price": 1650000,
+    "status": "Ready",
+    "category": "Slim & simple",
+    "mp": "7.1 MP",
+    "lcd": "2.5 inci",
+    "memory": "SD",
+    "img": "product-nikon-float.png",
+    "shots": [
+      "photo-flower.svg",
+      "photo-portrait.svg",
+      "photo-street.svg"
+    ],
+    "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini."
+  },
+  {
+    "id": "a620-silver-02",
+    "brand": "Canon",
+    "model": "PowerShot A620 / Unit 02",
+    "price": 2190000,
+    "status": "Ready",
+    "category": "Pocket classic",
+    "mp": "7.1 MP",
+    "lcd": "2.0 inci",
+    "memory": "SD",
+    "img": "product-canon-float.png",
+    "shots": [
+      "photo-portrait.svg",
+      "photo-flower.svg"
+    ],
+    "condition": "Informasi kondisi bodi, layar, lensa, dan fungsi kamera akan dicantumkan di sini."
+  },
+  {
+    "id": "w810-black-02",
+    "brand": "Sony",
+    "model": "Cyber-shot DSC-W810 / Unit 02",
+    "price": 1690000,
+    "status": "Ready",
+    "category": "Everyday zoom",
+    "mp": "20.1 MP",
+    "lcd": "2.7 inci",
+    "memory": "SD",
+    "img": "product-sony-float.png",
+    "shots": [
+      "photo-street.svg"
+    ],
+    "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini."
+  },
+  {
+    "id": "f710-silver-02",
+    "brand": "Fujifilm",
+    "model": "FinePix F710 / Unit 02",
+    "price": 1880000,
+    "status": "Ready",
+    "category": "Classic zoom",
+    "mp": "6.3 MP",
+    "lcd": "2.1 inci",
+    "memory": "xD",
+    "img": "product-fuji-float.png",
+    "shots": [
+      "photo-sunset.svg",
+      "photo-coast.svg"
+    ],
+    "condition": "Informasi kondisi fisik dan fungsi kamera akan dicantumkan di sini."
+  },
+  {
+    "id": "s200-silver-02",
+    "brand": "Nikon",
+    "model": "COOLPIX S200 / Unit 02",
+    "price": 1550000,
+    "status": "Ready",
+    "category": "Slim & simple",
+    "mp": "7.1 MP",
+    "lcd": "2.5 inci",
+    "memory": "SD",
+    "img": "product-nikon-float.png",
+    "shots": [
+      "photo-coast.svg",
+      "photo-flower.svg"
+    ],
+    "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini."
+  }
+]
