@@ -117,8 +117,10 @@
       const render = () => {
         s.x = lerp(s.x, s.tx, 0.08);
         s.y = lerp(s.y, s.ty, 0.08);
-        heroScene.style.transform = `rotateX(${(-s.y * 6).toFixed(2)}deg) rotateY(${(s.x * 10).toFixed(2)}deg)`;
-        return Math.abs(s.x - s.tx) > 0.001 || Math.abs(s.y - s.ty) > 0.001;
+        const moving = Math.abs(s.x - s.tx) > 0.001 || Math.abs(s.y - s.ty) > 0.001;
+        if (!moving) { s.x = s.tx; s.y = s.ty; }
+        heroScene.style.transform = s.x || s.y ? `rotateX(${(-s.y * 6).toFixed(2)}deg) rotateY(${(s.x * 10).toFixed(2)}deg)` : '';
+        return moving;
       };
       hero.addEventListener('pointermove', (e) => {
         const r = heroStage.getBoundingClientRect();

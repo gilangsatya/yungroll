@@ -18,7 +18,7 @@ Semua sudah ada di `docs/`, bersama changelog v10.2 sampai v10.4.3, `TESTING_CHE
 YUNGROLL/
 ├── src/            # worker.js (API, admin, integrasi), core.js (template email), rentals.js, seed-cameras.json
 ├── public/         # halaman toko + admin (index, shop, camera, checkout, rent, gallery, guide, flash, admin*), site.js, v3.css, v3.js, designs.css, assets/
-├── tests/          # 7 file *.test.js (node:test, memakai mock)
+├── tests/          # 8 file *.test.js (node:test, memakai mock; v3-contract.test.js menjaga kontrak tampilan v3)
 ├── migrations/     # 0001_schema.sql, 0002_demo_seed.sql (D1)
 ├── scripts/        # local-config.mjs (config:init, config:check)
 ├── docs/           # handoff, snapshot, decision log, changelog, SRS
@@ -63,4 +63,4 @@ Bahasa Indonesia ringkas. Pisahkan fakta, asumsi, saran, dan keputusan yang suda
 ## Status
 - Terverifikasi 2026-10-29 setelah penggabungan v10.4.3: `npm run check` exit 0, `npm test` lulus 51/51 (mock, bukan layanan live). Pesan "endpoint failed ... 403" di output tes berasal dari tes penolakan yang memang diharapkan.
 - Kesiapan Production belum diverifikasi.
-- Redesign v3 (2026-10-30, branch `redesign-v3`, tag awal `pre-v3`): `npm run check` exit 0, `npm test` 51/51 (mock). Hasil uji browser lokal dan hal yang belum diuji: `docs/V3_PROGRESS.md`. Belum di-merge ke `master`.
+- Redesign v3 (2026-10-30, branch `redesign-v3`, tag awal `pre-v3`): `npm run check` exit 0, `npm test` 54/54 (51 lama + 3 kontrak v3; mock). Hasil uji browser lokal dan hal yang belum diuji: `docs/V3_PROGRESS.md`. Belum di-merge ke `master`.

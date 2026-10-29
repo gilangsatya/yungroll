@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+
+const publicDir = new URL('../public/', import.meta.url);
+const readPublic = (name) => readFileSync(new URL(name, publicDir), 'utf8');
+const pages = ['index.html', 'shop.html', 'camera.html', 'checkout.html', 'rent.html', 'gallery.html', 'guide.html'];
+
+test('halaman publik v3 tetap memuat data.js dinamis dan aset v3 dengan urutan benar', () => {
+  for (const name of pages) {
+    const html = readPublic(name);
+    assert.match(html, /<body class="v3"[^>]*data-theme="v3"/, `${name}: body harus v3`);
+    assert.doesNotMatch(html, /data-shared/, `${name}: data-shared mengaktifkan tema lama`);
+    // /data.js dibuat worker (run_worker_first); tanpa tag ini katalog, detail, dan checkout kosong.
+    assert.match(html, /<script src="data\.js"><\/script><script src="site\.js"><\/script><script src="v3\.js"><\/script>/, `${name}: urutan skrip data.js → site.js → v3.js`);
+    assert.ok(html.indexOf('href="designs.css"') < html.indexOf('href="v3.css"'), `${name}: v3.css dimuat setelah designs.css`);
+    assert.doesNotMatch(html, /v2\.css|motion\.css|motion\.js/, `${name}: lapisan lama tidak dimuat`);
+  }
+});
+
+test('CSS dan HTML publik tanpa gradient, blur, atau backdrop-filter', () => {
+  const files = readdirSync(publicDir).filter((f) => /\.(css|html)$/.test(f) && !f.startsWith('admin'));
+  for (const name of files) {
+    const text = readPublic(name);
+    assert.doesNotMatch(text, /gradient/i, `${name}: gradient dilarang`);
+    assert.doesNotMatch(text, /backdrop-filter|blur\(/i, `${name}: blur dilarang`);
+  }
+});
+
+test('halaman admin tidak memuat lapisan tampilan publik', () => {
+  for (const name of ['admin.html', 'admin-login.html']) {
+    const html = readPublic(name);
+    assert.doesNotMatch(html, /v3\.css|v3\.js|designs\.css/, `${name}: admin memakai admin-panel.css saja`);
+  }
+});
