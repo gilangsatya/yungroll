@@ -62,9 +62,9 @@
 
   document.addEventListener('pointermove', e => {
     const art = e.target.closest?.('.item-art');
-    if (art) tilt(art, e, 14);
+    if (art) tilt(art, e, 26);
     const visual = e.target.closest?.('.detail-visual');
-    if (visual) { tilt(visual, e, 16); visual.style.setProperty('--zoom', '1.06'); }
+    if (visual) { tilt(visual, e, 28); visual.style.setProperty('--zoom', '1.06'); }
     const hero = e.target.closest?.('.flash-hero');
     if (hero) {
       const r = hero.getBoundingClientRect();
