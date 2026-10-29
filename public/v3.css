@@ -194,7 +194,7 @@ html.v3-menu-open{overflow:hidden}
 .v3 .search-modal #global-suggestions a:hover{background:var(--surface)}
 .v3 .search-modal #global-suggestions img{width:64px;height:48px;object-fit:contain;border-radius:8px;background:var(--matte)}
 .v3 .search-modal #global-suggestions p{font-size:14px;color:var(--muted)}
-.v3 .toast{right:16px;bottom:16px;max-width:min(380px,100% - 32px);padding:14px 18px;border-radius:var(--radius-sm);background:var(--dark);color:var(--on-dark);font:500 15px/1.4 var(--font);box-shadow:none}
+.v3 .toast{right:16px;bottom:16px;max-width:min(380px,100% - 32px);padding:14px 18px;border:1px solid var(--line-dark);border-radius:var(--radius-sm);background:var(--dark);color:var(--on-dark);font:500 15px/1.4 var(--font);box-shadow:none}
 @keyframes v3-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* ===== 7b. Panggung produk (matte) dan kartu produk ===== */
@@ -576,6 +576,95 @@ html.v3-menu-open{overflow:hidden}
 /* ===== 7j. flash.html (alih ke beranda) ===== */
 .v3 .v3-redirect{display:grid;place-content:center;justify-items:start;gap:20px;min-height:100dvh;padding:40px var(--pad);max-width:720px;margin:0 auto}
 .v3 .v3-redirect .eyebrow{margin:0}
+
+/* ===== 7k. Checkout (hanya gaya; markup, ID, urutan langkah, dan alur tidak berubah) ===== */
+.v3[data-page="checkout"] main{background:var(--surface);padding-bottom:var(--section)}
+.v3 .inner-intro{padding:clamp(40px,6vw,88px) 0 clamp(32px,4vw,48px)}
+.v3 .inner-intro .eyebrow{margin-bottom:20px}
+.v3 .inner-title-row{display:grid;gap:16px;align-items:end}
+.v3 .inner-title-row h1{margin:0;font:600 clamp(40px,6.4vw,88px)/1.02 var(--font);letter-spacing:-.04em}
+.v3 .inner-title-row h1 i{color:inherit;font-family:inherit;font-weight:inherit}
+.v3 .inner-title-row>p{max-width:44ch;margin:0;color:var(--muted);font-size:17px}
+@media (min-width:960px){
+  .v3 .inner-title-row{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter)}
+  .v3 .inner-title-row h1{grid-column:1/span 7}
+  .v3 .inner-title-row>p{grid-column:9/span 4}
+}
+.v3 .checkout-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:0}
+.v3 .checkout-form{display:flex;flex-direction:column;gap:16px;min-width:0}
+.v3 .checkout-summary{order:-1;position:relative;top:auto;height:auto;min-width:0;padding:clamp(20px,3vw,32px);border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+@media (min-width:960px){
+  .v3 .checkout-layout{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:start}
+  .v3 .checkout-form{grid-column:1/span 7}
+  .v3 .checkout-summary{order:0;grid-column:9/span 4;position:sticky;top:calc(var(--nav-h) + 24px);height:max-content}
+}
+.v3 .checkout-panel{min-width:0;padding:clamp(20px,3.4vw,40px);border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);overflow-wrap:anywhere}
+.v3 .checkout-panel h2{display:flex;align-items:center;gap:14px;margin:0 0 24px;font:600 clamp(21px,2vw,24px)/1.2 var(--font);letter-spacing:-.02em}
+.v3 .checkout-panel h2 span{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);font:500 12px/1 var(--mono)}
+.v3 .checkout-panel label{display:grid;gap:8px;color:var(--ink);font:500 14px/1.3 var(--font)}
+.v3 .form-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:640px){.v3 .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.v3 .form-grid .full{grid-column:1/-1}}
+.v3 .checkout-panel>label{margin-bottom:20px}
+.v3 .checkout-panel input:disabled,.v3 .checkout-panel textarea:disabled{border-color:var(--surface-2);background:var(--surface);color:var(--muted-strong);cursor:not-allowed}
+.v3 .checkout-panel input:user-invalid,.v3 .checkout-panel textarea:user-invalid{border-color:var(--accent)}
+.v3 .checkout-hint{margin:0;color:var(--muted);font:400 14px/1.55 var(--font)}
+.v3 .form-grid .checkout-hint{grid-column:1/-1}
+.v3 #whatsappConsentPanel .checkout-hint{margin-top:0}
+/* Pencarian wilayah dan hasilnya */
+.v3 .area-search{position:relative;display:grid;gap:8px;margin-bottom:20px}
+.v3 .area-results{position:relative;max-height:280px;margin:0;overflow:auto;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg);box-shadow:none}
+.v3 .area-results button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:52px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;font:400 15px/1.3 var(--font)}
+.v3 .area-results button:last-child{border-bottom:0}
+.v3 .area-results button:hover{background:var(--surface)}
+.v3 .area-results button span{flex:none;color:var(--muted);font:500 12px/1 var(--mono)}
+.v3 .area-results p{margin:0;padding:14px 16px;color:var(--muted);font-size:14px}
+.v3 #getRates{min-width:160px}
+/* Hasil ongkir: memuat, galat, dan pilihan layanan */
+.v3 .shipping-result{margin-top:20px;padding:20px 0 0;border-top:1px solid var(--line)}
+.v3 .shipping-result>p{margin:0 0 8px;color:var(--muted);font-size:14px}
+.v3 .shipping-result .rate-source{font:500 11px/1.4 var(--mono)!important;letter-spacing:.08em;color:var(--muted)}
+.v3 .shipping-result .error-message{padding:14px 16px;border-left:3px solid var(--accent);border-radius:var(--radius-sm);background:var(--error-surface);color:var(--accent)!important;font-weight:500}
+.v3 .shipping-option{display:flex!important;flex-direction:row!important;align-items:center;gap:14px!important;margin-top:8px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--bg);cursor:pointer;font-weight:400}
+.v3 .shipping-option:hover{border-color:var(--muted)}
+.v3 .shipping-option:has(input:checked){border-color:var(--ink);outline:1px solid var(--ink)}
+.v3 .shipping-option input{width:18px!important;height:18px;flex:none;accent-color:var(--ink)}
+.v3 .shipping-option strong{display:block;font-weight:600}
+.v3 .shipping-option small{display:block;margin-top:2px;color:var(--muted);font-size:13px}
+.v3 .shipping-option b{flex:none;font-weight:600}
+/* Pembayaran Sandbox dan status */
+.v3 .sandbox-callout{padding:14px 16px;border-left:3px solid var(--accent);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink)!important;font:600 14px/1.5 var(--font)!important}
+.v3 #sandboxConfigStatus{display:flex;align-items:flex-start;gap:10px;margin:16px 0;color:var(--muted-strong)}
+.v3 #sandboxConfigStatus::before{content:"";flex:none;width:8px;height:8px;margin-top:7px;border-radius:50%;background:var(--muted)}
+.v3 #payWithMidtrans{width:100%;min-height:52px;margin:4px 0 12px;border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-size:16px}
+.v3 #payWithMidtrans:hover:not(:disabled){border-color:var(--accent-strong);background:var(--accent-strong)}
+.v3 #payWithMidtrans:disabled{opacity:.45;cursor:not-allowed}
+.v3 #payWithMidtrans:disabled:hover{background:var(--accent);border-color:var(--accent)}
+.v3 .payment-status{margin-top:16px;padding:14px 16px;border-left:3px solid var(--muted);border-radius:var(--radius-sm);background:var(--surface);color:var(--ink);font:500 15px/1.55 var(--font);overflow-wrap:anywhere}
+.v3 .payment-status:empty{display:none}
+.v3 .payment-status.payment-ok{border-left-color:var(--ok);background:var(--ok-surface);color:var(--ok)}
+.v3 .payment-status.payment-error{border-left-color:var(--accent);background:var(--error-surface);color:var(--accent)}
+.v3 .payment-status.payment-pending{border-left-color:var(--hold);background:var(--hold-surface);color:var(--hold)}
+.v3 #midtransRedirectFallback{margin-top:12px}
+.v3 #checkPaymentStatus{display:inline-flex;min-height:44px;margin-top:12px;padding:0 20px;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.v3 #checkPaymentStatus:hover{border-color:var(--ink)}
+.v3 #checkPaymentStatus::after{display:none}
+.v3 #checkPaymentStatus[hidden],.v3 #midtransRedirectFallback[hidden]{display:none}
+/* Ringkasan pesanan */
+.v3 .checkout-summary h2{margin:0 0 16px;font:600 21px/1.2 var(--font);letter-spacing:-.02em}
+.v3 #checkoutProduct>p{margin:0 0 16px;padding:14px 16px;border-left:3px solid var(--hold);border-radius:var(--radius-sm);background:var(--hold-surface);color:var(--hold);font-size:15px}
+.v3 .checkout-product{display:flex;align-items:center;gap:16px;padding:0 0 20px;border-bottom:1px solid var(--line)}
+.v3 .checkout-product img{flex:none;width:96px;height:72px;padding:8px;border-radius:var(--radius-sm);background:var(--matte);object-fit:contain}
+.v3 .checkout-product div{display:grid;gap:4px}
+.v3 .checkout-product strong{font-weight:600}
+.v3 .checkout-product span{font:500 11px/1.4 var(--mono);letter-spacing:.06em;color:var(--muted)}
+.v3 .checkout-product a{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.v3 .summary-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+.v3 .summary-row span{color:var(--muted)}
+.v3 .summary-row.total{border-bottom:0;font-size:17px}
+.v3 .summary-row.total span{color:var(--ink);font-weight:600}
+.v3 .summary-row strong{white-space:nowrap;text-align:right}
+.v3 .summary-row.total strong{font-size:clamp(19px,2vw,21px)}
+.v3 .checkout-summary>p{margin:12px 0 16px;color:var(--muted);font-size:14px}
 
 /* ===== 8. Reveal saat scroll ===== */
 /* Reveal lama dari site.js dinetralkan; v3.js memakai [data-reveal] dan hanya menyembunyikan elemen di bawah layar. */

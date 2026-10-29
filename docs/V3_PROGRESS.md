@@ -43,3 +43,9 @@ Branch kerja: `redesign-v3`. Titik awal: tag `pre-v3` (= `809b54c`, HEAD `redesi
 - `flash.html`: tetap 200 dan alih ke `index.html` (meta refresh), kini bergaya v3 dengan tautan "Buka beranda YUNGROLL".
 - `site.js` (template tampilan): label status kartu rental diberi `data-status` untuk titik warna.
 - Uji browser 1024 dan 375: tanpa scroll horizontal; filter rental; lightbox galeri (buka, ArrowRight/ArrowLeft, Esc, fokus kembali); daftar isi aktif. check exit 0, tes 51/51.
+
+## Tahap 5 — Checkout, hanya gaya (selesai)
+- `checkout.html` **tidak diubah** di tahap ini (perubahan satu-satunya dari tahap 1: kepala halaman, navbar, footer, skrip v3). ID, urutan langkah 01–04, dan alur tetap.
+- `v3.css`: latar halaman `--surface`, panel putih bernomor, field 48px, `:user-invalid` bergaris aksen, input nonaktif tampak nonaktif; daftar hasil wilayah; pilihan ongkir sebagai baris terpilih (`:has(input:checked)`); galat ongkir berlatar `--error-surface`; `#payWithMidtrans` CTA aksen lebar penuh (nonaktif .45); `.payment-status` dibedakan: netral/menunggu (ambar)/galat (aksen)/berhasil (hijau), disembunyikan saat kosong; ringkasan menempel di desktop dan tampil pertama di HP; harga total tidak terpecah.
+- Uji browser (server lokal, tanpa menekan bayar): cari "Dramaga" → status "Mencari wilayah…" → 1 hasil; pilih → "Cek ongkir" menampilkan "Sedang menghitung…" lalu 2 pilihan JNE dari server lokal; total diperbarui; tombol "Bayar dengan Midtrans Sandbox" aktif. Ubah wilayah → tombol bayar nonaktif lagi; "Cek ongkir" tanpa wilayah → toast galat. Tanpa `?product` → pesan "Unit tidak ditemukan…" dan input nonaktif. Gaya galat/menunggu/berhasil `#paymentStatus` diperiksa dengan injeksi DOM sementara (hanya visual).
+- check exit 0, tes 51/51.
