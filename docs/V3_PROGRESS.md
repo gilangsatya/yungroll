@@ -15,3 +15,10 @@ Branch kerja: `redesign-v3`. Titik awal: tag `pre-v3` (= `809b54c`, HEAD `redesi
 - Data lokal saat ini: 1 produk demo (`a620-silver-01`, Ready), 3 unit rental demo.
 - UI Pro Max (offline) merekomendasikan gaya Minimalism & Swiss: tanpa bayangan/gradient, kontras 4,5:1, fokus terlihat, reduced motion. Sejalan dengan brief.
 - `.claude/launch.json` dibuat untuk pratinjau lokal (`npm run dev`); tidak di-commit.
+
+## Tahap 1 — Token, dasar, navbar, footer (selesai)
+- Baru: `public/v3.css` (token §3 brief + `--matte`, `--muted-strong`, `--ink-strong`, permukaan status; dasar; tipografi Inter/DM Mono; tombol `.v3-btn`/`.pill-dark`; tautan garis-bawah-tumbuh; field/pil/select; navbar; footer gelap; dialog cari; toast; reveal; view transition; reduced motion).
+- Baru: `public/v3.js` (satu rAF bersama, navbar menyusut 72→56px via transform, menu HP lembar penuh: kunci scroll + `inert` + fokus masuk/kembali, reveal IntersectionObserver dengan stagger 60ms).
+- 7 halaman publik: muat Google Fonts (Inter 400–700, DM Mono 400/500) + `v3.css` setelah `designs.css`; lepas `v2.css`, `motion.css`, `motion.js`; body `class="v3" data-theme="v3"` (tanpa `data-shared`); skrip `localStorage yr-design` di index dihapus; navbar dan footer baru (label navigasi Indonesia; ID/atribut kontrak tetap; tombol menu memakai ikon garis yang berubah jadi ×).
+- Tag `data.js` tetap. File `v2.css`, `motion.css`, `motion.js` belum dihapus (tahap 6).
+- Uji: `node --check public/v3.js` OK; `npm run check` exit 0; `npm test` 51/51. Browser 375px: menu buka/tutup, Esc, fokus kembali, tanpa scroll horizontal. Catatan: pane browser tersembunyi sehingga transisi CSS tidak berjalan saat diukur; nilai akhir diverifikasi lewat CSS terhitung.
