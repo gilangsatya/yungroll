@@ -11,6 +11,17 @@
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const motionOk = () => !reduceMotion.matches;
 
+  /* ---------- Transisi halaman (@view-transition di CSS) ----------
+     Browser melewati transisi bila tab tersembunyi atau navigasi terlalu cepat; tangani
+     promise-nya agar tidak muncul "AbortError: Transition was skipped" di konsol. */
+  const quietTransition = (e) => {
+    const vt = e.viewTransition;
+    if (!vt) return;
+    [vt.ready, vt.finished, vt.updateCallbackDone].forEach((p) => p?.catch(() => {}));
+  };
+  addEventListener('pageswap', quietTransition);
+  addEventListener('pagereveal', quietTransition);
+
   /* ---------- Satu requestAnimationFrame bersama ----------
      Tugas mengembalikan true bila masih perlu frame berikutnya. */
   const tasks = new Set();
@@ -86,5 +97,184 @@
       el.classList.add('is-pending');
       observer.observe(el);
     });
+  }
+
+  /* ---------- Pil filter: status tekan untuk pembaca layar ----------
+     site.js hanya memindahkan kelas .active; aria-pressed mengikuti kelas itu. */
+  $$('.filter-pills .pill').forEach((pill) => {
+    const sync = () => pill.setAttribute('aria-pressed', String(pill.classList.contains('active')));
+    sync();
+    new MutationObserver(sync).observe(pill, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  /* ---------- Hero 3D: tilt mengikuti kursor (maks 10°) atau parallax scroll ringan ---------- */
+  const heroStage = $('[data-hero-stage]');
+  const heroScene = $('[data-hero-scene]');
+  if (heroStage && heroScene && motionOk()) {
+    if (finePointer.matches) {
+      const hero = heroStage.closest('[data-hero]') || heroStage;
+      const s = { x: 0, y: 0, tx: 0, ty: 0 };
+      const render = () => {
+        s.x = lerp(s.x, s.tx, 0.08);
+        s.y = lerp(s.y, s.ty, 0.08);
+        heroScene.style.transform = `rotateX(${(-s.y * 6).toFixed(2)}deg) rotateY(${(s.x * 10).toFixed(2)}deg)`;
+        return Math.abs(s.x - s.tx) > 0.001 || Math.abs(s.y - s.ty) > 0.001;
+      };
+      hero.addEventListener('pointermove', (e) => {
+        const r = heroStage.getBoundingClientRect();
+        s.tx = clamp((e.clientX - (r.left + r.width / 2)) / (r.width / 2), -1, 1);
+        s.ty = clamp((e.clientY - (r.top + r.height / 2)) / (r.height / 2), -1, 1);
+        schedule(render);
+      });
+      hero.addEventListener('pointerleave', () => { s.tx = 0; s.ty = 0; schedule(render); });
+    } else {
+      // Tanpa kursor: lapisan bergeser dengan laju berbeda saat scroll, hanya di sekitar hero.
+      const render = () => { heroScene.style.setProperty('--py', `${Math.round(Math.min(window.scrollY, innerHeight))}px`); return false; };
+      addEventListener('scroll', () => { if (window.scrollY < innerHeight * 1.2) schedule(render); }, { passive: true });
+    }
+  }
+
+  /* ---------- Tilt 3D kartu produk dan foto detail (maks 8°, hanya kursor) ---------- */
+  if (motionOk() && finePointer.matches) {
+    const selector = '.item-card, .detail-visual';
+    const states = new WeakMap();
+    let current = null;
+    const stateOf = (el) => {
+      let s = states.get(el);
+      if (!s) {
+        s = { x: 0, y: 0, tx: 0, ty: 0 };
+        s.run = () => {
+          s.x = lerp(s.x, s.tx, 0.12);
+          s.y = lerp(s.y, s.ty, 0.12);
+          const moving = Math.abs(s.x - s.tx) > 0.002 || Math.abs(s.y - s.ty) > 0.002;
+          if (!moving && !s.tx && !s.ty) {
+            s.x = s.y = 0;
+            el.style.transform = '';
+            el.classList.remove('is-tilting');
+            return false;
+          }
+          el.style.transform = `perspective(1000px) rotateX(${(-s.y * 8).toFixed(2)}deg) rotateY(${(s.x * 8).toFixed(2)}deg)`;
+          return moving;
+        };
+        states.set(el, s);
+      }
+      return s;
+    };
+    const release = (el) => { const s = stateOf(el); s.tx = 0; s.ty = 0; schedule(s.run); };
+    document.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      const el = e.target instanceof Element ? e.target.closest(selector) : null;
+      if (current && current !== el) release(current);
+      current = el;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const s = stateOf(el);
+      s.tx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+      s.ty = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+      el.classList.add('is-tilting');
+      schedule(s.run);
+    }, { passive: true });
+    root.addEventListener('pointerleave', () => { if (current) release(current); current = null; });
+  }
+
+  /* ---------- Cerita sticky: langkah di tengah layar menentukan visual aktif ---------- */
+  const story = $('[data-story]');
+  if (story && 'IntersectionObserver' in window) {
+    const steps = $$('[data-story-step]', story);
+    const shots = $$('[data-story-shot]', story);
+    const bars = $$('.v3-story-progress li', story);
+    const activate = (i) => {
+      steps.forEach((el, n) => el.classList.toggle('is-active', n === i));
+      shots.forEach((el, n) => el.classList.toggle('is-active', n === i));
+      bars.forEach((el, n) => el.classList.toggle('is-active', n <= i));
+    };
+    const io = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (entry.isIntersecting) activate(Number(entry.target.dataset.storyStep) || 0);
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    steps.forEach((el) => io.observe(el));
+  }
+
+  /* ---------- Galeri carousel beranda ----------
+     Navigasi tetap memakai tombol data-gallery-prev/next milik site.js; modul ini
+     menambah putar otomatis 6 detik, titik indikator, swipe, keyboard, dan jeda. */
+  const carousel = $('[data-carousel]');
+  const galleryImage = $('#homeGalleryImage');
+  const galleryNext = carousel && $('[data-gallery-next]', carousel);
+  const galleryPrev = carousel && $('[data-gallery-prev]', carousel);
+  if (carousel && galleryImage && galleryNext && galleryPrev) {
+    const counter = $('#homeGalleryIndex');
+    const status = $('[data-carousel-status]', carousel);
+    const caption = $('[data-carousel-caption]', carousel);
+    const dotsBox = $('[data-carousel-dots]', carousel);
+    const toggle = $('[data-carousel-toggle]', carousel);
+    const stage = $('.v3-carousel-stage', carousel);
+    const total = Number((counter?.textContent || '').split('/')[1]) || 5;
+    const index = () => (Number((counter?.textContent || '1').split('/')[0]) || 1) - 1;
+    const dots = Array.from({ length: total }, (_, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', `Tampilkan foto ${i + 1} dari ${total}`);
+      dot.addEventListener('click', () => { goTo(i); plan(); });
+      dotsBox?.append(dot);
+      return dot;
+    });
+    const syncDots = () => dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index())));
+    function goTo(target) {
+      const forward = (target - index() + total) % total;
+      const back = (index() - target + total) % total;
+      const button = forward <= back ? galleryNext : galleryPrev;
+      for (let n = Math.min(forward, back); n > 0; n--) button.click();
+    }
+    // Sinkronkan keterangan, titik, dan fade setiap kali site.js mengganti gambar.
+    new MutationObserver(() => {
+      if (caption) caption.textContent = (galleryImage.alt || '').replace(/^Galeri foto:\s*/, '');
+      syncDots();
+      if (motionOk()) {
+        galleryImage.classList.remove('is-changing');
+        void galleryImage.offsetWidth;
+        galleryImage.classList.add('is-changing');
+      }
+    }).observe(galleryImage, { attributes: true, attributeFilter: ['src'] });
+    syncDots();
+
+    // Putar otomatis: jeda saat hover, fokus, tab tersembunyi, di luar layar, atau dijeda pengguna.
+    let userPaused = false, hovered = false, focused = false, onScreen = false, timer = 0;
+    const autoplay = motionOk();
+    const playing = () => autoplay && !userPaused && !hovered && !focused && onScreen && !document.hidden;
+    function plan() {
+      clearTimeout(timer);
+      timer = 0;
+      status?.setAttribute('aria-live', playing() ? 'off' : 'polite');
+      if (playing()) timer = setTimeout(() => { if (playing()) galleryNext.click(); plan(); }, 6000);
+    }
+    if (autoplay && toggle) {
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        userPaused = !userPaused;
+        toggle.textContent = userPaused ? 'Putar' : 'Jeda';
+        plan();
+      });
+    }
+    carousel.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovered = true; plan(); } });
+    carousel.addEventListener('pointerleave', () => { hovered = false; plan(); });
+    carousel.addEventListener('focusin', (e) => { focused = e.target !== toggle; plan(); });
+    carousel.addEventListener('focusout', (e) => { if (!carousel.contains(e.relatedTarget)) { focused = false; plan(); } });
+    document.addEventListener('visibilitychange', plan);
+    if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; plan(); }, { threshold: 0.3 }).observe(carousel);
+    [galleryNext, galleryPrev].forEach((b) => b.addEventListener('click', (e) => { if (e.isTrusted) plan(); }));
+
+    carousel.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      (e.key === 'ArrowRight' ? galleryNext : galleryPrev).click();
+      plan();
+    });
+    let startX = 0;
+    stage?.addEventListener('touchstart', (e) => { startX = e.changedTouches[0].screenX; }, { passive: true });
+    stage?.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - startX;
+      if (Math.abs(dx) > 40) { (dx < 0 ? galleryNext : galleryPrev).click(); plan(); }
+    }, { passive: true });
+    plan();
   }
 })();
