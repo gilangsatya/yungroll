@@ -1,6 +1,49 @@
 # UI/UX BASELINE --- YUNGROLL
 
-## Baseline yang dipilih
+## Arah visual v3: Apple-clean (branch `redesign-v3`)
+
+Atas keputusan pemilik (brief `docs/BRIEF_REDESIGN_V3_2.md`), arah
+**Apple-clean** menggantikan Flash Editorial untuk halaman publik.
+Penilaian visual akhir masih menunggu pemilik; `master` tetap Flash
+Editorial sampai merge disetujui. Rollback: tag `pre-v3`. Progres dan
+bukti uji: `docs/V3_PROGRESS.md`.
+
+-   **Berkas:** `public/v3.css` (token, dasar, komponen, halaman) dan
+    `public/v3.js` (modul per fitur, aman bila elemen tidak ada), dimuat
+    setelah `designs.css` di 8 halaman publik. Body publik:
+    `class="v3" data-theme="v3"`. Admin tidak memuat v3.
+-   **Token (solid, di `:root`):** `--bg #FFFFFF`, `--surface #F5F5F7`,
+    `--surface-2 #E8E8ED`, `--line #D2D2D7`, `--ink #1D1D1F`,
+    `--muted #6E6E73`, `--muted-strong #515154`, `--dark #1D1D1F`,
+    `--on-dark #F5F5F7`, `--on-dark-muted #A1A1A6`, `--accent #B5412F`,
+    `--matte #F1F1F1` (diukur dari bingkai PNG produk). Status: Tersedia
+    `--ok #1E6B3A`, On hold `--hold #8A5A00`, Terjual `--sold`. Tidak
+    ada warna tetap di luar token.
+-   **Aksen merah bata** hanya untuk CTA utama, fokus, status penting,
+    dan satu elemen tanda per seksi. Maksimal dua pita `--dark` per
+    halaman (beranda: cerita + footer).
+-   **Tipografi:** Inter 400–700 untuk judul dan isi; DM Mono hanya
+    untuk label kecil (ID unit, nomor langkah). Tanpa serif.
+-   **Panggung produk** memakai `--matte` agar bingkai terang PNG
+    `product-*-float` menyatu. `filter: drop-shadow` hanya pada
+    `hero-canon-cutout.png`. Foto di panggung diposisikan absolut agar
+    foto unggahan berproporsi apa pun tidak merusak rasio kotak.
+-   **Teks di atas `--matte`** memakai `--ink` atau `--muted-strong`
+    (`--muted` di atas matte hanya 4,49:1).
+-   **Dilarang:** gradient, glassmorphism/blur, pastel multiwarna,
+    bayangan UI, kursor kustom, marquee, loader, penghitung angka.
+-   **Gerak:** hanya `transform`/`opacity` (termasuk properti
+    `translate`), satu `requestAnimationFrame` bersama, efek pointer
+    hanya `(hover:hover) and (pointer:fine)`, kontrol 150–250 ms, reveal
+    500–800 ms. `prefers-reduced-motion` mematikan tilt, parallax,
+    sticky cerita, putar otomatis carousel, reveal, dan transisi
+    halaman.
+-   **Kontrak yang tetap:** ID dan nama class yang dirender `site.js`,
+    `data-*` kontrol, `#rentalAvailability`, `rental-manual-note`, teks
+    "aset demo" di galeri dan detail, dan tag `data.js` (rute dinamis
+    worker).
+
+## Baseline sebelumnya (master)
 
 -   Nama arah visual: **Flash Editorial**.
 -   Source baseline awal yang dipilih:

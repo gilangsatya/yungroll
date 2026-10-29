@@ -53,6 +53,7 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
                                                                atau redesign
                                                                generik tanpa
                                                                diminta.
+                                                               Lihat D-019.
 
   D-008             Redesign alternatif   Confirmed user       Fokus pada
                     yang dihasilkan       feedback             perbaikan terukur
@@ -129,6 +130,42 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
                                                                generate ulang
                                                                total bila patch
                                                                cukup.
+
+  D-019             Arah visual publik    Diputuskan pemilik;  Hanya di branch
+                    v3: **Apple-clean**   penilaian visual     `redesign-v3`;
+                    (putih/abu, aksen     akhir menunggu       `master` tetap
+                    merah bata, Inter +   pemilik              Flash Editorial
+                    DM Mono, tanpa                             sampai pemilik
+                    gradient/blur)                             menyetujui merge.
+                    menggantikan Flash                         Rollback: tag
+                    Editorial atas                             `pre-v3`.
+                    keputusan pemilik
+                    (brief v3.2).
+
+  D-020             Tag `<script          Deviasi terbukti     `/data.js` dibuat
+                    src="data.js">`                            worker
+                    dipertahankan meski                        (`run_worker_first`);
+                    brief v3.2 menyuruh                        tanpa tag itu
+                    hapus.                                     katalog, detail,
+                                                               dan checkout
+                                                               kosong.
+
+  D-021             Warna matte PNG       Terukur              `drop-shadow` hanya
+                    produk diukur dengan                       pada
+                    canvas: `--matte:                          `hero-canon-cutout.png`;
+                    #F1F1F1`. Panggung                         PNG bermatte akan
+                    produk memakai warna                       menampakkan
+                    ini.                                       bingkai.
+
+  D-022             `designs.css`         Terverifikasi lewat  Admin tidak memuat
+                    dipangkas: aturan     sidik gaya           `designs.css`. Bila
+                    `[data-theme="flash"]`                     menambah class baru
+                    dan class yang tak                         di `designs.css`,
+                    dipakai 8 halaman                          gunakan di halaman
+                    publik dibuang;                            atau pindahkan ke
+                    `v2.css`,                                  `v3.css`.
+                    `motion.css`,
+                    `motion.js` dihapus.
   --------------------------------------------------------------------------------
 
 ## Konflik/hal terbuka yang tidak boleh diputuskan diam-diam

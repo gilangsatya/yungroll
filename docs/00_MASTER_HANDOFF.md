@@ -20,6 +20,10 @@
     (receipt), WhatsApp link.
 -   Desain terpilih: **Flash Editorial**. Jangan redesign besar tanpa
     diminta.
+-   Branch `redesign-v3` (2026-10-30): arah Apple-clean v3 atas
+    keputusan pemilik menggantikan Flash Editorial untuk halaman publik;
+    belum di-merge ke `master`. Lihat `docs/UI_UX_BASELINE.md` dan
+    `docs/V3_PROGRESS.md`.
 
 ## Scope SRS --- pertahankan ID
 

@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Tujuan
-YUNGROLL: website bisnis digicam (katalog, checkout, rental informatif) di Cloudflare Workers. Sumber terbaru yang diketahui adalah **v10.4.3**. Pertahankan desain **Flash Editorial** dan kerjakan secara bertahap. Pembayaran memakai **Midtrans Sandbox**, ongkir Biteship, receipt email Resend, dan tautan WhatsApp. Domain: **yungroll.com** (dua huruf L).
+YUNGROLL: website bisnis digicam (katalog, checkout, rental informatif) di Cloudflare Workers. Sumber terbaru yang diketahui adalah **v10.4.3**. Desain publik: **Apple-clean v3** di branch `redesign-v3` (keputusan pemilik, menggantikan Flash Editorial; `master` masih Flash Editorial sampai merge disetujui). Kerjakan secara bertahap. Pembayaran memakai **Midtrans Sandbox**, ongkir Biteship, receipt email Resend, dan tautan WhatsApp. Domain: **yungroll.com** (dua huruf L).
 
 ## Dokumen rujukan
 Baca hanya yang relevan dengan tugas, lalu periksa file sumber sebenarnya sebelum mengedit:
@@ -17,7 +17,7 @@ Semua sudah ada di `docs/`, bersama changelog v10.2 sampai v10.4.3, `TESTING_CHE
 ```
 YUNGROLL/
 ├── src/            # worker.js (API, admin, integrasi), core.js (template email), rentals.js, seed-cameras.json
-├── public/         # halaman toko + admin (index, shop, camera, checkout, rent, gallery, guide, flash, admin*), site.js, assets/
+├── public/         # halaman toko + admin (index, shop, camera, checkout, rent, gallery, guide, flash, admin*), site.js, v3.css, v3.js, designs.css, assets/
 ├── tests/          # 7 file *.test.js (node:test, memakai mock)
 ├── migrations/     # 0001_schema.sql, 0002_demo_seed.sql (D1)
 ├── scripts/        # local-config.mjs (config:init, config:check)
@@ -25,7 +25,7 @@ YUNGROLL/
 ├── package.json, wrangler.jsonc, .dev.vars.example
 └── 01/02/03_*.cmd  # setup, jalankan, uji kode (Windows)
 ```
-Belum ada `node_modules` (jalankan `npm install` sebelum `npm run dev`; `check` dan `test` tidak memerlukannya).
+Jalankan `npm install` bila `node_modules` belum ada (diperlukan untuk `npm run dev`; `check` dan `test` tidak memerlukannya).
 
 ## Teknologi
 - HTML/CSS/JS vanilla, Cloudflare Workers + Static Assets, D1 (`env.DB`), R2 (`env.PHOTOS`)
@@ -40,7 +40,7 @@ Belum ada `node_modules` (jalankan `npm install` sebelum `npm run dev`; `check` 
 5. Midtrans = Sandbox (kunci berawalan `SB-Mid-`). Jangan mengklaim siap Production.
 6. Tes mock/unit tidak membuktikan Biteship live, Inbox delivery, webhook publik, kompatibilitas browser/perangkat, atau kesiapan Production.
 7. Pertahankan ID use case SRS **YGR-001 sampai YGR-009**.
-8. Patch kecil dan terarah. Jangan mendesain ulang Flash Editorial atau mengubah scope/skema tanpa menjelaskan dampaknya dan meminta persetujuan untuk perubahan besar.
+8. Patch kecil dan terarah. Jangan mendesain ulang arah visual (v3 Apple-clean, lihat `docs/UI_UX_BASELINE.md`) atau mengubah scope/skema tanpa menjelaskan dampaknya dan meminta persetujuan untuk perubahan besar. Tag `<script src="data.js">` wajib tetap: `/data.js` adalah rute dinamis worker.
 9. Jalankan `npm run check` dan `npm test` bila tersedia. Laporkan persis apa yang dijalankan dan hasil sebenarnya.
 10. Periksa interaksi nyata, validasi, aksesibilitas, dan kondisi gagal. Tampilan yang terlihat bukan bukti fungsi.
 
@@ -63,4 +63,4 @@ Bahasa Indonesia ringkas. Pisahkan fakta, asumsi, saran, dan keputusan yang suda
 ## Status
 - Terverifikasi 2026-10-29 setelah penggabungan v10.4.3: `npm run check` exit 0, `npm test` lulus 51/51 (mock, bukan layanan live). Pesan "endpoint failed ... 403" di output tes berasal dari tes penolakan yang memang diharapkan.
 - Kesiapan Production belum diverifikasi.
-- Repo git baru diinisialisasi, belum ada commit.
+- Redesign v3 (2026-10-30, branch `redesign-v3`, tag awal `pre-v3`): `npm run check` exit 0, `npm test` 51/51 (mock). Hasil uji browser lokal dan hal yang belum diuji: `docs/V3_PROGRESS.md`. Belum di-merge ke `master`.

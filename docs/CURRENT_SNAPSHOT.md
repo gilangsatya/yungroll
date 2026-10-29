@@ -22,7 +22,9 @@
 
 ### Fitur dan perubahan terbaru
 
--   Flash Editorial tetap menjadi baseline desain.
+-   Flash Editorial tetap menjadi baseline desain di `master`. Branch
+    `redesign-v3` berisi arah Apple-clean v3 atas keputusan pemilik
+    (belum di-merge; lihat `docs/V3_PROGRESS.md`).
 -   Editor produk disederhanakan: Merek, Model/Unit, Harga jual IDR,
     Status, Deskripsi kondisi, dan foto.
 -   Field kategori, memory card, resolusi, dan LCD dihapus dari editor
