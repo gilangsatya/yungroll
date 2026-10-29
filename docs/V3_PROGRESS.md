@@ -35,3 +35,11 @@ Branch kerja: `redesign-v3`. Titik awal: tag `pre-v3` (= `809b54c`, HEAD `redesi
 - `site.js` (template tampilan saja): label kartu "DITAHAN" → "ON HOLD" agar sama dengan filter; `.status-detail` diberi `data-status` dan label "Tersedia"/"Terjual". Logika, ID, dan nama class tidak berubah.
 - Uji browser: 1024 dan 375 tanpa scroll horizontal; cari/filter/urut/reset; lightbox buka, ArrowRight, tutup, fokus kembali ke thumbnail. Pola multi-unit diuji dengan 6 kartu tiruan **hanya di DOM browser** (kartu pertama unggulan 2×2, status bertitik hijau/ambar/abu) — tidak ada data tiruan di database atau tampilan nyata.
 - check exit 0, tes 51/51.
+
+## Tahap 4 — Rental, galeri, panduan, flash.html (selesai)
+- `rent.html`: kepala halaman, kontrol (ID tetap), grid rental (≥3 unit: kartu pertama unggulan dua baris, sisanya mendatar), info pengambilan + `#rentalAvailability.rental-manual-note` (tetap; diberi `tabindex="-1"` untuk lompatan "Info jadwal"), cara rental dipecah 3 langkah dari kalimat lama (tanpa klaim baru).
+- `gallery.html`: judul Indonesia, teks kontrak "Aset galeri saat ini masih berupa demo" tetap; `#galleryWall` jadi masonry kolom CSS; v3.js membungkus tiap foto dalam tombol "Perbesar foto N: label" dan membuka `#galleryLightbox` (panah kiri/kanan, Esc, swipe, klik backdrop, fokus kembali ke tombol asal; keterangan "· aset demo").
+- `guide.html`: daftar isi menempel di desktop (≥960px) dengan penanda bagian aktif (`aria-current`), pil daftar isi di HP; kartu panduan.
+- `flash.html`: tetap 200 dan alih ke `index.html` (meta refresh), kini bergaya v3 dengan tautan "Buka beranda YUNGROLL".
+- `site.js` (template tampilan): label status kartu rental diberi `data-status` untuk titik warna.
+- Uji browser 1024 dan 375: tanpa scroll horizontal; filter rental; lightbox galeri (buka, ArrowRight/ArrowLeft, Esc, fokus kembali); daftar isi aktif. check exit 0, tes 51/51.
