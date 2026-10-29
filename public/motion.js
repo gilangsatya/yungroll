@@ -40,40 +40,45 @@
   update();
 })();
 
-// Tema sinematik (katalog dan detail): kartu bertahap, sorotan kursor, miring 3D pada foto detail.
+// Redesign v2: kartu bertahap, miring 3D kartu/foto detail, hero 3D mengikuti kursor.
 (() => {
-  if (!document.body.classList.contains('cine')) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!document.body.classList.contains('v2')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !matchMedia('(hover: hover)').matches) return;
 
   let queued = false;
-  function indexCards() {
-    queued = false;
-    document.querySelectorAll('.item-card').forEach((card, i) => card.style.setProperty('--i', Math.min(i % 9, 8)));
-  }
+  const indexCards = () => { queued = false; document.querySelectorAll('.item-card').forEach((c, i) => c.style.setProperty('--i', i % 9)); };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(indexCards); } };
   new MutationObserver(queue).observe(document.querySelector('main') || document.body, { childList: true, subtree: true });
   queue();
 
+  const tilt = (el, e, max, target = el) => {
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    target.style.setProperty('--ry', (x * max).toFixed(2) + 'deg');
+    target.style.setProperty('--rx', (-y * max * .7).toFixed(2) + 'deg');
+    return [x, y];
+  };
+  const reset = (t, ...props) => props.forEach(p => t.style.removeProperty(p));
+
   document.addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return;
-    const card = e.target.closest?.('.item-card');
-    if (card) {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    }
+    const art = e.target.closest?.('.item-art');
+    if (art) tilt(art, e, 14);
     const visual = e.target.closest?.('.detail-visual');
-    if (visual) {
-      const r = visual.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-      visual.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg');
-      visual.style.setProperty('--rx', (-y * 10).toFixed(2) + 'deg');
-      visual.style.setProperty('--zoom', '1.06');
+    if (visual) { tilt(visual, e, 16); visual.style.setProperty('--zoom', '1.06'); }
+    const hero = e.target.closest?.('.flash-hero');
+    if (hero) {
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty('--px', (((e.clientX - r.left) / r.width - .5) * 2).toFixed(3));
+      hero.style.setProperty('--py', (((e.clientY - r.top) / r.height - .5) * 2).toFixed(3));
     }
   }, { passive: true });
 
   document.addEventListener('pointerout', e => {
+    const art = e.target.closest?.('.item-art');
+    if (art && !art.contains(e.relatedTarget)) reset(art, '--rx', '--ry');
     const visual = e.target.closest?.('.detail-visual');
-    if (visual && !visual.contains(e.relatedTarget)) ['--rx', '--ry'].forEach(p => visual.style.removeProperty(p)), visual.style.removeProperty('--zoom');
+    if (visual && !visual.contains(e.relatedTarget)) reset(visual, '--rx', '--ry', '--zoom');
+    const hero = e.target.closest?.('.flash-hero');
+    if (hero && !hero.contains(e.relatedTarget)) reset(hero, '--px', '--py');
   }, { passive: true });
 })();
