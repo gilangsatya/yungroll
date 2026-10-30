@@ -1,7 +1,7 @@
 /* Foto dan kartu masuk dari samping: kolom kiri dari kiri, kolom kanan dari kanan, kolom tengah naik. Sekali jalan saat terlihat. */
 import { $$, motionOk } from './core.js';
 
-const GROUPS = '.home-catalog-grid, .rental-grid, .gallery-wall, .sample-grid, .condition-grid, .v3-carousel';
+const GROUPS = '.home-catalog-grid, .rental-grid, .gallery-wall, .sample-grid, .condition-grid';
 if (motionOk() && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver((entries) => {
     for (const e of entries) {

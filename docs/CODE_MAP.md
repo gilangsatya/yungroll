@@ -61,7 +61,7 @@ Urutan skrip di setiap halaman: `data.js` (dibuat worker, berisi data produk) â†
 | `hero-carousel.js` | Hero beranda: carousel otomatis tak interaktif (4,5 dtk), dijeda di luar layar/tab tersembunyi, statis pada reduced motion; isi dari `js/hero-slides.js` (murni, diuji `tests/hero-slides.test.js`) |
 | `card-tilt.js` | Tilt kartu produk |
 | `story.js` | Cerita sticky |
-| `home-carousel.js` | Carousel galeri beranda |
+| `home-carousel.js` | Carousel galeri beranda: tiga foto (tengah besar, samping pudar), otomatis 4 dtk, tombol Jeda, tanpa panah/titik |
 | `gallery-lightbox.js` | Lightbox halaman galeri |
 | `guide-toc.js` | Daftar isi panduan |
 | `buy-bar.js` | Bar beli menempel dan unit lain (detail kamera) |

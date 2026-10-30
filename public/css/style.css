@@ -70,7 +70,7 @@ html.v3-menu-open{overflow:hidden}
 .v3 .v3-btn-primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
 .v3 .v3-btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 .v3 .v3-btn-ghost:hover{background:transparent;border-color:var(--ink)}
-.v3 .v3-btn .v3-arrow,.v3 .v3-link .v3-arrow{display:inline-block;transition:transform 200ms var(--ease)}
+.v3 .v3-btn .v3-arrow,.v3 .v3-link .v3-arrow,.v3 .v3-box-btn .v3-arrow{display:inline-block;transition:transform 200ms var(--ease)}
 .v3 .v3-btn:hover .v3-arrow,.v3 .v3-link:hover .v3-arrow{transform:translateX(3px)}
 .v3 .pill-dark:disabled,.v3 .v3-btn:disabled{opacity:.45;transform:none}
 .v3 .pill-dark:disabled:hover{background:var(--ink);border-color:var(--ink)}
@@ -323,39 +323,31 @@ html.v3-menu-open{overflow:hidden}
   .v3 .v3-story-step.is-active .v3-label{color:var(--on-dark)}
 }
 
-/* Galeri carousel beranda */
-.v3 .v3-carousel{display:grid;gap:24px}
-.v3 .v3-carousel-stage{position:relative;margin:0;border-radius:var(--radius);background:var(--surface);overflow:hidden;touch-action:pan-y}
-.v3 .v3-carousel-stage img{display:block;width:100%;height:auto;aspect-ratio:500/620;max-height:76vh;object-fit:cover}
-.v3 .v3-carousel-stage img.is-changing{animation:v3-fade 500ms var(--ease)}
-.v3 .v3-carousel-badge{position:absolute;top:16px;left:16px;padding:6px 10px;border-radius:999px;background:var(--bg);color:var(--ink);font:500 11px/1 var(--mono);letter-spacing:.08em}
-.v3 .v3-carousel-panel{display:flex;flex-direction:column;align-items:flex-start;gap:20px}
-.v3 .v3-carousel-status{display:grid;gap:8px}
-.v3 .v3-carousel-caption{font:600 clamp(28px,3.6vw,48px)/1.08 var(--font);letter-spacing:-.03em}
-.v3 .v3-carousel-count{font:500 13px/1 var(--mono);letter-spacing:.08em;color:var(--muted)}
-.v3 .v3-carousel-controls{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;width:100%;padding-top:20px;border-top:1px solid var(--line)}
-.v3 .v3-carousel-dots{display:flex}
-.v3 .v3-carousel-dots button{display:grid;place-items:center;width:32px;height:44px;padding:0;border:0;background:transparent}
-.v3 .v3-carousel-dots button::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--line);transition:transform 200ms var(--ease)}
-.v3 .v3-carousel-dots button:hover::before{background:var(--muted)}
-.v3 .v3-carousel-dots button[aria-current="true"]::before{background:var(--ink);transform:scale(1.25)}
-.v3 .v3-carousel-nav{display:flex;align-items:center;gap:8px;margin-left:auto}
-.v3 .v3-icon-btn{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:500 18px/1 var(--font);transition:transform 150ms var(--ease)}
-.v3 .v3-icon-btn:hover{border-color:var(--ink)}
-.v3 .v3-icon-btn:active{transform:scale(.96)}
-.v3 .v3-icon-btn span{display:inline-block;transition:transform 200ms var(--ease)}
-.v3 [data-gallery-prev]:hover span{transform:translateX(-3px)}
-.v3 [data-gallery-next]:hover span{transform:translateX(3px)}
-.v3 .v3-carousel-toggle{min-width:76px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:500 14px/1 var(--font)}
-.v3 .v3-carousel-toggle:hover{border-color:var(--ink)}
-.v3 .v3-carousel-toggle:active{transform:scale(.98)}
-.v3 .v3-carousel-note{max-width:40ch;color:var(--muted);font-size:15px}
-@media (min-width:960px){
-  .v3 .v3-carousel{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:end}
-  .v3 .v3-carousel-stage{grid-column:1/span 5}
-  .v3 .v3-carousel-panel{grid-column:7/span 6;padding-bottom:8px}
-}
-@keyframes v3-fade{from{opacity:.25}to{opacity:1}}
+/* Galeri beranda (pita hitam, dipadatkan): tiga foto, tengah besar, dua samping kecil dan pudar; berputar sendiri (home-carousel.js).
+   Tanpa panah/titik; hanya tombol Jeda (WCAG 2.2.2). Posisi lewat data-pos; gerak hanya translate/scale/opacity. */
+.v3 .v3-home-gallery{padding-block:clamp(40px,5vw,56px)}
+.v3 .v3-home-gallery .v3-section-head{margin-bottom:clamp(20px,3vw,32px)}
+.v3 .v3-carousel{display:grid;gap:20px}
+.v3 .v3-carousel-row{--cw:62%;position:relative;height:clamp(260px,40vw,480px);margin:0;padding:0;list-style:none;overflow:hidden}
+.v3 .v3-cslide{position:absolute;top:0;left:calc(50% - var(--cw) / 2);width:var(--cw);height:100%;border-radius:var(--radius-sm);background:var(--line-dark);overflow:hidden;transition:translate 900ms var(--ease-out),scale 900ms var(--ease-out),opacity 600ms var(--ease)}
+.v3 .v3-cslide img{display:block;width:100%;height:100%;object-fit:cover}
+.v3 .v3-cslide[data-pos="center"]{z-index:2}
+.v3 .v3-cslide[data-pos="prev"],.v3 .v3-cslide[data-pos="next"]{opacity:.4;scale:.74}
+.v3 .v3-cslide[data-pos="prev"]{translate:-86% 0}
+.v3 .v3-cslide[data-pos="next"]{translate:86% 0}
+.v3 .v3-cslide[data-pos="off"]{opacity:0;scale:.6}
+.v3 .v3-carousel-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+.v3 .v3-carousel-caption{flex:1 1 12ch;font:600 clamp(19px,2vw,24px)/1.2 var(--font);letter-spacing:-.02em}
+.v3 .v3-carousel-toggle{min-width:76px;min-height:44px;padding:0 16px;border:1px solid var(--on-dark-muted);border-radius:999px;background:transparent;color:var(--on-dark);font:600 14px/1 var(--font)}
+.v3 .v3-carousel-toggle:hover{border-color:var(--on-dark)}
+.v3 .v3-carousel-note{color:var(--on-dark-muted);font-size:14px}
+@media (min-width:960px){.v3 .v3-carousel-row{--cw:40%}}
+/* Tombol berkotak tegas (galeri beranda, kartu produk): sudut kecil, garis 2px, terbalik saat hover. */
+.v3 .v3-box-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:2px solid currentColor;border-radius:6px;background:transparent;color:var(--ink);font:700 15px/1.1 var(--font);text-decoration:none;white-space:nowrap;transition:background-color 200ms var(--ease),color 200ms var(--ease)}
+.v3 .v3-box-btn:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.v3 .v3-band-dark .v3-box-btn{color:var(--on-dark)}
+.v3 .v3-band-dark .v3-box-btn:hover{background:var(--on-dark);border-color:var(--on-dark);color:var(--dark)}
+.v3 .v3-box-btn:hover .v3-arrow{transform:translateX(3px)}
 
 /* Rental teaser dan panduan */
 .v3 .v3-split{display:grid;gap:40px;align-items:center}

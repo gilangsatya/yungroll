@@ -14,3 +14,10 @@ Acuan: `docs/BRIEF_V5_RINGAN.md`. Semua uji = mock/unit + browser lokal (Chromiu
 - Ukuran terukur: 1440×900 → hero 707px (muat satu layar), carousel 705×600, CTA 252×64; 390×844 → carousel 335×400 (≤56svh = 472px), CTA 64px.
 - Rotasi diamati di pane: slide aktif berpindah 1 → 2 setelah ±5 dtk. Animasi geser tidak bisa diamati visual di pane.
 - Tes: `tests/hero-slides.test.js` (baru, 2), tes hero di `tests/v4-contract.test.js` ditulis ulang.
+
+### 1.2 Galeri beranda
+- Pita hitam dipadatkan: padding `clamp(40px,5vw,56px)` (terukur 56px @1440, 40px @390). Tinggi seksi 1069 → 822px @1440, 992 → 653px @390.
+- Carousel tiga foto (`data-pos` center/prev/next/off): tengah 512×480 @1440, samping skala .74 + opacity .4; HP tengah 62% lebar, samping mengintip dan terpotong di tepi baris. Gerak hanya translate/scale/opacity; ganti tiap 4 dtk.
+- Panah, titik, penghitung, dan lencana dihapus (markup, CSS, JS). Tombol **Jeda/Putar** dipertahankan karena gerak otomatis >5 dtk butuh kontrol jeda (WCAG 2.2.2) — bukan panah/titik. Juga dijeda saat hover mouse, di luar layar, tab tersembunyi; statis pada reduced motion.
+- Tombol berkotak `.v3-box-btn` "Explore more gallery →" ke `gallery.html` (dipakai ulang di kartu produk).
+- `slide-in.js` tidak lagi menyentuh `.v3-carousel` (properti translate bentrok).

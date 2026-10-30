@@ -52,6 +52,26 @@ test('hero dua panel: copy rata kiri + satu CTA berpanah; carousel kanan tidak i
   assert.doesNotMatch(js, /innerHTML/, 'nama unit dari data diisi lewat textContent');
 });
 
+test('galeri beranda: pita hitam dipadatkan, tiga foto tanpa panah/titik, tombol berkotak ke gallery.html', () => {
+  const html = readPublic('index.html');
+  const gal = html.match(/<section aria-labelledby="galleryTitle"[^]*?<\/section>/)?.[0] || '';
+  assert.match(gal, /class="v3-section v3-band-dark v3-home-gallery"/);
+  assert.doesNotMatch(gal, /data-gallery-(prev|next)|data-carousel-dots/, 'tanpa panah dan titik');
+  assert.match(gal, /<a class="v3-box-btn" href="gallery\.html">Explore more gallery <span aria-hidden="true" class="v3-arrow">→<\/span><\/a>/);
+  assert.match(gal, /<button aria-pressed="false" class="v3-carousel-toggle" data-carousel-toggle="" hidden="" type="button">Jeda<\/button>/, 'tombol jeda tetap ada (WCAG 2.2.2)');
+  const css = readPublic('css/style.css');
+  const pad = css.match(/\.v3 \.v3-home-gallery\{padding-block:clamp\((\d+)px,[^,]+,(\d+)px\)\}/);
+  assert.ok(pad && Number(pad[1]) <= 40 && Number(pad[2]) <= 56, 'padding pita ≤56px desktop / 40px HP');
+  assert.match(css, /\.v3 \.v3-cslide\[data-pos="prev"\],\.v3 \.v3-cslide\[data-pos="next"\]\{opacity:\.\d+;scale:\.\d+\}/, 'samping kecil dan pudar');
+  assert.match(css, /\.v3 \.v3-box-btn\{[^}]*border:2px solid currentColor;border-radius:6px/, 'tombol berkotak tegas');
+  const js = readPublic('js/effects/home-carousel.js');
+  assert.match(js, /4000/, 'ganti tiap 4 detik');
+  assert.match(js, /motionOk\(\)/);
+  assert.match(js, /IntersectionObserver/);
+  assert.match(js, /visibilitychange/);
+  assert.doesNotMatch(readPublic('js/effects/slide-in.js'), /\.v3-carousel/, 'slide-in tidak bentrok dengan translate carousel');
+});
+
 test('katalog tanpa kartu: tautan, aria-label, dan label status tetap; tanpa kotak; foto absolut di kotak aspect-ratio', () => {
   const js = readPublic('js/app.js');
   const card = js.match(/const productCard=p=>`([^`]*)`/)?.[1];
