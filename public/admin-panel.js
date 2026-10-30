@@ -58,7 +58,7 @@
   try{const d=await api('/api/admin/orders/'+encodeURIComponent(orderId)+'/receipt','POST',{email,confirmEmail});alert('Status receipt: '+d.receiptStatus+'. '+d.message);await loadOrders();}catch(e){alert(e.message);} }
  async function updateEmailConfig(){
   const display=$('#emailConfigStatus');if(!display)return;
-  try{const d=await api('/api/admin/email/config');display.textContent=d.ready?'Konfigurasi lokal siap. Pengirim: '+d.sender+(d.senderTestMode?' (TEST sender: hanya email akun Resend sendiri)':' (pastikan domain Verified di Resend)')+'. Status ini belum menjamin pengiriman berhasil.':'Email belum siap. Perlu: '+d.missing.join(', ')+'. Isi SATU file .dev.vars, restart 02_JALANKAN_WEBSITE.cmd, lalu cek ulang.';
+  try{const d=await api('/api/admin/email/config');display.textContent=d.ready?'Konfigurasi lokal siap. Pengirim: '+d.sender+(d.senderTestMode?' (TEST sender: hanya email akun Resend sendiri)':' (pastikan domain Verified di Resend)')+'. Status ini belum menjamin pengiriman berhasil.':'Email belum siap. Perlu: '+d.missing.join(', ')+'. Isi SATU file .dev.vars, restart run.cmd, lalu cek ulang.';
    $('#sendTestEmail').disabled=!d.ready||!localHost;
    if(d.ready&&!localHost)display.textContent+=' Kirim email percobaan hanya bisa dari 127.0.0.1 atau localhost.';
   }catch(e){display.textContent=e.message;$('#sendTestEmail').disabled=true;}

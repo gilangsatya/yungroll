@@ -19,7 +19,7 @@ if (mode === 'init') {
 
 if (mode === 'check') {
   if (!existsSync(config)) {
-    console.error('BELUM SIAP: .dev.vars belum ada. Jalankan 01_SETUP_LOKAL.cmd.');
+    console.error('BELUM SIAP: .dev.vars belum ada. Jalankan setup.cmd.');
     process.exit(1);
   }
   const body = readFileSync(config, 'utf8');

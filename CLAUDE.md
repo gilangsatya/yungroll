@@ -55,7 +55,7 @@ Jalankan `npm install` bila `node_modules` belum ada (diperlukan untuk `npm run 
 - Setelah mengubah JS: `node --check <file>`, lalu `node --test tests/`. Perubahan email/receipt perlu tes baru dan catatan di `docs/`.
 
 ## Cara Menjalankan (setelah `package.json` tersedia)
-- Setup sekali: `01_SETUP_LOKAL.cmd`. Jalankan: `02_JALANKAN_WEBSITE.cmd` atau `npm run dev` (bukan `npm dev`).
+- Setup sekali: `setup.cmd` (di terminal: `.\setup`). Jalankan: `run.cmd` (`.\run`) atau `npm run dev` (bukan `npm dev`). Uji: `test.cmd` (`.\test`).
 - Lokal: `http://127.0.0.1:8787`, admin: `/admin-login.html`.
 
 ## Gaya Respons

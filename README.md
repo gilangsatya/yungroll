@@ -2,14 +2,14 @@
 
 **Status:** build untuk pengujian lokal, BUKAN website pembayaran Production. v10.4.3 menyederhanakan editor produk dan menambahkan preview file foto sebelum upload, tanpa mengganti identitas Flash Editorial. Tidak ada uang nyata dalam transaksi Sandbox.
 
-Paket ini **langsung flat**: folder proyek yang benar memuat `package.json`, `wrangler.jsonc`, `src`, `public`, `migrations`, `01_SETUP_LOKAL.cmd`, dan `02_JALANKAN_WEBSITE.cmd` tanpa subfolder proyek ganda.
+Paket ini **langsung flat**: folder proyek yang benar memuat `package.json`, `wrangler.jsonc`, `src`, `public`, `migrations`, `setup.cmd`, dan `run.cmd` tanpa subfolder proyek ganda.
 
 ## Mulai paling cepat di Windows
 
 1. Ekstrak ZIP ke folder **baru**. Buka folder itu di VS Code (File → Open Folder).
-2. Klik dua kali `01_SETUP_LOKAL.cmd` dari File Explorer (atau melalui PowerShell: `./01_SETUP_LOKAL.cmd`). Pada prompt migrasi D1, ketik `Y` dan Enter. **Hanya sekali per folder baru**.
+2. Klik dua kali `setup.cmd` dari File Explorer (atau melalui PowerShell: `./setup.cmd`). Pada prompt migrasi D1, ketik `Y` dan Enter. **Hanya sekali per folder baru**.
 3. Buka file `.dev.vars` yang dibuat setup, **BUKAN `.dev.vars.example`**. Isi `ADMIN_PASSWORD` unik setidaknya 10 karakter untuk test lokal; lebih baik 14+ karakter. Simpan.
-4. Klik dua kali `02_JALANKAN_WEBSITE.cmd`, atau jalankan `./02_JALANKAN_WEBSITE.cmd` dari PowerShell. Biarkan terminal berjalan.
+4. Klik dua kali `run.cmd`, atau jalankan `./run.cmd` dari PowerShell. Biarkan terminal berjalan.
 5. Kunjungi `http://127.0.0.1:8787/admin-login.html` dan login. Di atas dashboard ada tautan **Uji Email** yang langsung mengarah ke bagian tes.
 6. Hari berikutnya **cukup jalankan nomor 2**. Tidak perlu install ulang, migrasi ulang, atau menjalankan nomor 1 setiap membuka website.
 
@@ -67,7 +67,7 @@ Keterangan:
 2. Buat salinan cadangan (ZIP/Copy) folder lama dan baru.
 3. Di folder v10.3, salin seluruh direktori **`.wrangler/state`** ke posisi **`.wrangler/state`** versi v10.4 sebelum mulai mengedit katalog baru. Bila sudah ada state v10.4, backup dulu agar tidak tertimpa.
 4. Copy `.dev.vars` **dengan aman melalui File Explorer lokal saja** jika ingin mempertahankan kredensial. Tambahkan 3 setting email baru (`ENABLE_SANDBOX_EMAIL`, `RECEIPT_FROM`, `YUNGROLL_WA_NUMBER`) pada file tersebut. Jangan menyertakan secrets dalam ZIP atau screenshot.
-5. Jalankan `npm run db:local` setelah transfer untuk menerapkan migrasi yang mungkin belum ada, kemudian `02_JALANKAN_WEBSITE.cmd`.
+5. Jalankan `npm run db:local` setelah transfer untuk menerapkan migrasi yang mungkin belum ada, kemudian `run.cmd`.
 
 Jangan copy `.wrangler/state` dari database Cloudflare online; transfer di sini hanya untuk **state lokal**. Tidak ada sinkronisasi otomatis antar folder atau dari laptop ke iPhone. Admin dapat dipakai dari iPhone setelah deployment HTTPS terpisah.
 
@@ -82,7 +82,7 @@ Jangan copy `.wrangler/state` dari database Cloudflare online; transfer di sini 
 
 ## Tes kode tanpa mengirim email nyata
 
-Jalankan `03_UJI_KODE_OTOMATIS.cmd` atau di terminal:
+Jalankan `test.cmd` atau di terminal:
 
 ```powershell
 npm run check

@@ -10,7 +10,7 @@ echo Folder: %CD%
 echo ===========================================
 echo.
 if not exist ".\node_modules\.bin\wrangler.cmd" (
-  echo Belum setup. Jalankan 01_SETUP_LOKAL.cmd dulu.
+  echo Belum setup. Jalankan setup.cmd dulu.
   goto fail
 )
 call npm run config:check

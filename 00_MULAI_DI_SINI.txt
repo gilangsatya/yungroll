@@ -6,7 +6,7 @@ PENTING: JANGAN BAGIKAN .dev.vars KE SIAPA PUN.
 
 PERTAMA KALI (FOLDER BARU):
 1. Ekstrak seluruh ZIP, buka folder ini dalam VS Code.
-2. Klik dua kali 01_SETUP_LOKAL.cmd, kalau diminta konfirmasi migrasi ketik Y.
+2. Klik dua kali setup.cmd, kalau diminta konfirmasi migrasi ketik Y.
 3. Buka .dev.vars (bukan .dev.vars.example) dan isi ADMIN_PASSWORD minimal 10 karakter.
 4. Untuk testing email, pada file .dev.vars yang SAMA isi:
    - RESEND_API_KEY
@@ -15,10 +15,10 @@ PERTAMA KALI (FOLDER BARU):
    - YUNGROLL_WA_NUMBER=628xxxxxxxxxx (nomor asli, tanpa +)
    Setelah domain yungroll.com VERIFIED di Resend, ganti pengirim menjadi:
    RECEIPT_FROM=YUNGROLL <receipt@yungroll.com>
-5. Klik dua kali 02_JALANKAN_WEBSITE.cmd.
+5. Klik dua kali run.cmd.
 
 RUTIN HARIAN:
-Cukup jalankan 02_JALANKAN_WEBSITE.cmd saja, biarkan terminal tetap terbuka.
+Cukup jalankan run.cmd saja, biarkan terminal tetap terbuka.
 
 ALAMAT:
   WEBSITE: http://127.0.0.1:8787
@@ -36,7 +36,7 @@ Data tidak otomatis pindah ke v10.4. Backup & salin .wrangler/state secara manua
 saat kedua server mati; petunjuk ada di README.md.
 
 MASIH TEST/SANDBOX: bukan untuk menerima pembayaran pelanggan nyata.
-Tes kode tanpa email nyata: 03_UJI_KODE_OTOMATIS.cmd
+Tes kode tanpa email nyata: test.cmd
 
 READ FULL INSTRUCTIONS: README.md
 

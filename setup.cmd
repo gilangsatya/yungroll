@@ -50,7 +50,7 @@ if errorlevel 1 goto fail
 echo.
 echo BERHASIL: setup dan migrasi lokal selesai.
 echo Buka file .dev.vars, isi ADMIN_PASSWORD (minimal 10 karakter, tes lokal), simpan.
-echo Kemudian klik dua kali 02_JALANKAN_WEBSITE.cmd
+echo Kemudian klik dua kali run.cmd
 pause
 exit /b 0
 

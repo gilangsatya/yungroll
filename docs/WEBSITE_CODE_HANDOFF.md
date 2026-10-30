@@ -39,11 +39,11 @@ perangkat/browser, webhook publik, keamanan Production, atau deployment.
 
 1.  Ekstrak ZIP kode ke folder baru dan buka folder yang berisi
     `package.json` di VS Code.
-2.  Jalankan `01_SETUP_LOKAL.cmd` sekali per folder baru; ikuti prompt
+2.  Jalankan `setup.cmd` sekali per folder baru; ikuti prompt
     migrasi D1 lokal.
 3.  Isi `.dev.vars` lokal dengan password admin uji dan kredensial
     Sandbox/Resend yang sah. Jangan kirim file itu ke AI.
-4.  Jalankan `02_JALANKAN_WEBSITE.cmd` atau `npm run dev`.
+4.  Jalankan `run.cmd` atau `npm run dev`.
 5.  Buka `http://127.0.0.1:8787/admin-login.html`.
 6.  Tes otomatis: `npm run check` dan `npm test`.
 
