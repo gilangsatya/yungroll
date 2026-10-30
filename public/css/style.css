@@ -1013,3 +1013,9 @@ html.v3-menu-open{overflow:hidden}
   .v3 .home-sort select{flex:1;min-height:38px;padding:0 36px 0 14px}
   .v3 .home-sort::after{right:15px}
 }
+
+/* ===== 8f. Kartu produk: judul selalu setinggi 2 baris agar harga dan tombol sejajar antar kartu (HP/tablet) ===== */
+@media (max-width:959.98px){
+  .v3 .card-data h3{min-height:2.6em;line-height:1.3}
+  .v3 .card-data .card-price{display:block;line-height:1.3;margin-bottom:10px}
+}
