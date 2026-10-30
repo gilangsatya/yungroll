@@ -154,3 +154,4 @@ HP fisik (iOS Safari, Android), Firefox/Safari desktop, pembaca layar sungguhan;
 - Hasil: 0 luapan, 0 gambar rusak, 0 pelanggaran CSP, tes 94/94. Temuan kecil diperbaiki: area sentuh pil filter 42 → 44px, badge status 9 → 9,5px. Sisa yang diterima: kolom cari/select berbungkus 40/38px (label membungkus input; area klik penuh), tautan teks pendek di footer berlebar 35–50px.
 - Fungsi: filter katalog (Canon → 2 dari 6; Canon + cari "sony" → 0, benar), tombol CTA detail menuju `checkout.html?product=...`.
 - Belum teruji: HP/iPhone fisik, gerak animasi, login admin dan unggah foto, checkout Sandbox + Snap, aset kamera baru milik pemilik (menunggu berkas).
+- **Deploy akhir:** Version `982ca84f-634d-4eeb-810c-8ed0b999255c`; halaman publik semua 200, header keamanan ada, CSS terbaru (8f) terlayani, berkas audit tidak ikut ter-deploy.
