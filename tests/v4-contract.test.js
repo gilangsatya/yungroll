@@ -15,12 +15,14 @@ test('navbar kapsul: atribut aksesibilitas wajib dan urutan DOM = urutan visual 
     assert.match(nav, /<nav aria-label="Navigasi utama" class="nav-main" id="mainNav">/, `${name}: nav utama`);
     assert.match(nav, /<a aria-label="yungroll — beranda" class="wordmark" href="index\.html">yungroll</, `${name}: wordmark huruf kecil`);
     assert.match(nav, /<button aria-label="Buka pencarian" class="search-button" data-search-open="" type="button">/, `${name}: tombol cari`);
-    const order = ['data-mobile-toggle', 'id="mainNav"', 'class="wordmark"', 'data-search-open'].map((s) => nav.indexOf(s));
-    assert.deepEqual([...order].sort((a, b) => a - b), order, `${name}: urutan tab harus menu → tautan → wordmark → cari`);
+    const order = ['class="wordmark"', 'id="mainNav"', 'data-search-open', 'data-mobile-toggle'].map((s) => nav.indexOf(s));
+    assert.deepEqual([...order].sort((a, b) => a - b), order, `${name}: urutan tab harus wordmark → tautan → cari → menu`);
+    assert.doesNotMatch(nav, /wordmark-star|✳/, `${name}: tanpa bintang pada logo`);
+    assert.match(nav, /<a[^>]*href="shop\.html">Catalog<\/a><a[^>]*href="rent\.html">Rental<\/a><a[^>]*href="gallery\.html">Gallery<\/a><a[^>]*href="guide\.html">Guide<\/a>/, `${name}: menu berbahasa Inggris`);
     assert.match(html, /<dialog aria-label="Cari kamera" class="search-modal" id="site-search">/, `${name}: dialog cari`);
   }
   const css = readPublic('css/style.css');
-  assert.match(css, /\.v3 \.nav-inner\{[^}]*width:min\(100%,720px\)[^}]*border:1px solid var\(--line\)[^}]*border-radius:999px[^}]*background:var\(--bg\)/, 'kapsul: lebar maks 720px, border 1px --line, latar --bg');
+  assert.match(css, /\.v3 \.nav-inner\{[^}]*width:min\(100%,760px\)[^}]*border:1px solid var\(--line\)[^}]*border-radius:999px[^}]*background:var\(--bg\)/, 'kapsul: lebar maks 760px, border 1px --line, latar --bg');
   assert.match(css, /\.v3-menu-open \.v3 \.nav-inner\{transform:none;transition:none\}/, 'menu HP: transform kapsul dilepas agar lembar fixed menutup layar');
 });
 
@@ -99,4 +101,24 @@ test('foto contoh hasil jepretan: galeri dan seed merujuk berkas yang ada, dimen
   }
   const sql = readFileSync(new URL('../migrations/0002_demo_seed.sql', import.meta.url), 'utf8');
   assert.doesNotMatch(sql, /photo-(coast|sunset|street|flower|portrait)\.svg/, 'seed SQL tidak lagi memakai SVG demo untuk contoh foto');
+});
+
+test('revisi 2026-10-30: filter merek/warna tanpa pil status, rental berkalender + pengajuan WhatsApp, pita hitam sebagai pemisah, tanpa aksen kuning', () => {
+  for (const [page, ids] of [['shop.html', ['shopBrandPills', 'shopColorPills']], ['index.html', ['homeBrandPills', 'homeColorPills']], ['rent.html', ['rentBrandPills']]]) {
+    const html = readPublic(page);
+    for (const id of ids) assert.ok(html.includes(`id="${id}"`), `${page}: ${id}`);
+    assert.doesNotMatch(html, /data-(shop|home|rent)-status/, `${page}: pil status Tersedia/On hold/Terjual dihapus`);
+  }
+  const rent = readPublic('rent.html');
+  assert.ok(rent.indexOf('id="rentCal"') < rent.indexOf('id="rentForm"'), 'kalender dulu, formulir sesudahnya');
+  assert.match(rent, /Rental for Yogyakarta!/);
+  const js = readPublic('js/rent-request.js');
+  assert.match(js, /wa\.me/, 'pengajuan lewat tautan WhatsApp');
+  assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon/, 'rental tetap informatif: tanpa kirim ke server');
+  const css = readPublic('css/style.css');
+  assert.doesNotMatch(css, /yellow/, 'tanpa aksen kuning (keputusan pemilik)');
+  assert.doesNotMatch(css, /\.v3::before\{content:""[^}]*position:fixed/, 'tanpa latar titik (keputusan pemilik)');
+  assert.match(css, /\.v3 \.v3-page-head\{[^}]*background:var\(--dark\)/, 'judul halaman dalam = pita hitam');
+  assert.match(css, /--display-font:'Instrument Serif'/, 'font judul serif');
+  assert.ok(!/\.v3 \.home-catalog-grid>\.item-card:first-child:nth-last-child/.test(css), 'kartu unggulan dihapus: semua kartu sama besar');
 });

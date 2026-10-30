@@ -1,6 +1,7 @@
-/* Kuis "Bantu saya memilih kamera" di beranda (ES module, tanpa dependency).
-   Satu pertanyaan per layar, tombol Lanjut menempel di bawah. Data dari window.YR_QUIZ (nanti dari admin)
-   atau contoh di quiz-data.js; skor di quiz-logic.js. Jawaban hanya hidup di halaman ini; tidak dikirim ke server. */
+/* Layar pembuka + pemilih kamera "Which result do you like?" (ES module, tanpa dependency).
+   Alur: foto hasil jepretan tanpa keterangan (pilih satu atau lebih) → rekomendasi unit. Tampil otomatis sekali per sesi di beranda;
+   tombol "Find my camera" membukanya lagi. Data dari window.YR_QUIZ (admin) atau contoh di quiz-data.js; skor di quiz-logic.js.
+   Jawaban hanya hidup di halaman ini; tidak dikirim ke server. Keterangan foto (label) hanya untuk admin, tidak ditampilkan. */
 import defaults from './quiz-data.js';
 import { recommend } from './quiz-logic.js';
 
@@ -12,6 +13,8 @@ const assetUrl = (name) => 'assets/' + encodeURIComponent(name).replace(/%2F/gi,
 const shell = () => [...document.querySelectorAll('body > header, body > main, body > footer')];
 const markSeen = () => { try { sessionStorage.setItem('yr-quiz', '1'); } catch (_) { /* tanpa penyimpanan: tampil lagi */ } };
 const wasSeen = () => { try { return Boolean(sessionStorage.getItem('yr-quiz')); } catch (_) { return true; } };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+const MAX_PICK = 3;
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -34,7 +37,7 @@ function close() {
   markSeen();
   root.remove();
   root = null;
-  document.documentElement.classList.remove('quiz-open');
+  document.documentElement.classList.remove('quiz-open', 'intro-on');
   shell().forEach((n) => n.removeAttribute('inert'));
   (opener || document.querySelector('#heroTitle'))?.focus?.({ preventScroll: true });
 }
@@ -43,23 +46,17 @@ function open(from) {
   if (root) return;
   opener = from || null;
   const picked = new Set();
-  let brand = '';
-  let firstTime = '';
-  const STEPS = 3; // pembuka, foto, merek (hasil tidak dihitung)
 
   root = el('div', 'quiz');
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-labelledby', 'quizTitle');
-  const dots = el('div', 'quiz-dots');
-  dots.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < STEPS; i += 1) dots.append(el('i'));
   const top = el('div', 'quiz-top');
-  top.append(el('span', 'quiz-mark', 'yungroll'), dots, button('quiz-skip', 'Lewati', close));
+  top.append(el('span', 'quiz-mark', 'yungroll'), el('span'), button('quiz-skip', 'Skip to home', close));
   const body = el('div', 'quiz-body');
   const hint = el('p', 'quiz-bar-hint');
-  const back = button('quiz-back', 'Kembali', () => {});
-  const next = button('quiz-go', 'Lanjut', () => {});
+  const back = button('quiz-back', 'Change picks', () => {});
+  const next = button('quiz-go', 'Next', () => {});
   const bar = el('div', 'quiz-bar');
   const barRow = el('div', 'quiz-bar-row');
   barRow.append(back, next);
@@ -69,10 +66,7 @@ function open(from) {
   document.documentElement.classList.add('quiz-open');
   shell().forEach((n) => n.setAttribute('inert', ''));
 
-  /* Atur bar bawah untuk langkah aktif. */
-  const setBar = ({ step, label = 'Lanjut', disabled = false, hintText = '', onBack, onNext }) => {
-    dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('is-on', i <= step));
-    dots.style.visibility = step < 0 ? 'hidden' : 'visible';
+  const setBar = ({ label, disabled = false, hintText = '', onBack, onNext }) => {
     hint.textContent = hintText;
     next.textContent = label;
     next.disabled = disabled;
@@ -80,95 +74,64 @@ function open(from) {
     back.hidden = !onBack;
     back.onclick = onBack || null;
   };
-  const head = (kicker, title) => {
+  /* Judul Inggris + keterangan Indonesia singkat. */
+  const head = (title, sub) => {
     const wrap = el('div', 'quiz-head');
     const h = el('h2', 'quiz-h', title);
     h.id = 'quizTitle';
     h.tabIndex = -1;
-    wrap.append(el('p', 'quiz-kicker', kicker), h);
+    wrap.append(h, el('p', 'quiz-kicker', sub));
     return { wrap, h };
   };
 
-  function stepIntro() {
-    body.replaceChildren();
-    const { wrap, h } = head('Kenalan dulu', T.title);
-    const list = el('div', 'quiz-rows');
-    list.setAttribute('role', 'radiogroup');
-    list.setAttribute('aria-labelledby', 'quizTitle');
-    [['yes', T.firstTime], ['no', T.experienced]].forEach(([value, label]) => {
-      const row = el('button', 'quiz-row');
-      row.type = 'button';
-      row.setAttribute('role', 'radio');
-      row.setAttribute('aria-checked', String(firstTime === value));
-      row.append(el('i'), el('span', '', label));
-      row.addEventListener('click', () => {
-        firstTime = value;
-        list.querySelectorAll('.quiz-row').forEach((x) => x.setAttribute('aria-checked', String(x === row)));
-        next.disabled = false;
-      });
-      list.append(row);
-    });
-    body.append(wrap, list);
-    setBar({ step: 0, disabled: !firstTime, onNext: () => (firstTime === 'no' ? close() : stepPick()) });
-    h.focus({ preventScroll: true });
-  }
-
   function stepPick() {
     body.replaceChildren();
-    const { wrap, h } = head('Gaya foto', T.pickTitle);
+    const { wrap, h } = head(T.pickTitle, T.pickHint);
     const grid = el('div', 'quiz-photos');
     const sync = () => {
-      grid.querySelectorAll('.quiz-photo').forEach((x) => { x.disabled = picked.size >= 3 && x.getAttribute('aria-pressed') !== 'true'; });
+      grid.querySelectorAll('.quiz-photo').forEach((x) => { x.disabled = picked.size >= MAX_PICK && x.getAttribute('aria-pressed') !== 'true'; });
       next.disabled = picked.size === 0;
     };
-    (cfg.photos || []).forEach((ph) => {
+    (cfg.photos || []).forEach((ph, i) => {
       const b = el('button', 'quiz-photo');
       b.type = 'button';
       b.setAttribute('aria-pressed', String(picked.has(ph.id)));
-      const frame = el('span', 'quiz-photo-frame');
+      b.setAttribute('aria-label', 'Photo ' + (i + 1));
       const img = el('img');
       img.src = assetUrl(ph.src);
       img.alt = '';
-      frame.append(img, el('i', 'quiz-check'));
-      b.append(frame, el('span', 'quiz-photo-label', ph.label));
+      img.decoding = 'async';
+      b.append(img, el('i', 'quiz-check'));
       b.addEventListener('click', () => {
         if (picked.has(ph.id)) picked.delete(ph.id);
-        else if (picked.size < 3) picked.add(ph.id);
+        else if (picked.size < MAX_PICK) picked.add(ph.id);
         b.setAttribute('aria-pressed', String(picked.has(ph.id)));
         sync();
       });
       grid.append(b);
     });
     body.append(wrap, grid);
-    setBar({ step: 1, disabled: picked.size === 0, hintText: T.pickHint, onBack: stepIntro, onNext: stepBrand });
-    sync();
-    h.focus({ preventScroll: true });
-  }
-
-  function stepBrand() {
-    body.replaceChildren();
-    const { wrap, h } = head('Merek', T.brandTitle);
-    const list = el('div', 'quiz-chips');
-    [['', 'Tidak masalah'], ...(cfg.brands || []).map((x) => [x, x])].forEach(([value, label]) => {
-      const b = el('button', 'quiz-chip', label);
-      b.type = 'button';
-      b.setAttribute('aria-pressed', String(value === brand));
-      b.addEventListener('click', () => {
-        brand = value;
-        list.querySelectorAll('.quiz-chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    /* Foto kolom kiri masuk dari kiri, kolom kanan dari kanan, kolom tengah naik dari bawah. */
+    if (!reduce.matches) {
+      const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length || 2;
+      [...grid.children].forEach((b, i) => {
+        const c = i % cols;
+        const mid = (cols - 1) / 2;
+        b.style.setProperty('--from', String(c < mid ? -1 : c > mid ? 1 : 0));
+        b.style.setProperty('--i', String(Math.floor(i / cols) * 2 + (c < mid ? 0 : 1)));
+        b.classList.add('is-sliding');
       });
-      list.append(b);
-    });
-    body.append(wrap, list);
-    setBar({ step: 2, label: 'Lihat rekomendasi', onBack: stepPick, onNext: stepResult });
+    }
+    setBar({ label: 'See my picks', disabled: picked.size === 0, onNext: stepResult });
+    sync();
     h.focus({ preventScroll: true });
   }
 
   function stepResult() {
     body.replaceChildren();
-    const { wrap, h } = head('Hasil', T.resultTitle);
+    const { wrap, h } = head(T.resultTitle, T.resultHint || '');
     body.append(wrap);
-    const results = recommend(cfg.photos || [], products, [...picked], brand);
+    const results = recommend(cfg.photos || [], products, [...picked], '');
     if (!results.length) {
       body.append(el('p', 'quiz-empty', T.emptyText));
     } else {
@@ -181,28 +144,24 @@ function open(from) {
         img.alt = '';
         const t = el('span', 'quiz-result-text');
         t.append(el('small', '', p.brand), el('strong', '', p.model), el('em', '', rupiah(p.price)));
-        a.append(img, t, el('span', 'quiz-result-cta', 'Lihat unit →'));
+        a.append(img, t, el('span', 'quiz-result-cta', 'View →'));
         list.append(a);
       });
       body.append(list);
     }
-    const all = el('a', 'quiz-all', 'Lihat katalog lengkap');
-    all.href = 'shop.html';
-    body.append(all);
     if (cfg.demo) body.append(el('p', 'quiz-note', 'Pemetaan foto ke kamera masih contoh, belum klaim karakter kamera sebenarnya.'));
-    setBar({ step: -1, label: 'Selesai', onBack: stepBrand, onNext: close });
+    setBar({ label: 'Browse full catalog', onBack: stepPick, onNext: () => { markSeen(); location.href = 'shop.html'; } });
     h.focus({ preventScroll: true });
   }
 
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  stepIntro();
+  stepPick();
 }
 
-document.querySelectorAll('[data-quiz-open]').forEach((b) => b.addEventListener('click', () => open(b)));
-if (!(cfg.photos || []).length) {
-  /* tanpa foto kuis tidak ada yang bisa dipilih: jangan tampilkan */
-} else if (document.documentElement.classList.contains('intro-on')) {
-  document.addEventListener('yr:intro-done', () => { if (!wasSeen()) open(); }, { once: true });
-} else if (!wasSeen() && !location.hash) {
-  open();
-}
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-quiz-open]');
+  if (t) { e.preventDefault(); open(t); }
+});
+/* Beranda: tampil otomatis sekali per sesi (kelas intro-on dipasang dari head agar tidak berkedip). */
+if (document.body.dataset.page === 'home' && (cfg.photos || []).length && !wasSeen() && !location.hash) open();
+else document.documentElement.classList.remove('intro-on');

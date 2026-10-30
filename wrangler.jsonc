@@ -17,7 +17,7 @@
     {
       "binding": "DB",
       "database_name": "yungroll-test-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "6d9b18b9-ad9a-4d5c-9691-181f8d75208c",
       "migrations_dir": "migrations"
     }
   ],

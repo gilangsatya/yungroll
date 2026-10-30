@@ -256,7 +256,7 @@ export default {
    if(path.startsWith('/api/')){return security(await api(req,env,ctx,path,url));}
    if(path==='/data.js'){
     const p=(await listProducts(env)).map(({createdAt,updatedAt,published,...x})=>x);
-    const data='window.YR_PRODUCTS = '+JSON.stringify(p).replace(/</g,'\\u003c')+';\nwindow.YR_RENTALS = '+JSON.stringify(rentals).replace(/</g,'\\u003c')+';\n'+await quizDataJs(env);
+    const data='window.YR_PRODUCTS = '+JSON.stringify(p).replace(/</g,'\\u003c')+';\nwindow.YR_RENTALS = '+JSON.stringify(rentals).replace(/</g,'\\u003c')+';\n'+'window.YR_WA = '+JSON.stringify(validWANumber(env.YUNGROLL_WA_NUMBER)?String(env.YUNGROLL_WA_NUMBER):'')+';\n'+await quizDataJs(env);
     return security(new Response(data,{headers:{'content-type':'text/javascript; charset=utf-8','cache-control':'no-store'}}));
    }
    if(path==='/admin.html'){

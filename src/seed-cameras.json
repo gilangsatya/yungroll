@@ -15,7 +15,8 @@
       "photos/hasil-01.jpeg",
       "photos/hasil-06.jpeg"
     ],
-    "condition": "Detail kondisi fisik, fungsi LCD, lensa, tombol, flash, serta kelengkapan unit akan dicantumkan di sini."
+    "condition": "Detail kondisi fisik, fungsi LCD, lensa, tombol, flash, serta kelengkapan unit akan dicantumkan di sini.",
+    "color": "Silver"
   },
   {
     "id": "w810-black-01",
@@ -33,7 +34,8 @@
       "photos/hasil-09.jpeg",
       "photos/hasil-05.jpeg"
     ],
-    "condition": "Informasi kondisi bodi, lensa, layar, dan kelengkapan unit akan dicantumkan di sini."
+    "condition": "Informasi kondisi bodi, lensa, layar, dan kelengkapan unit akan dicantumkan di sini.",
+    "color": "Black"
   },
   {
     "id": "f710-silver-01",
@@ -50,7 +52,8 @@
       "photos/hasil-04.jpeg",
       "photos/hasil-10.jpeg"
     ],
-    "condition": "Informasi kondisi unit tidak tersedia."
+    "condition": "Informasi kondisi unit tidak tersedia.",
+    "color": "Silver"
   },
   {
     "id": "s200-silver-01",
@@ -68,7 +71,8 @@
       "photos/hasil-07.jpeg",
       "photos/hasil-02.jpeg"
     ],
-    "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini."
+    "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini.",
+    "color": "Silver"
   },
   {
     "id": "a620-silver-02",
@@ -86,7 +90,8 @@
       "photos/hasil-04.jpeg",
       "photos/hasil-09.jpeg"
     ],
-    "condition": "Informasi kondisi bodi, layar, lensa, dan fungsi kamera akan dicantumkan di sini."
+    "condition": "Informasi kondisi bodi, layar, lensa, dan fungsi kamera akan dicantumkan di sini.",
+    "color": "Silver"
   },
   {
     "id": "w810-black-02",
@@ -104,7 +109,8 @@
       "photos/hasil-03.jpeg",
       "photos/hasil-10.jpeg"
     ],
-    "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini."
+    "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini.",
+    "color": "Black"
   },
   {
     "id": "f710-silver-02",
@@ -122,7 +128,8 @@
       "photos/hasil-08.jpeg",
       "photos/hasil-02.jpeg"
     ],
-    "condition": "Informasi kondisi fisik dan fungsi kamera akan dicantumkan di sini."
+    "condition": "Informasi kondisi fisik dan fungsi kamera akan dicantumkan di sini.",
+    "color": "Silver"
   },
   {
     "id": "s200-silver-02",
@@ -140,6 +147,7 @@
       "photos/hasil-09.jpeg",
       "photos/hasil-01.jpeg"
     ],
-    "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini."
+    "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini.",
+    "color": "Silver"
   }
 ]

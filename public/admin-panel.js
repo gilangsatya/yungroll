@@ -33,7 +33,7 @@
   el.querySelectorAll('[data-remove-pending-sample]').forEach(b=>b.onclick=()=>{const [item]=state.pendingShots.splice(Number(b.dataset.removePendingSample),1);if(item)releasePreview(item.previewUrl);sampleField();editorMessage('Preview foto dihapus dari pilihan.',false);});
  }
  function openEditor(id=null){clearPreviewUrls();const p=state.products.find(x=>x.id===id);state.current=p||null;state.cover=p?.img||'camera-fallback.svg';state.condition=[...(p?.conditionPhotos||[])];state.conditionFiles=[null,null,null,null];state.shots=[...(p?.shots||[])];state.pendingShots=[];state.coverFile=null;form.reset();
-  $('#editorTitle').textContent=p?'Edit kamera':'Tambah kamera';['brand','model','price','status','condition'].forEach(k=>{form.elements[k].value=p?.[k]??'';});
+  $('#editorTitle').textContent=p?'Edit kamera':'Tambah kamera';['brand','color','model','price','status','condition'].forEach(k=>{form.elements[k].value=p?.[k]??'';});
   form.elements.status.value=p?.status||'Ready';form.elements.published.checked=p?.published||false;$('#preview').src=url(state.cover);$('#cameraPhoto').value='';$('#samplePhotoInput').value='';editorMessage('Pilih foto untuk melihat preview. Foto baru diunggah ketika disimpan.',false);$('#saveProduct').disabled=false;$('#saveProduct').textContent='Simpan ke D1 ↗';photoField();sampleField();modal.showModal();}
  function close(){clearPreviewUrls();state.pendingShots=[];state.conditionFiles=[null,null,null,null];state.coverFile=null;state.current=null;modal.close();form.reset();}
  $('#createProduct').onclick=()=>openEditor();$('#closeEditor').onclick=close;$('#cancelEditor').onclick=close;$('#reload').onclick=load;$('#search').oninput=render;$('#filter').onchange=render;

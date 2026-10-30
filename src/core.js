@@ -21,7 +21,7 @@ export function validateProduct(body,prior){
   const safeMedia=name=>typeof name==='string'&&name.length<=180&&/^(?:uploads\/[a-f0-9-]{36}\.(?:jpg|png|webp)|(?:cameras\/|photos\/)?[a-z0-9-]+\.(?:jpg|jpeg|png|webp|svg))$/i.test(name);
   const img=body.img||prior?.img||'camera-fallback.svg',shots=body.shots??prior?.shots??[],conditionPhotos=body.conditionPhotos??prior?.conditionPhotos??[];
   if(!safeMedia(img)||!Array.isArray(shots)||shots.length>6||shots.some(x=>!safeMedia(x))||!Array.isArray(conditionPhotos)||conditionPhotos.length>4||conditionPhotos.some(x=>x&&!safeMedia(x)))throw fail('Daftar gambar tidak valid. Maksimal 4 foto kondisi dan 6 hasil jepretan.');
-  const p={id:prior?.id,brand,model,price,status,published:body.published===true,category:string(body.category||'Digicam',50),mp:string(body.mp||'-',40),lcd:string(body.lcd||'-',40),memory:string(body.memory||'-',40),condition:string(body.condition||'',4000),img,shots,conditionPhotos,isDemo:prior?.isDemo||false};
+  const p={id:prior?.id,brand,model,price,status,published:body.published===true,category:string(body.category||'Digicam',50),color:string(body.color||'',30),mp:string(body.mp||'-',40),lcd:string(body.lcd||'-',40),memory:string(body.memory||'-',40),condition:string(body.condition||'',4000),img,shots,conditionPhotos,isDemo:prior?.isDemo||false};
   if(p.condition.length>4000||!p.category||p.category.length>50)throw fail('Deskripsi kondisi terlalu panjang atau data kamera tidak valid.');
   // Foto kondisi dan hasil jepretan bersifat fleksibel: tidak ada jumlah minimum untuk publikasi (maks 4 kondisi, 6 hasil).
   return p;

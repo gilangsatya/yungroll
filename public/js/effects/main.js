@@ -11,4 +11,3 @@ import './home-carousel.js';
 import './gallery-lightbox.js';
 import './guide-toc.js';
 import './buy-bar.js';
-import './intro.js';

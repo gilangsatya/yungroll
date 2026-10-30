@@ -1,26 +1,26 @@
-/* Data kuis "Bantu saya memilih kamera". Nanti diisi dari dashboard admin (window.YR_QUIZ menimpa data ini).
-   Isi di bawah hanya CONTOH: foto dan pemetaan kamera belum nyata, jangan dipakai sebagai klaim karakter kamera. */
+/* Data kuis "Which result do you like?". Nanti diisi dari dashboard admin (window.YR_QUIZ menimpa data ini).
+   Pemetaan foto → unit di bawah mengikuti contoh hasil foto pada data demo, BUKAN klaim kamera pemotret sebenarnya. */
 export default {
   demo: true,
-  /* Pilihan merek di sisi kanan. "Tidak masalah" selalu ditambahkan oleh kuis. */
   brands: ['Canon', 'Sony', 'Nikon', 'Fujifilm'],
-  /* Foto hasil jepretan. products = id unit yang menghasilkan foto itu (nilai 3), brand = merek yang sama (nilai 1). */
+  /* products = id unit yang menghasilkan foto itu (nilai 3), brand = merek yang sama (nilai 1). label hanya untuk admin, tidak tampil ke pengunjung. */
   photos: [
-    { id: 'p1', src: 'photo-coast.svg', label: 'Pesisir yang tenang', brand: 'Canon', products: ['a620-silver-01'] },
-    { id: 'p2', src: 'photo-sunset.svg', label: 'Senja hangat', brand: 'Sony', products: ['w810-black-01'] },
-    { id: 'p3', src: 'photo-portrait.svg', label: 'Potret lembut', brand: 'Nikon', products: ['s200-silver-01'] },
-    { id: 'p4', src: 'photo-street.svg', label: 'Jalanan siang hari', brand: 'Fujifilm', products: ['f710-silver-01'] },
-    { id: 'p5', src: 'photo-flower.svg', label: 'Warna dekat dan tajam', brand: 'Canon', products: ['a620-silver-02'] },
-    { id: 'p6', src: 'photo-sunset.svg', label: 'Cahaya sore', brand: 'Sony', products: ['w810-black-02'] },
+    { id: 'p1', src: 'photos/hasil-01.jpeg', label: 'Contoh foto 1', brand: 'Canon', products: ['a620-silver-01','a620-silver-02','s200-silver-02'] },
+    { id: 'p2', src: 'photos/hasil-02.jpeg', label: 'Contoh foto 2', brand: 'Canon', products: ['a620-silver-01','s200-silver-01','f710-silver-02'] },
+    { id: 'p3', src: 'photos/hasil-03.jpeg', label: 'Contoh foto 3', brand: 'Sony', products: ['w810-black-01','w810-black-02'] },
+    { id: 'p4', src: 'photos/hasil-04.jpeg', label: 'Contoh foto 4', brand: 'Fujifilm', products: ['f710-silver-01','a620-silver-02'] },
+    { id: 'p5', src: 'photos/hasil-05.jpeg', label: 'Contoh foto 5', brand: 'Sony', products: ['w810-black-01','f710-silver-02'] },
+    { id: 'p6', src: 'photos/hasil-06.jpeg', label: 'Contoh foto 6', brand: 'Canon', products: ['a620-silver-01','w810-black-02'] },
+    { id: 'p7', src: 'photos/hasil-07.jpeg', label: 'Contoh foto 7', brand: 'Nikon', products: ['s200-silver-01','s200-silver-02'] },
+    { id: 'p8', src: 'photos/hasil-08.jpeg', label: 'Contoh foto 8', brand: 'Nikon', products: ['s200-silver-01','f710-silver-02'] },
+    { id: 'p9', src: 'photos/hasil-09.jpeg', label: 'Contoh foto 9', brand: 'Sony', products: ['w810-black-01','a620-silver-02','s200-silver-02'] },
+    { id: 'p10', src: 'photos/hasil-10.jpeg', label: 'Contoh foto 10', brand: 'Fujifilm', products: ['f710-silver-01','w810-black-02'] },
   ],
   texts: {
-    title: 'Baru pertama kali pakai digicam?',
-    firstTime: 'Ya, baru pertama kali',
-    experienced: 'Sudah pernah, langsung lihat katalog',
-    pickTitle: 'Foto seperti apa yang kamu suka?',
-    pickHint: 'Pilih sampai 3 foto. Kami carikan kamera yang cocok.',
-    brandTitle: 'Ada merek favorit?',
-    resultTitle: 'Rekomendasi untukmu',
+    pickTitle: 'Which result do you like?',
+    pickHint: 'Pilih foto yang paling kamu suka, boleh lebih dari satu.',
+    resultTitle: 'Cameras you might like',
+    resultHint: 'Berdasarkan foto yang kamu pilih.',
     emptyText: 'Belum ada unit yang cocok tersedia saat ini. Lihat katalog untuk pilihan lain.',
   },
 };

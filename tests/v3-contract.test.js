@@ -34,15 +34,18 @@ test('halaman admin tidak memuat lapisan tampilan publik', () => {
   }
 });
 
-test('layar pembuka beranda: tampil hanya dengan JS, bisa dilewati, dan diingat per sesi', () => {
+test('pembuka beranda "Which result do you like?": tanpa kotak intro lama, tampil hanya dengan JS, bisa dilewati, diingat per sesi', () => {
   const html = readPublic('index.html');
-  assert.match(html, /id="intro"/);
-  assert.match(html, /data-intro-enter/);
-  assert.match(html, /data-intro-skip/);
-  assert.match(html, /<script>try\{if\(!sessionStorage\.getItem\("yr-intro"\)/, 'kelas intro-on dipasang dari head hanya bila belum pernah dilihat');
-  assert.doesNotMatch(readPublic('camera.html'), /id="intro"/);
+  assert.doesNotMatch(html, /id="intro"/, 'carousel berkotak lama dihapus');
+  assert.match(html, /<script>try\{if\(!sessionStorage\.getItem\("yr-quiz"\)/, 'kelas intro-on dipasang dari head hanya bila belum pernah dilihat');
+  const js = readPublic('js/quiz.js');
+  assert.match(js, /Skip to home/, 'tombol lewati ke halaman utama');
+  assert.match(js, /yr-quiz/, 'diingat per sesi');
+  assert.doesNotMatch(js, /.label[^;]*textContent|quiz-photo-label/, 'keterangan foto tidak ditampilkan ke pengunjung');
   const css = readPublic('css/style.css');
-  assert.match(css, /\.v3 \.intro\{display:none\}/, 'tanpa kelas intro-on layar pembuka tersembunyi (aman tanpa JS)');
+  assert.match(css, /.v3 .quiz-photo.is-sliding{animation:quiz-in/, 'foto masuk dari kiri/kanan');
+  assert.match(css, /prefers-reduced-motion:reduce\)\{[^]*animation:none!important/, 'reduced motion mematikan animasi');
+  assert.doesNotMatch(readPublic('camera.html'), /id="intro"/);
 });
 
 test('detail kamera: bar beli dan unit lain tersedia tanpa mengubah tautan checkout', () => {
