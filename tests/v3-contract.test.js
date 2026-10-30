@@ -40,6 +40,7 @@ test('pembuka beranda "Which result do you like?": tanpa kotak intro lama, tampi
   assert.match(html, /<script>try\{if\(!sessionStorage\.getItem\("yr-quiz"\)/, 'kelas intro-on dipasang dari head hanya bila belum pernah dilihat');
   const js = readPublic('js/quiz.js');
   assert.match(js, /Skip to home/, 'tombol lewati ke halaman utama');
+  assert.match(js, /label: 'Continue to home'[^]*location\.href = 'index\.html'/, 'setelah rekomendasi (di halaman mana pun) lanjut ke landing page, bukan katalog');
   assert.match(js, /yr-quiz/, 'diingat per sesi');
   assert.doesNotMatch(js, /.label[^;]*textContent|quiz-photo-label/, 'keterangan foto tidak ditampilkan ke pengunjung');
   const css = readPublic('css/style.css');

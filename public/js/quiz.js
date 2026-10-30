@@ -150,8 +150,13 @@ function open(from) {
       body.append(list);
     }
     if (cfg.demo) body.append(el('p', 'quiz-note', 'Pemetaan foto ke kamera masih contoh, belum klaim karakter kamera sebenarnya.'));
-    const onShop = document.body.dataset.page === 'shop';
-    setBar({ label: onShop ? 'See all cameras' : 'Browse full catalog', onBack: stepPick, onNext: () => { if (onShop) close(); else { markSeen(); location.href = 'shop.html'; } } });
+    /* Setelah rekomendasi, lanjut ke landing page (beranda); di beranda cukup menutup kuis. Katalog tetap tersedia lewat tautan. */
+    const onHome = document.body.dataset.page === 'home';
+    const all = el('a', 'quiz-all v3-link', 'See all cameras');
+    all.href = 'shop.html';
+    all.addEventListener('click', markSeen);
+    body.append(all);
+    setBar({ label: 'Continue to home', onBack: stepPick, onNext: () => { if (onHome) close(); else { markSeen(); location.href = 'index.html'; } } });
     h.focus({ preventScroll: true });
   }
 

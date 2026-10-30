@@ -138,3 +138,7 @@ Lingkungan uji: `npm run dev` (Wrangler lokal, port 8790 karena 8787 terpakai), 
 ## Revisi: tombol dan CTA dipertegas (2026-10-30)
 - Blok CSS 7x: tombol `.v3-btn` 56px tinggi, bobot 700, border 2px, naik 2px saat hover; ghost kini bergaris hitam penuh dan terisi saat hover (di pita hitam: putih); tautan teks (`.v3-link`, `.outline-link`) tebal dengan garis bawah permanen 2px; pil filter dan "Filter lain" 48px, bobot 600, garis lebih gelap; tombol kuis (lanjut/kembali/lewati) dan navigasi kalender ikut dipertegas. Tanpa bayangan/gradient.
 - Uji: `npm test` 77/77 (mock); ukuran dan warna terukur di katalog lokal (ghost di pita hitam 56px/700/teks #F5F5F7; pil 48px/600). Belum dicek di HP fisik.
+
+## Revisi: akhir rekomendasi → landing page (2026-10-30)
+- Setelah halaman rekomendasi, tombol utama kini "Continue to home": di beranda menutup kuis, dari halaman lain menuju `index.html` (tanpa membuka kuis lagi, `yr-quiz` ditandai). Katalog tetap ada lewat tautan "See all cameras". Sebelumnya tombol akhir menuju `shop.html`. Diuji lokal: katalog → kuis → 3 hasil → "Continue to home" → `/` tanpa kuis. `npm test` 77/77 (mock).
+- Nomor WhatsApp admin hanya berasal dari variabel `YUNGROLL_WA_NUMBER` (bukan tertulis di kode). Ganti lewat `.dev.vars` (lokal) dan `wrangler secret put YUNGROLL_WA_NUMBER` (online), format `62…` tanpa `+`/spasi.
