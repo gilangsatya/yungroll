@@ -148,3 +148,9 @@ HP fisik (iOS Safari, Android), Firefox/Safari desktop, pembaca layar sungguhan;
 - **Deploy (revisi HP + skala desktop + transisi lambat):** dideploy dan diverifikasi online (blok CSS 8d ada, foto cerita baru, `photo-street.svg` 404).
 - **Filter katalog di HP (blok CSS 8e):** kolom cari 40px, pil 36px (font 12,5px), urutkan 38px; semua baris rata selebar 20–355px di 375px (pil merek/warna mengisi baris merata). Area sentuh pil tetap 44px lewat `::after`; select/input tetap 16px. Berlaku di beranda dan katalog. Belum dideploy; `npm test` 94/94.
 - **Kartu produk sejajar (blok 8f, ≤959px):** judul dikunci setinggi 2 baris sehingga harga dan tombol berada di posisi sama di semua kartu. Terukur di 375px: harga 169px dan tombol 198px dari atas kartu, identik di 6 kartu / 3 baris. Belum dideploy.
+
+## Audit akhir lintas lebar (permintaan pemilik)
+- Metode: skrip ukur sementara (dihapus) di 360, 768, dan 1440px untuk beranda, katalog, detail, rental, galeri, panduan, checkout (360 dan 768: ketujuhnya; 1440: beranda, katalog, detail) + 375/390/430/844x390 pada putaran sebelumnya. Diukur: luapan horizontal, teks <9,4px, target sentuh <43px, gambar rusak, pelanggaran CSP (ReportingObserver), tautan/aset lokal (24 rujukan unik, semua ada).
+- Hasil: 0 luapan, 0 gambar rusak, 0 pelanggaran CSP, tes 94/94. Temuan kecil diperbaiki: area sentuh pil filter 42 → 44px, badge status 9 → 9,5px. Sisa yang diterima: kolom cari/select berbungkus 40/38px (label membungkus input; area klik penuh), tautan teks pendek di footer berlebar 35–50px.
+- Fungsi: filter katalog (Canon → 2 dari 6; Canon + cari "sony" → 0, benar), tombol CTA detail menuju `checkout.html?product=...`.
+- Belum teruji: HP/iPhone fisik, gerak animasi, login admin dan unggah foto, checkout Sandbox + Snap, aset kamera baru milik pemilik (menunggu berkas).
