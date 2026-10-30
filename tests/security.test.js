@@ -178,3 +178,11 @@ test('robots dan berkas rahasia: admin/API tidak diindeks, .gitignore menutup .d
   const ignore = read('.gitignore').split(/\r?\n/);
   for (const p of ['.dev.vars', '.env', '.wrangler/']) assert.ok(ignore.includes(p), `.gitignore: ${p}`);
 });
+
+test('flash.html dihapus dan dialihkan permanen (301) ke beranda lewat _redirects', () => {
+  assert.ok(!readdirSync(new URL('public/', root)).includes('flash.html'), 'berkas flash.html tidak ada lagi');
+  const redirects = read('public/_redirects').replace(/\r\n/g, '\n');
+  assert.match(redirects, /^\/flash\.html \/ 301$/m);
+  assert.match(redirects, /^\/flash \/ 301$/m);
+  assert.doesNotMatch(read('public/css/style.css'), /v3-redirect/, 'CSS halaman pengalih ikut dihapus');
+});

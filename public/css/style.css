@@ -553,9 +553,6 @@ html.v3-menu-open{overflow:hidden}
 .v3 .guide-block h2{margin:0 0 16px;font-size:clamp(26px,3vw,40px);line-height:1.1;letter-spacing:-.03em}
 .v3 .guide-block p{max-width:60ch;color:var(--muted);line-height:1.65}
 .v3 .guide-hint{margin-top:24px;padding:14px 16px;border:0;border-radius:var(--radius-sm);background:var(--surface);font:500 12px/1.5 var(--mono);letter-spacing:.02em;color:var(--ink)}
-/* ===== 7j. flash.html (alih ke beranda) ===== */
-.v3 .v3-redirect{display:grid;place-content:center;justify-items:start;gap:20px;min-height:100dvh;padding:40px var(--pad);max-width:720px;margin:0 auto}
-.v3 .v3-redirect .eyebrow{margin:0}
 /* ===== 7k. Checkout (hanya gaya; markup, ID, urutan langkah, dan alur tidak berubah) ===== */
 .v3[data-page="checkout"] main{background:var(--surface);padding-bottom:var(--section)}
 .v3 .inner-intro{padding:clamp(32px,4vw,56px) 0 clamp(24px,3vw,40px)}

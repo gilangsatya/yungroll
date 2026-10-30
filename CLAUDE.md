@@ -19,7 +19,7 @@ Semua sudah ada di `docs/`, bersama `TESTING_CHECKLIST.md` dan draf SRS (`.docx`
 ```
 YUNGROLL/
 ├── src/            # worker.js (API, admin, integrasi), core.js (template email), rentals.js, seed-cameras.json
-├── public/         # halaman toko + admin (index, shop, camera, checkout, rent, gallery, guide, flash, admin*), css/ (base.css, style.css), js/ (app.js = logika, effects/ = efek tampilan), assets/ (fonts/ = font host sendiri), _headers (header keamanan aset statis), robots.txt
+├── public/         # halaman toko + admin (index, shop, camera, checkout, rent, gallery, guide, admin*), css/ (base.css, style.css), js/ (app.js = logika, effects/ = efek tampilan), assets/ (fonts/ = font host sendiri), _headers (header keamanan aset statis), _redirects (/flash → /), robots.txt
 ├── tests/          # 13 file *.test.js (node:test, memakai mock; v3/v4-contract menjaga kontrak tampilan, security.test.js menjaga header/CSP/admin/unggahan)
 ├── migrations/     # 0001_schema.sql, 0002_demo_seed.sql (D1)
 ├── scripts/        # local-config.mjs (config:init, config:check)

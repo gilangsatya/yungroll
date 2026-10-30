@@ -211,7 +211,7 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
 - **D-030** Kartu produk sama rata: kotak foto seragam (`contain`), badge status Inggris Ready/On hold/Sold (kontras ≥4,5:1), satu tautan "View details" per unit untuk pembaca layar. Status: diterapkan, lokal.
 - **D-031** Galeri beranda: carousel tiga foto otomatis tanpa panah/titik; tombol **Jeda** dipertahankan demi WCAG 2.2.2 (gerak otomatis >5 dtk). Status: diterapkan; pemilik boleh meninjau.
 - **D-032** Keamanan: header (HSTS, nosniff, Referrer-Policy, Permissions-Policy, COOP, X-Frame-Options, CSP) di semua respons (`public/_headers` + `security()`); CSP tanpa `unsafe-inline` kecuali `style-src` di checkout untuk Midtrans Snap; font host sendiri; body JSON wajib `application/json` ≤64 KiB; rate limit katalog dan webhook. Status: diterapkan, lokal; perilaku online dan Snap belum diverifikasi.
-- **D-033** Ringkas: CSS mati dipangkas (−25%), aset tak terpakai dihapus, `V3/V4_PROGRESS` diringkas ke `PROGRESS_SUMMARY.md`. `flash.html` dan `photo-*.svg` belum dihapus (menunggu keputusan pemilik / `update-demo-shots.sql --remote`). Status: sebagian.
+- **D-033** Ringkas: CSS mati dipangkas (−25%), aset tak terpakai dihapus, `V3/V4_PROGRESS` diringkas ke `PROGRESS_SUMMARY.md`. `flash.html` dihapus dan dialihkan 301 ke beranda lewat `public/_redirects` (disetujui pemilik 2026-10-30). `photo-*.svg` menunggu `update-demo-shots.sql --remote`. Status: sebagian.
 
 ## Konflik/hal terbuka yang tidak boleh diputuskan diam-diam
 
