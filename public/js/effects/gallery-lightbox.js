@@ -7,12 +7,11 @@ const wall = $('[data-gallery-wall]');
 const galleryBox = $('#galleryLightbox');
 if (wall && galleryBox?.showModal) {
   const boxImage = $('[data-gl-image]', galleryBox);
-  const boxCaption = $('[data-gl-caption]', galleryBox);
   const boxCount = $('[data-gl-count]', galleryBox);
   let at = 0, opener = null;
   const items = $$('.gallery-cell', wall).map((cell, i) => {
     const img = $('img', cell);
-    const label = ($('figcaption span', cell)?.textContent || '').replace(/^\d+\s*\/\s*/, '') || `Foto ${i + 1}`;
+    const label = cell.dataset.label || `Foto ${i + 1}`;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'gallery-open';
@@ -26,7 +25,6 @@ if (wall && galleryBox?.showModal) {
     const item = items[at];
     boxImage.src = item.src;
     boxImage.alt = item.alt;
-    boxCaption.textContent = `${item.label} · contoh foto`;
     boxCount.textContent = `${at + 1} / ${items.length}`;
   };
   const step = (delta) => { at = (at + delta + items.length) % items.length; show(); };

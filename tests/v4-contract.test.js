@@ -26,33 +26,58 @@ test('navbar kapsul: atribut aksesibilitas wajib dan urutan DOM = urutan visual 
   assert.match(css, /\.v3-menu-open \.v3 \.nav-inner\{transform:none;transition:none\}/, 'menu HP: transform kapsul dilepas agar lembar fixed menutup layar');
 });
 
-test('hero dua panel: copy rata kiri + satu CTA berpanah; kanan tiga foto melayang statis tanpa kotak/keterangan, tak interaktif, dijeda di luar layar', () => {
+test('hero dua panel: copy rata kiri + satu CTA berpanah; kanan lima foto melayang berputar otomatis, tanpa kotak/keterangan, tak interaktif, dijeda di luar layar', () => {
   const html = readPublic('index.html');
   const hero = html.match(/<section aria-labelledby="heroTitle"[^]*?<\/section>/)?.[0] || '';
   assert.match(hero, /<h1 class="v3-display v3-enter" id="heroTitle">Photos with character\.<\/h1>/);
   assert.match(hero, /<p class="v3-hero-sub v3-enter">Menyediakan kurasi digicam terbaik, sesuaikan dengan preferensimu!<\/p>/);
   assert.match(hero, /<a class="v3-btn v3-btn-primary" href="shop\.html">Browse collection <span aria-hidden="true" class="v3-arrow">→<\/span><\/a>/, 'satu CTA dengan panah');
-  assert.doesNotMatch(hero, /v3-hero-usp|v3-hero-panel|v3-hero-reel|v3-reel|figcaption/, 'baris keunggulan, kamera lama, kartu bersampul, dan keterangan foto dihapus');
+  assert.doesNotMatch(hero, /v3-hero-usp|v3-hero-panel|v3-hero-reel|v3-reel|figcaption|v3-hero-note/, 'baris keunggulan, kamera lama, kartu bersampul, keterangan, dan catatan dihapus');
   const float = hero.match(/<div aria-hidden="true" class="v3-hero-float" data-hero-float="" inert="">[^]*?<\/figure><\/div>/)?.[0];
   assert.ok(float, 'panel aria-hidden + inert');
-  assert.equal((float.match(/<figure class="v3-float-card is-(center|left|right)"/g) || []).length, 3, 'tiga foto: tengah, kiri, kanan');
-  assert.doesNotMatch(float, /<(button|a)|tabindex/, 'tanpa tombol, tautan, atau tab stop');
+  const cards = float.match(/<figure class="v3-float-card" data-pos="(center|next|prev|off)"/g) || [];
+  assert.equal(cards.length, 5, 'lima foto');
+  assert.deepEqual(cards.map((c) => c.match(/data-pos="(\w+)"/)[1]), ['center', 'next', 'off', 'off', 'prev'], 'posisi awal coverflow');
+  assert.doesNotMatch(float, /<(button|a)\b|tabindex/, 'tanpa tombol, tautan, atau tab stop');
   const css = readPublic('css/style.css');
   assert.match(css, /\.v3 \.v3-hero-copy\{[^}]*align-items:flex-start;text-align:left/, 'copy rata kiri');
   assert.match(css, /\.v3 \.v3-hero-cta \.v3-btn\{min-height:(6\d|[7-9]\d)px;[^}]*font:700/, 'CTA ≥60px dan tebal');
   const card = css.match(/\.v3 \.v3-float-card\{[^}]*\}/)[0];
   assert.doesNotMatch(card, /border:|box-shadow/, 'foto tanpa bingkai dan bayangan');
-  assert.match(card, /animation:v3-bob [\d.]+s ease-in-out infinite alternate/, 'melayang bolak-balik');
+  assert.match(card, /transition:transform [\d]+ms [^,]*,opacity /, 'pergeseran hanya transform + opacity');
+  for (const pos of ['center', 'prev', 'next']) assert.match(css, new RegExp(`\\.v3 \\.v3-float-card\\[data-pos="${pos}"\\]\\{`), `posisi ${pos}`);
+  assert.match(css, /\[data-pos="prev"\]\{[^}]*rotate\(-6deg\) scale\(\.76\)/);
+  assert.match(css, /\.v3 \.v3-float-bob\{[^}]*animation:v3-bob [\d.]+s ease-in-out infinite alternate/, 'melayang bolak-balik di lapisan dalam');
   const bob = css.match(/@keyframes v3-bob\{([^]*?)\}\}/)?.[1];
   assert.ok(bob && !/transform|top|left|margin|width|height/.test(bob), 'melayang hanya lewat translate');
   for (const px of bob.match(/-?[\d.]+px/g)) assert.ok(Math.abs(parseFloat(px)) <= 8, `gerak maks 8px, didapat ${px}`);
-  assert.match(css, /\.v3 \.v3-hero\.is-paused \.v3-float-card\{animation-play-state:paused\}/);
+  assert.match(css, /\.v3 \.v3-hero\.is-paused \.v3-float-bob\{animation-play-state:paused\}/);
   assert.ok(Number(css.match(/\.v3 \.v3-hero-float\{[^}]*height:min\((\d+)svh/)[1]) <= 56, 'HP ≤56svh');
-  assert.match(css, /prefers-reduced-motion:reduce\)\{[^]*?\.v3 \*,\.v3 \*::before,\.v3 \*::after\{animation:none!important/, 'reduced motion mematikan animasi');
+  assert.match(css, /prefers-reduced-motion:reduce\)\{[^]*?\.v3 \*,\.v3 \*::before,\.v3 \*::after\{animation:none!important;transition:none!important/, 'reduced motion mematikan animasi dan transisi');
   const js = readPublic('js/effects/hero-float.js');
   assert.match(js, /IntersectionObserver/, 'dijeda saat di luar layar');
   assert.match(js, /visibilitychange/, 'dijeda saat tab tersembunyi');
-  assert.doesNotMatch(js, /innerHTML|setInterval|setTimeout/, 'statis: tanpa pergantian otomatis');
+  assert.match(js, /motionOk\(\)/, 'reduced motion: tidak berputar');
+  assert.match(js, /4500/, 'ganti tiap 4,5 detik');
+  assert.doesNotMatch(js, /innerHTML/, 'tanpa innerHTML');
+});
+
+test('urutan beranda: hero → katalog → galeri → cerita; tanpa keterangan/catatan tertulis di gambar mana pun', () => {
+  const html = readPublic('index.html');
+  const order = ['aria-labelledby="heroTitle"', 'id="homeCatalog"', 'aria-labelledby="galleryTitle"', 'aria-labelledby="storyHeading"'].map((m) => html.indexOf(m));
+  assert.ok(order.every((n) => n > 0), 'semua seksi ada');
+  assert.deepEqual([...order].sort((x, y) => x - y), order, 'urutan hero, katalog, galeri, cerita');
+  const gal = html.match(/<section aria-labelledby="galleryTitle"[^]*?<\/section>/)[0];
+  assert.doesNotMatch(gal, /carousel-caption|carousel-note|data-label|ASET DEMO/, 'galeri beranda tanpa caption/catatan');
+  assert.match(readPublic('css/style.css'), /\.v3 \.v3-home-gallery\+\.v3-story\{border-top:1px solid var\(--line-dark\)\}/, 'dua pita hitam berurutan diberi garis pemisah');
+  const app = readPublic('js/app.js');
+  const wall = app.match(/const wall=[^\n]*/)[0];
+  assert.doesNotMatch(wall, /figcaption/, 'tembok galeri tanpa figcaption');
+  assert.doesNotMatch(app, /HASIL FOTO|<span>0\$\{i\+1\} — /, 'foto detail unit tanpa label teks');
+  const gallery = readPublic('gallery.html');
+  assert.doesNotMatch(gallery, /lightbox-caption|data-gl-caption/, 'lightbox galeri tanpa caption');
+  assert.doesNotMatch(readPublic('js/effects/gallery-lightbox.js'), /contoh foto`|boxCaption/);
+  for (const sel of ['v3-hero-note', 'v3-carousel-caption', 'v3-carousel-note', 'lightbox-caption', 'gallery-cell figcaption']) assert.ok(!readPublic('css/style.css').includes(sel), `CSS ${sel} dihapus`);
 });
 
 test('galeri beranda: pita hitam dipadatkan, tiga foto tanpa panah/titik, tombol berkotak ke gallery.html', () => {

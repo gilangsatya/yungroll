@@ -122,7 +122,6 @@ img{max-width:100%;display:block}
   .rental-info{grid-template-columns:1fr}
   .rental-policy{grid-template-columns:1fr;padding-bottom:65px}
   .gallery-wall{grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:70px}
-  .gallery-cell figcaption{flex-direction:column;font-size:8px}
   .gallery-end{flex-direction:column;padding-bottom:75px}
   .guide-block{grid-template-columns:1fr}
   .guides{padding-bottom:80px}

@@ -7,7 +7,6 @@ const row = carousel && $('[data-carousel-row]', carousel);
 if (carousel && row) {
   const slides = [...row.children];
   const n = slides.length;
-  const caption = $('[data-carousel-caption]', carousel);
   const toggle = $('[data-carousel-toggle]', carousel);
   let at = 0;
   // Posisi relatif terhadap foto aktif: center, next (kanan), prev (kiri), off (tersembunyi).
@@ -16,7 +15,6 @@ if (carousel && row) {
     const pos = d === 0 ? 'center' : d === 1 ? 'next' : d === n - 1 ? 'prev' : 'off';
     s.dataset.pos = pos;
     s.setAttribute('aria-hidden', String(pos !== 'center'));
-    if (pos === 'center' && caption) caption.textContent = s.dataset.label || '';
   });
   render();
 
