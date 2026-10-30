@@ -34,3 +34,4 @@ test('kategori dan spesifikasi lama tidak wajib diisi untuk produk baru',()=>{
  const result=validateProduct(minimal);
  assert.equal(result.brand,'Canon');assert.equal(result.model,'PowerShot A620');assert.equal(result.category,'Digicam');
 });
+test('receipt memakai nama merek huruf kecil "yungroll" (keputusan pemilik 2026-10-30)',()=>{const html=receiptHTML({buyer_name:'Ayu',order_id:'YR-SBX-1',product_name:'Canon',amount:123000},'6281234567890');assert.match(html,/yungroll/);assert.doesNotMatch(html,/YUNGROLL/);});

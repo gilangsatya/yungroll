@@ -88,7 +88,7 @@ async function maybeReceipt(env,orderId,force=false){
  const attemptId=id('mail-');
  try{
   const html=receiptHTML(order,env.YUNGROLL_WA_NUMBER,true);
-  const providerId=await sendResend(env,{to:order.buyer_email,subject:`YUNGROLL — Pembayaran Sandbox Terverifikasi | ${order.order_id}`,html,idempotencyKey:attemptId});
+  const providerId=await sendResend(env,{to:order.buyer_email,subject:`yungroll — Pembayaran Sandbox Terverifikasi | ${order.order_id}`,html,idempotencyKey:attemptId});
   await env.DB.prepare("UPDATE orders SET receipt_status='accepted',receipt_message=? WHERE order_id=?").bind('Diterima Resend (belum tentu masuk Inbox).',orderId).run();
   await env.DB.prepare('INSERT INTO receipt_attempts(id,order_id,email,attempted_at,status,provider_id,message) VALUES(?,?,?,?,?,?,?)').bind(attemptId,orderId,order.buyer_email,now(),'accepted',providerId,'accepted').run();
  }catch(e){console.error('Resend receipt error',String(e.message).slice(0,160));
@@ -145,7 +145,7 @@ async function adminRoutes(req,env,path){
   const c=emailConfig(env);if(!c.ready)throw err('Email belum siap. Periksa: '+c.missing.join(', '),503);
   const b=await readJSON(req);const email=String(b.email||'').trim().toLowerCase();const confirm=String(b.confirmEmail||'').trim().toLowerCase();
   if(!isValidEmail(email)||email!==confirm)throw err('Email tujuan tidak valid atau konfirmasi tidak sama.');
-  const providerId=await sendResend(env,{to:email,subject:'[TEST SAJA] YUNGROLL — Uji Notifikasi Email',html:testEmailHTML(env.YUNGROLL_WA_NUMBER),idempotencyKey:id('yr-test-mail-')});
+  const providerId=await sendResend(env,{to:email,subject:'[TEST SAJA] yungroll — Uji Notifikasi Email',html:testEmailHTML(env.YUNGROLL_WA_NUMBER),idempotencyKey:id('yr-test-mail-')});
   return json({success:true,status:'accepted',providerId,message:'Resend menerima permintaan TEST EMAIL. Cek Inbox, Spam, dan dashboard Resend; bukan receipt pembayaran.'});
  }
  if(path==='/api/admin/orders'&&req.method==='GET'){const rs=await env.DB.prepare('SELECT order_id,kind,amount,product_name,buyer_name,buyer_email,status,receipt_status,receipt_message,created_at FROM orders ORDER BY created_at DESC LIMIT 100').all();return json({success:true,orders:rs.results||[]});}
