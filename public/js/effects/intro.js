@@ -1,5 +1,5 @@
 /* Layar pembuka beranda: carousel coverflow 3D, tampil sekali per sesi. */
-import { root, $$, $, motionOk } from './core.js';
+import { root, $$, $, motionOk, finePointer } from './core.js';
 
 /* Layar pembuka beranda: lorong panel 3D, tombol geser ke beranda. Tampil sekali per sesi tab. */
 const intro = $('#intro');
@@ -51,7 +51,17 @@ if (intro) {
       p.dataset.layer = Math.abs(d);
       p.toggleAttribute('data-hide', Math.abs(d) > 1);
     });
-    const go = (delta) => { active = (active + delta + n) % n; paint(); };
+    const go = (delta) => {
+      active = (active + delta + n) % n;
+      paint();
+      // Perangkat sentuh tidak punya hover: panel tengah yang baru "pop" tipis saat berganti.
+      if (!finePointer.matches && motionOk()) {
+        const center = panels.find((p) => p.dataset.layer === '0');
+        center.classList.remove('is-pop');
+        void center.offsetWidth;
+        center.classList.add('is-pop');
+      }
+    };
     // Scroll roda mouse / trackpad (vertikal atau horizontal) menggeser satu panel, dengan jeda agar tidak melompat.
     let wheelLock = 0;
     stage.addEventListener('wheel', (e) => {
