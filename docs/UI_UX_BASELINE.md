@@ -2,11 +2,11 @@
 
 ## Arah visual v3: Apple-clean (branch `redesign-v3`)
 
-Atas keputusan pemilik (brief `docs/BRIEF_REDESIGN_V3_2.md`), arah
+Atas keputusan pemilik (brief `docs/archive/BRIEF_REDESIGN_V3_2.md`), arah
 **Apple-clean** menggantikan Flash Editorial untuk halaman publik.
 Penilaian visual akhir masih menunggu pemilik; `master` tetap Flash
 Editorial sampai merge disetujui. Rollback: tag `pre-v3`. Progres dan
-bukti uji: `docs/V3_PROGRESS.md`.
+bukti uji: `docs/PROGRESS_SUMMARY.md`.
 
 -   **Berkas:** `public/css/style.css` (token, dasar, komponen, halaman) dan
     `public/js/effects/` (modul per fitur, aman bila elemen tidak ada), dimuat
@@ -45,10 +45,10 @@ bukti uji: `docs/V3_PROGRESS.md`.
 
 ## Penyesuaian V4 (branch `redesign-v4`, tag `pre-v4`)
 
-Keputusan pemilik di `docs/BRIEF_REDESIGN_V4.md`: Apple-clean tetap fondasi,
+Keputusan pemilik di `docs/archive/BRIEF_REDESIGN_V4.md`: Apple-clean tetap fondasi,
 latar putih polos, aksen terbatas dari Nothing (navbar kapsul, katalog tanpa
 kartu) dan butter.video (objek produk jadi bintang hero). Aturan v3 di atas
-tetap berlaku kecuali yang diganti berikut. Bukti uji: `docs/V4_PROGRESS.md`.
+tetap berlaku kecuali yang diganti berikut. Bukti uji: `docs/PROGRESS_SUMMARY.md`.
 
 -   **Merek:** `yungroll` huruf kecil di semua tampilan; label mono kapital
     (eyebrow) dibiarkan.

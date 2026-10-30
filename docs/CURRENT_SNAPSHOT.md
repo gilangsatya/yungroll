@@ -20,11 +20,23 @@
     email benar-benar masuk Inbox, uji browser end-to-end, deployment
     Cloudflare, atau Production readiness.
 
+### Status V5 (30 Oktober 2026, branch `redesign-v4`, lokal)
+
+-   Hero dua panel + carousel unit Ready, galeri tiga foto, kartu produk
+    sama rata dengan badge Ready/On hold/Sold, seksi dipadatkan.
+-   Keamanan: header + CSP di semua respons, font host sendiri, body
+    JSON wajib `application/json` ≤64 KiB, rate limit tambahan,
+    `robots.txt`; `tests/security.test.js`.
+-   CSS publik 111.574 → 83405 byte (−25%); aset tak terpakai dihapus.
+-   Rincian, angka, dan batasan: `docs/V5_PROGRESS.md`. Hasil
+    `npm run check`/`npm test` terakhir dicatat di sana (mock, bukan
+    layanan live; belum di-deploy).
+
 ### Fitur dan perubahan terbaru
 
 -   Flash Editorial tetap menjadi baseline desain di `master`. Branch
     `redesign-v3` berisi arah Apple-clean v3 atas keputusan pemilik
-    (belum di-merge; lihat `docs/V3_PROGRESS.md`).
+    (belum di-merge; lihat `docs/PROGRESS_SUMMARY.md`).
 -   Editor produk disederhanakan: Merek, Model/Unit, Harga jual IDR,
     Status, Deskripsi kondisi, dan foto.
 -   Field kategori, memory card, resolusi, dan LCD dihapus dari editor

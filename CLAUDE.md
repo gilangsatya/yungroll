@@ -11,15 +11,16 @@ Baca hanya yang relevan dengan tugas, lalu periksa file sumber sebenarnya sebelu
 - `docs/WEBSITE_CODE_HANDOFF.md`: setup, integrasi, alur receipt, catatan production
 - `docs/UI_UX_BASELINE.md`: aturan UI
 - `docs/CODE_MAP.md`: peta "fitur → file" (untuk presentasi)
+- `docs/PROGRESS_SUMMARY.md`: ringkasan V3+V4; `docs/V5_PROGRESS.md`: progres V5 (brief `docs/BRIEF_V5_RINGAN.md`)
 
-Semua sudah ada di `docs/`, bersama changelog v10.2 sampai v10.4.3, `TESTING_CHECKLIST.md`, dan draf SRS (`.docx`).
+Semua sudah ada di `docs/`, bersama `TESTING_CHECKLIST.md` dan draf SRS (`.docx`). Changelog v10.2–v10.4.3, progres V3/V4, dan brief lama ada di `docs/archive/`.
 
 ## Struktur Folder
 ```
 YUNGROLL/
 ├── src/            # worker.js (API, admin, integrasi), core.js (template email), rentals.js, seed-cameras.json
-├── public/         # halaman toko + admin (index, shop, camera, checkout, rent, gallery, guide, flash, admin*), css/ (base.css, style.css), js/ (app.js = logika, effects.js = efek tampilan), assets/
-├── tests/          # 8 file *.test.js (node:test, memakai mock; v3-contract.test.js menjaga kontrak tampilan v3)
+├── public/         # halaman toko + admin (index, shop, camera, checkout, rent, gallery, guide, flash, admin*), css/ (base.css, style.css), js/ (app.js = logika, effects/ = efek tampilan), assets/ (fonts/ = font host sendiri), _headers (header keamanan aset statis), robots.txt
+├── tests/          # 13 file *.test.js (node:test, memakai mock; v3/v4-contract menjaga kontrak tampilan, security.test.js menjaga header/CSP/admin/unggahan)
 ├── migrations/     # 0001_schema.sql, 0002_demo_seed.sql (D1)
 ├── scripts/        # local-config.mjs (config:init, config:check)
 ├── docs/           # handoff, snapshot, decision log, changelog, SRS
@@ -64,5 +65,6 @@ Bahasa Indonesia ringkas. Pisahkan fakta, asumsi, saran, dan keputusan yang suda
 ## Status
 - Terverifikasi 2026-10-29 setelah penggabungan v10.4.3: `npm run check` exit 0, `npm test` lulus 51/51 (mock, bukan layanan live). Pesan "endpoint failed ... 403" di output tes berasal dari tes penolakan yang memang diharapkan.
 - Kesiapan Production belum diverifikasi.
-- Redesign v3 (2026-10-30, branch `redesign-v3`, tag awal `pre-v3`): `npm run check` exit 0, `npm test` 54/54 (51 lama + 3 kontrak v3; mock). Hasil uji browser lokal dan hal yang belum diuji: `docs/V3_PROGRESS.md`. Belum di-merge ke `master`.
-- V4 (2026-10-30, branch `redesign-v4`, tag awal `pre-v4`): `npm run check` exit 0, `npm test` 75/75 (mock). Uji browser lokal (Chromium, pane tersembunyi) dan batasannya: `docs/V4_PROGRESS.md`. Belum di-merge.
+- Redesign v3 (2026-10-30, branch `redesign-v3`, tag awal `pre-v3`): `npm run check` exit 0, `npm test` 54/54 (51 lama + 3 kontrak v3; mock). Ringkasan uji: `docs/PROGRESS_SUMMARY.md`. Belum di-merge ke `master`.
+- V4 (2026-10-30, branch `redesign-v4`, tag awal `pre-v4`): `npm run check` exit 0, `npm test` 75/75 (mock). Ringkasan: `docs/PROGRESS_SUMMARY.md`. Belum di-merge.
+- V5 (2026-10-30, branch `redesign-v4`): hero dua panel, kartu sama rata, keamanan (header/CSP semua respons, font host sendiri), CSS −25%. Hasil `npm run check`/`npm test` dan batasan: `docs/V5_PROGRESS.md`. Lokal, belum di-deploy.

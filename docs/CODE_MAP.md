@@ -38,6 +38,10 @@ Urutan skrip di setiap halaman: `data.js` (dibuat worker, berisi data produk) â†
 | Kuis pemilihan kamera | `js/quiz.js` (tampilan), `js/quiz-logic.js` (skor), `js/quiz-data.js` (contoh); admin: `admin-quiz.js`, API `/api/admin/quiz` di `src/worker.js`, validasi `validateQuiz` di `src/core.js` | `recommend`, `YR_QUIZ` |
 | Layar pembuka (carousel 3D) | markup `public/index.html` (`id="intro"`), perilaku `js/effects/`, gaya `style.css` (bagian 7m/7n) | "Layar pembuka" |
 | Hero beranda dua panel (copy + CTA kiri, carousel unit Ready/hasil foto kanan) | `index.html`, `style.css` bagian 7c, `js/effects/hero-carousel.js`, `js/hero-slides.js` | `v3-hero-reel`, `buildHeroSlides` |
+| Header keamanan + CSP (semua respons) | aset statis: `public/_headers`; Worker: `security()`, `PAGE_CSP`, `CHECKOUT_CSP`, `API_CSP` di `src/worker.js`; rute `/checkout` lewat Worker (`wrangler.jsonc` `run_worker_first`) | `tests/security.test.js` |
+| Font host sendiri | `public/assets/fonts/*.woff2`, `@font-face` di awal `css/style.css` | `font-src 'self'` |
+| Body JSON + rate limit | `readJSON` (wajib `application/json`, â‰¤64 KiB) dan `limit()` di `src/worker.js` | `MAX_JSON` |
+| Robots | `public/robots.txt`, `X-Robots-Tag` untuk `/admin*` dan `/api/*` | `noindex` |
 | Animasi muncul saat scroll | `js/effects/`, `style.css` bagian 8 | "Reveal saat scroll" |
 | Carousel galeri beranda dan tembok galeri (foto contoh) | data `galleryPhotos` di `js/app.js`; berkas `public/assets/photos/`; carousel `js/effects/home-carousel.js`; lightbox `js/effects/gallery-lightbox.js` | `galleryPhotos`, "Galeri carousel beranda" |
 | Panduan: daftar isi aktif | `js/effects/` | "Panduan: tandai" |

@@ -1,5 +1,5 @@
 /* designs.css — lapisan dasar lama (Flash Editorial). Sejak v3, tampilan publik diatur v3.css yang dimuat setelah file ini.
-   Aturan tema yang terbukti tidak dipakai 8 halaman publik, impor font lama, serta efek warna bertingkat dan kabur sudah dihapus (lihat docs/V3_PROGRESS.md). */
+   Aturan tema yang terbukti tidak dipakai 8 halaman publik, impor font lama, serta efek warna bertingkat dan kabur sudah dihapus (lihat docs/PROGRESS_SUMMARY.md; V5 memangkas aturan yang ditimpa style.css, lihat docs/V5_PROGRESS.md). */
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{background:var(--paper);color:var(--ink);font:14px/1.55 var(--sans);margin:0;min-width:320px;-webkit-font-smoothing:antialiased}
