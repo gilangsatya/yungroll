@@ -443,22 +443,36 @@
       $('[data-intro-skip]', intro).addEventListener('click', close);
       addEventListener('keydown', (e) => { if (e.key === 'Escape' && !closing) close(); });
       enter.focus({ preventScroll: true });
-      if (stage && motionOk() && finePointer.matches) {
-        const s = { x: 0, y: 0, tx: 0, ty: 0 };
-        const render = () => {
-          s.x += (s.tx - s.x) * 0.08; s.y += (s.ty - s.y) * 0.08;
-          const moving = Math.abs(s.x - s.tx) > 0.001 || Math.abs(s.y - s.ty) > 0.001;
-          if (!moving) { s.x = s.tx; s.y = s.ty; }
-          stage.style.transform = s.x || s.y ? `translateX(${(s.x * -28).toFixed(1)}px) rotateY(${(s.x * 5).toFixed(2)}deg) rotateX(${(s.y * -2).toFixed(2)}deg)` : '';
-          return moving;
-        };
-        intro.addEventListener('pointermove', (e) => {
-          s.tx = (e.clientX / innerWidth - 0.5) * 2;
-          s.ty = (e.clientY / innerHeight - 0.5) * 2;
-          schedule(render);
-        });
-        intro.addEventListener('pointerleave', () => { s.tx = 0; s.ty = 0; schedule(render); });
-      }
+      const panels = $$('.intro-panel', intro);
+      const n = panels.length;
+      let active = Math.floor(n / 2);
+      const paint = () => panels.forEach((p, k) => {
+        let d = k - active;
+        if (d > n / 2) d -= n; else if (d < -n / 2) d += n;
+        p.style.setProperty('--d', d);
+        p.style.setProperty('--ad', Math.abs(d));
+        p.toggleAttribute('data-hide', Math.abs(d) > 3);
+      });
+      const go = (delta) => { active = (active + delta + n) % n; paint(); };
+      paint();
+      $('[data-intro-prev]', intro).addEventListener('click', () => go(-1));
+      $('[data-intro-next]', intro).addEventListener('click', () => go(1));
+      addEventListener('keydown', (e) => {
+        if (closing) return;
+        if (e.key === 'ArrowLeft') go(-1);
+        else if (e.key === 'ArrowRight') go(1);
+      });
+      panels.forEach((p, k) => p.addEventListener('click', () => { if (!dragged && k !== active) { let d = k - active; if (d > n / 2) d -= n; else if (d < -n / 2) d += n; go(d); } }));
+      let startX = null, dragged = false;
+      stage.addEventListener('pointerdown', (e) => { startX = e.clientX; dragged = false; stage.classList.add('is-drag'); });
+      stage.addEventListener('pointermove', (e) => {
+        if (startX === null) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 60) { go(dx < 0 ? 1 : -1); startX = e.clientX; dragged = true; }
+      });
+      const endDrag = () => { startX = null; stage.classList.remove('is-drag'); setTimeout(() => { dragged = false; }, 0); };
+      stage.addEventListener('pointerup', endDrag);
+      stage.addEventListener('pointercancel', endDrag);
     }
   }
 })();
