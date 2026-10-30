@@ -116,20 +116,22 @@ html.v3-menu-open{overflow:hidden}
 .v3 .home-sort select:hover{border-color:var(--ink)}
 .v3 .home-sort::after{content:"";position:absolute;right:17px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
 
-/* ===== 5. Navbar ===== */
-.v3 .navbar{position:sticky;top:0;z-index:50;display:block;width:auto;height:var(--nav-h);min-height:0;margin:0;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:var(--bg);box-shadow:none;transition:transform 250ms var(--ease)}
-.v3 .nav-inner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;height:100%;width:min(var(--max),100% - 2*var(--pad));margin-inline:auto;transition:transform 250ms var(--ease)}
-.v3 .navbar.is-compact{transform:translateY(-16px)}
-.v3 .navbar.is-compact .nav-inner{transform:translateY(8px)}
-.v3 .wordmark{display:inline-flex;align-items:center;min-height:44px;font:700 20px/1 var(--font);letter-spacing:-.045em;color:var(--ink);white-space:nowrap}
+/* ===== 5. Navbar: kapsul melayang (menu kiri, wordmark tengah, cari kanan) ===== */
+/* Pembungkus sticky transparan; hanya kapsul yang menerima klik agar konten di sisi kapsul tetap bisa diklik. */
+.v3 .navbar{position:sticky;top:0;z-index:50;display:block;width:auto;height:var(--nav-h);min-height:0;margin:0;padding:12px 12px 0;border:0;border-radius:0;background:transparent;box-shadow:none;pointer-events:none}
+.v3 .nav-inner{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;height:calc(var(--nav-h) - 12px);width:min(100%,720px);margin-inline:auto;padding:0 7px;border:1px solid var(--line);border-radius:999px;background:var(--bg);pointer-events:auto;transition:transform 250ms var(--ease)}
+/* Menyusut saat scroll: kapsul naik 6px mendekati tepi atas (hanya transform, tanpa perubahan tata letak). */
+.v3 .navbar.is-compact .nav-inner{transform:translateY(-6px)}
+.v3 .nav-menu-toggle,.v3 .nav-main{grid-column:1;justify-self:start}
+.v3 .wordmark{grid-column:2;display:inline-flex;align-items:center;min-height:44px;font:700 20px/1 var(--font);letter-spacing:-.045em;color:var(--ink);white-space:nowrap}
 .v3 .wordmark-star{align-self:flex-start;margin:9px 0 0 2px;font-size:11px;line-height:1;color:var(--accent);transition:transform 400ms var(--ease)}
 .v3 .wordmark:hover .wordmark-star{transform:rotate(90deg)}
-.v3 .nav-main{display:flex;align-items:center;gap:32px}
+.v3 .nav-main{display:flex;align-items:center;gap:20px;padding-left:13px}
 .v3 .nav-main a{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0;font:500 14px/1 var(--font);letter-spacing:-.01em;color:var(--muted)}
 .v3 .nav-main a:hover,.v3 .nav-main a.active{color:var(--ink)}
 .v3 .nav-main a::after{content:"";position:absolute;left:0;right:0;bottom:8px;width:auto;height:1.5px;background:var(--ink);transform:scaleX(0);transform-origin:left center;transition:transform 250ms var(--ease)}
 .v3 .nav-main a:hover::after,.v3 .nav-main a.active::after,.v3 .nav-main a:focus-visible::after{width:auto;transform:scaleX(1)}
-.v3 .nav-tools{display:flex;align-items:center;gap:4px}
+.v3 .nav-tools{grid-column:3;justify-self:end;display:flex;align-items:center;gap:4px}
 .v3 .search-button,.v3 .nav-menu-toggle{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:0}
 .v3 .search-button:hover,.v3 .nav-menu-toggle:hover{background:var(--surface)}
 .v3 .search-button svg{transition:transform 200ms var(--ease)}
@@ -141,8 +143,11 @@ html.v3-menu-open{overflow:hidden}
 .v3 .nav-menu-toggle[aria-expanded="true"] .burger i:first-child{transform:translateY(3.25px) rotate(45deg)}
 .v3 .nav-menu-toggle[aria-expanded="true"] .burger i:last-child{transform:translateY(-3.25px) rotate(-45deg)}
 @media (min-width:960px){.v3 .nav-menu-toggle{display:none}}
+/* Menu HP: lembar penuh layar di bawah kapsul (z-index negatif dalam konteks tumpukan navbar).
+   Saat menu terbuka transform kapsul dilepas seketika agar position:fixed mengacu ke layar. */
 @media (max-width:959.98px){
-  .v3 .nav-main{position:absolute;top:100%;left:calc(-1 * var(--pad));right:calc(-1 * var(--pad));display:flex;flex-direction:column;align-items:stretch;gap:0;height:calc(100dvh - var(--nav-h) + 1px);padding:16px var(--pad) 40px;overflow-y:auto;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--bg);box-shadow:none;visibility:hidden;opacity:0;transition:opacity 200ms var(--ease),visibility 0s linear 200ms}
+  .v3-menu-open .v3 .nav-inner{transform:none;transition:none}
+  .v3 .nav-main{position:fixed;inset:0;z-index:-1;justify-self:stretch;align-self:stretch;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:calc(var(--nav-h) + 24px) var(--pad) 40px;overflow-y:auto;border:0;border-radius:0;background:var(--bg);box-shadow:none;visibility:hidden;opacity:0;transition:opacity 200ms var(--ease),visibility 0s linear 200ms}
   .v3 .nav-main.is-open{display:flex;visibility:visible;opacity:1;transition:opacity 200ms var(--ease)}
   .v3 .nav-main a{min-height:64px;padding:0;border-bottom:1px solid var(--line);font:600 28px/1.1 var(--font);letter-spacing:-.03em;color:var(--ink);opacity:0;transform:translateY(12px);transition:opacity 300ms var(--ease),transform 300ms var(--ease)}
   .v3 .nav-main.is-open a{opacity:1;transform:none}
