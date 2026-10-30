@@ -35,6 +35,7 @@ Urutan skrip di setiap halaman: `data.js` (dibuat worker, berisi data produk) â†
 | Rental (informatif saja) | `js/app.js`, `src/rentals.js` | `rentalProducts` |
 | Pencarian global | `js/app.js` | `global-search-input` |
 | Checkout, ongkir, Midtrans Sandbox | `js/app.js` | `checkoutForm`, `/api/midtrans`, `/api/shipping/rates` |
+| Kuis pemilihan kamera | `js/quiz.js` (tampilan), `js/quiz-logic.js` (skor), `js/quiz-data.js` (data contoh) | `recommend` |
 | Layar pembuka (carousel 3D) | markup `public/index.html` (`id="intro"`), perilaku `js/effects/`, gaya `style.css` (bagian 7m/7n) | "Layar pembuka" |
 | Hero 3D beranda | `index.html`, `js/effects/` | "Hero 3D" |
 | Animasi muncul saat scroll | `js/effects/`, `style.css` bagian 8 | "Reveal saat scroll" |

@@ -21,6 +21,7 @@ if (intro) {
       setInert(false);
       const h1 = $('#heroTitle');
       if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
+      document.dispatchEvent(new Event('yr:intro-done'));
     };
     const close = () => {
       if (closing) return;

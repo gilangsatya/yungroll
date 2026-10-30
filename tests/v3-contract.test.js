@@ -60,3 +60,11 @@ test('efek tampilan: main.js mengimpor setiap file fitur di js/effects/ dan semu
     for (const m of readPublic(`js/effects/${f}`).matchAll(/from '\.\/([\w-]+\.js)'/g)) assert.ok(files.includes(m[1]), `${f}: import ${m[1]} tidak ada`);
   }
 });
+
+test('kuis beranda: dimuat sebagai modul, tanpa request jaringan, dan bisa dibuka dari hero', () => {
+  const html = readPublic('index.html');
+  assert.match(html, /<script src="js\/quiz\.js" type="module"><\/script>/);
+  assert.match(html, /data-quiz-open/);
+  assert.doesNotMatch(readPublic('js/quiz.js'), /fetch\(|XMLHttpRequest|sendBeacon/, 'jawaban kuis tidak boleh dikirim ke server');
+  assert.doesNotMatch(readPublic('js/quiz.js'), /innerHTML/, 'isi kuis dibuat lewat DOM, bukan innerHTML');
+});
