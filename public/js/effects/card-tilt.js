@@ -1,7 +1,7 @@
 /* Tilt 3D kartu produk dan foto detail. */
 import { root, finePointer, motionOk, schedule, lerp, clamp } from './core.js';
 
-/* ---------- Tilt 3D kartu produk dan foto detail (maks 8°, hanya kursor) ---------- */
+/* ---------- Tilt 3D kartu produk dan foto detail (maks 2°, hanya kursor) ---------- */
 if (motionOk() && finePointer.matches) {
   const selector = '.item-card, .detail-visual';
   const states = new WeakMap();
@@ -20,7 +20,7 @@ if (motionOk() && finePointer.matches) {
           el.classList.remove('is-tilting');
           return false;
         }
-        el.style.transform = `perspective(1000px) rotateX(${(-s.y * 8).toFixed(2)}deg) rotateY(${(s.x * 8).toFixed(2)}deg)`;
+        el.style.transform = `perspective(1000px) rotateX(${(-s.y * 2).toFixed(2)}deg) rotateY(${(s.x * 2).toFixed(2)}deg)`;
         return moving;
       };
       states.set(el, s);

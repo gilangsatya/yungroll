@@ -13,7 +13,7 @@ if (heroStage && heroScene && motionOk()) {
       s.y = lerp(s.y, s.ty, 0.08);
       const moving = Math.abs(s.x - s.tx) > 0.001 || Math.abs(s.y - s.ty) > 0.001;
       if (!moving) { s.x = s.tx; s.y = s.ty; }
-      heroScene.style.transform = s.x || s.y ? `rotateX(${(-s.y * 6).toFixed(2)}deg) rotateY(${(s.x * 10).toFixed(2)}deg)` : '';
+      heroScene.style.transform = s.x || s.y ? `rotateX(${(-s.y * 3).toFixed(2)}deg) rotateY(${(s.x * 5).toFixed(2)}deg)` : '';
       return moving;
     };
     hero.addEventListener('pointermove', (e) => {
