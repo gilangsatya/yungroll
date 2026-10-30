@@ -18,14 +18,12 @@ export function validateProduct(body,prior){
   if(!body||typeof body!=='object'||Array.isArray(body))throw fail('Data kamera tidak valid.');
   const brand=string(body.brand,60),model=string(body.model,100),price=Number(body.price),status=String(body.status||'Ready');
   if(brand.length<2||brand.length>60||model.length<2||model.length>100||!Number.isSafeInteger(price)||price<1000||price>1e9||!['Ready','On hold','Sold'].includes(status))throw fail('Periksa merek, model, harga dan status stok.');
-  const safeMedia=name=>typeof name==='string'&&name.length<=180&&/^(?:uploads\/[a-f0-9-]{36}\.(?:jpg|png|webp)|[a-z0-9-]+\.(?:jpg|jpeg|png|webp|svg))$/i.test(name);
+  const safeMedia=name=>typeof name==='string'&&name.length<=180&&/^(?:uploads\/[a-f0-9-]{36}\.(?:jpg|png|webp)|(?:cameras\/)?[a-z0-9-]+\.(?:jpg|jpeg|png|webp|svg))$/i.test(name);
   const img=body.img||prior?.img||'camera-fallback.svg',shots=body.shots??prior?.shots??[],conditionPhotos=body.conditionPhotos??prior?.conditionPhotos??[];
   if(!safeMedia(img)||!Array.isArray(shots)||shots.length>6||shots.some(x=>!safeMedia(x))||!Array.isArray(conditionPhotos)||conditionPhotos.length>4||conditionPhotos.some(x=>x&&!safeMedia(x)))throw fail('Daftar gambar tidak valid. Maksimal 4 foto kondisi dan 6 hasil jepretan.');
   const p={id:prior?.id,brand,model,price,status,published:body.published===true,category:string(body.category||'Digicam',50),mp:string(body.mp||'-',40),lcd:string(body.lcd||'-',40),memory:string(body.memory||'-',40),condition:string(body.condition||'',4000),img,shots,conditionPhotos,isDemo:prior?.isDemo||false};
   if(p.condition.length>4000||!p.category||p.category.length>50)throw fail('Deskripsi kondisi terlalu panjang atau data kamera tidak valid.');
-  // Demo products from seed are clearly labeled, and do not require real photo slots.
-  // New, non-demo cameras require documented photos before becoming visible to buyers.
-  if(p.published&&!p.isDemo&&(!conditionPhotos.every(Boolean)||conditionPhotos.length!==4||shots.length<1))throw fail('Untuk publikasi unit baru, isi 4 foto kondisi dan minimal 1 foto hasil jepretan. Simpan sebagai draft dulu.');
+  // Foto kondisi dan hasil jepretan bersifat fleksibel: tidak ada jumlah minimum untuk publikasi (maks 4 kondisi, 6 hasil).
   return p;
 }
 export const paymentState=(s,f='accept')=>s==='settlement'||(s==='capture'&&f==='accept')?'paid':s==='capture'?'review':['cancel','deny','expire','failure','refund','partial_refund'].includes(s)?s:'pending';

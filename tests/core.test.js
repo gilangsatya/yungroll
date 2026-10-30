@@ -11,7 +11,8 @@ test('alamat terlalu pendek ditolak',()=>assert.throws(()=>validateBuyer({...buy
 test('nomor WA bukan Indonesia ditolak',()=>assert.throws(()=>validateBuyer({...buyer,phone:'123456'}),/HP/));
 test('wilayah tidak dari autocomplete ditolak',()=>assert.throws(()=>validateBuyer({...buyer,destinationAreaId:'x'}),/wilayah/i));
 test('kamera baru dapat dipublish dengan foto lengkap',()=>assert.equal(validateProduct(product).published,true));
-test('kamera baru tanpa 4 foto ditolak untuk publish',()=>assert.throws(()=>validateProduct({...product,conditionPhotos:[]}),/4 foto/));
+test('publish fleksibel: tanpa foto kondisi dan hasil tetap boleh (keputusan pemilik 2026-10-30)',()=>assert.equal(validateProduct({...product,conditionPhotos:[],shots:[]}).published,true));
+test('gambar statis di assets/cameras/ diterima, jalur lain di luar pola tetap ditolak',()=>{assert.equal(validateProduct({...product,img:'cameras/canon-ixus-silver.png'}).img,'cameras/canon-ixus-silver.png');assert.throws(()=>validateProduct({...product,img:'cameras/../x.png'}),/gambar/);});
 test('draft kamera boleh tanpa foto',()=>assert.equal(validateProduct({...product,published:false,conditionPhotos:[],shots:[]}).published,false));
 test('maksimal 6 hasil kamera',()=>assert.throws(()=>validateProduct({...product,shots:Array(7).fill('photo-coast.svg')}),/maksimal/i));
 test('input foto path traversal ditolak',()=>assert.throws(()=>validateProduct({...product,img:'../.dev.vars'}),/gambar/i));

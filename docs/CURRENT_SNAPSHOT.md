@@ -34,7 +34,7 @@
     ketika Simpan ditekan.
 -   Maksimum 4 MiB per file foto; format JPG/JPEG, PNG, WebP. HEIC
     iPhone perlu dikonversi ke JPEG.
--   Maksimum 4 foto kondisi dan 6 foto hasil jepretan; publikasi kamera
+-   Maksimum 4 foto kondisi dan 6 foto hasil jepretan; publikasi kamera tidak lagi mewajibkan jumlah minimum foto (keputusan pemilik 2026-10-30);
     non-demo membutuhkan foto kondisi dan setidaknya satu hasil jepretan
     sesuai validasi source.
 -   Versi 10.4.3 membawa perubahan editor terbaru dan mencakup perbaikan
