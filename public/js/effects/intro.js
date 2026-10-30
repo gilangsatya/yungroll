@@ -49,7 +49,7 @@ if (intro) {
       p.style.setProperty('--d', d);
       p.style.setProperty('--ad', Math.abs(d));
       p.dataset.layer = Math.abs(d);
-      p.toggleAttribute('data-hide', Math.abs(d) > 3);
+      p.toggleAttribute('data-hide', Math.abs(d) > 1);
     });
     const go = (delta) => { active = (active + delta + n) % n; paint(); };
     // Scroll roda mouse / trackpad (vertikal atau horizontal) menggeser satu panel, dengan jeda agar tidak melompat.
