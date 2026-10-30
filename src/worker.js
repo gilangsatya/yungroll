@@ -1,4 +1,4 @@
-import {validateBuyer,validateProduct,escapeHTML,paymentState,receiptHTML,testEmailHTML,validWANumber,fail} from './core.js';
+import {validateBuyer,validateProduct,validateQuiz,escapeHTML,paymentState,receiptHTML,testEmailHTML,validWANumber,fail} from './core.js';
 import {rentals} from './rentals.js';
 
 const JSON_HEADERS={'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer'};
@@ -42,6 +42,9 @@ async function listProducts(env,all=false){const d=await env.DB.prepare('SELECT 
 async function getProduct(env,productId){return mapRow(await env.DB.prepare('SELECT * FROM cameras WHERE id=?').bind(productId).first());}
 async function updateProduct(env,p,isNew=false){const datetime=now();if(isNew){p.id='yr-'+crypto.randomUUID().slice(0,8);p.isDemo=false;await env.DB.prepare('INSERT INTO cameras(id,brand,model,price,status,published,data_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?)').bind(p.id,p.brand,p.model,p.price,p.status,p.published?1:0,JSON.stringify(p),datetime,datetime).run();}
  else await env.DB.prepare('UPDATE cameras SET brand=?,model=?,price=?,status=?,published=?,data_json=?,updated_at=? WHERE id=?').bind(p.brand,p.model,p.price,p.status,p.published?1:0,JSON.stringify(p),datetime,p.id).run();return getProduct(env,p.id);}
+async function quizConfig(env){try{const r=await env.DB.prepare('SELECT data_json FROM quiz_config WHERE id=1').first();return r?JSON.parse(r.data_json):null;}catch{return null;}}
+async function quizDataJs(env){const q=await quizConfig(env);return q?'window.YR_QUIZ = '+JSON.stringify(q).replace(/</g,'\\u003c')+';\n':'';}
+async function validateQuizRefs(env,q){for(const x of new Set(q.photos.map(p=>p.src).filter(s=>s.startsWith('uploads/')))){if(!(await env.PHOTOS.head(x)))throw err('Salah satu foto kuis tidak ditemukan di Storage. Unggah ulang foto.');}}
 async function validatePhotoRefs(env,p){const paths=[p.img,...p.shots,...p.conditionPhotos.filter(Boolean)].filter(x=>x.startsWith('uploads/'));for(const x of new Set(paths)){if(!(await env.PHOTOS.head(x)))throw err('Salah satu foto tidak ditemukan di Storage. Unggah ulang foto.');}}
 async function biteship(env,route,method='GET',body){const key=(env.BITESHIP_API_KEY||'').trim().replace(/^Bearer\s+/i,'');if(!key||key.startsWith('ISI_'))throw err('Token Biteship belum diatur.',503);const base=(env.BITESHIP_BASE_URL||'https://api.biteship.com').replace(/\/$/,'');let r;
  try{r=await fetch(base+route,{method,headers:{Authorization:key,Accept:'application/json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});}catch{throw err('Gagal menghubungi Biteship.',502);}
@@ -111,6 +114,13 @@ async function adminRoutes(req,env,path){
  const s=await requireAdmin(req,env,req.method!=='GET');
  if(path==='/api/admin/logout'&&req.method==='POST'){await env.DB.prepare('DELETE FROM admin_sessions WHERE id=?').bind(s.id).run();return json({success:true},200,{'set-cookie':sessionCookie(req,'',true)});}
  if(path==='/api/admin/products'&&req.method==='GET')return json({success:true,products:await listProducts(env,true)});
+ if(path==='/api/admin/quiz'&&req.method==='GET')return json({success:true,quiz:await quizConfig(env)});
+ if(path==='/api/admin/quiz'&&req.method==='PUT'){
+  const q=validateQuiz(await readJSON(req,60000));await validateQuizRefs(env,q);
+  try{await env.DB.prepare('INSERT INTO quiz_config(id,data_json,updated_at) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET data_json=excluded.data_json,updated_at=excluded.updated_at').bind(JSON.stringify(q),now()).run();}catch{throw err('Tabel kuis belum ada. Jalankan migrasi database (npm run db:local).',503);}
+  return json({success:true,quiz:q});
+ }
+ if(path==='/api/admin/quiz'&&req.method==='DELETE'){try{await env.DB.prepare('DELETE FROM quiz_config WHERE id=1').run();}catch{throw err('Tabel kuis belum ada. Jalankan migrasi database (npm run db:local).',503);}return json({success:true});}
  // Demo publish helper is exclusively for local sandbox testing and always requires admin session + CSRF.
  if(path==='/api/admin/demo/publish-one'&&req.method==='POST'){
   if(!isLocal(req))throw err('Publikasi cepat demo hanya tersedia di server lokal.',403);
@@ -246,7 +256,7 @@ export default {
    if(path.startsWith('/api/')){return security(await api(req,env,ctx,path,url));}
    if(path==='/data.js'){
     const p=(await listProducts(env)).map(({createdAt,updatedAt,published,...x})=>x);
-    const data='window.YR_PRODUCTS = '+JSON.stringify(p).replace(/</g,'\\u003c')+';\nwindow.YR_RENTALS = '+JSON.stringify(rentals).replace(/</g,'\\u003c')+';\n';
+    const data='window.YR_PRODUCTS = '+JSON.stringify(p).replace(/</g,'\\u003c')+';\nwindow.YR_RENTALS = '+JSON.stringify(rentals).replace(/</g,'\\u003c')+';\n'+await quizDataJs(env);
     return security(new Response(data,{headers:{'content-type':'text/javascript; charset=utf-8','cache-control':'no-store'}}));
    }
    if(path==='/admin.html'){

@@ -199,7 +199,9 @@ function open(from) {
 }
 
 document.querySelectorAll('[data-quiz-open]').forEach((b) => b.addEventListener('click', () => open(b)));
-if (document.documentElement.classList.contains('intro-on')) {
+if (!(cfg.photos || []).length) {
+  /* tanpa foto kuis tidak ada yang bisa dipilih: jangan tampilkan */
+} else if (document.documentElement.classList.contains('intro-on')) {
   document.addEventListener('yr:intro-done', () => { if (!wasSeen()) open(); }, { once: true });
 } else if (!wasSeen() && !location.hash) {
   open();

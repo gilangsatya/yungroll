@@ -40,3 +40,31 @@ export function testEmailHTML(waNumber){
  const wa='https://wa.me/'+waNumber+'?text='+message;
  return `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#f3f1ec;font-family:Arial,Helvetica,sans-serif;color:#181614"><div style="max-width:570px;margin:22px auto;background:white;border:1px solid #e2ddd6"><div style="background:#b52822;color:white;padding:26px 29px"><div style="font-weight:800;font-size:30px;letter-spacing:-1px">yungroll.</div><div style="font-size:11px;letter-spacing:2px;margin-top:7px">DIGICAM ARCHIVE / EMAIL TEST</div></div><div style="padding:29px"><p style="font-size:12px;font-weight:700;letter-spacing:1px;color:#b52822">TEST MODE · NO PAYMENT</p><h1 style="margin:9px 0 14px;font-size:30px">Email yungroll aktif.</h1><p>Halo! Ini adalah <b>email percobaan</b> dari dashboard admin yungroll.</p><p>Jika kamu menerima pesan ini, permintaan pengiriman sudah diproses oleh penyedia email. Ini <b>bukan receipt, bukan konfirmasi pembayaran, dan bukan pesanan sungguhan.</b></p><p style="margin-top:23px">Coba tombol bantuan berikut:</p><a href="${escapeHTML(wa)}" style="display:block;background:#181614;color:white;text-decoration:none;text-align:center;padding:17px 16px;font-weight:700">Chat yungroll via WhatsApp ↗</a><p style="margin-top:21px;font-size:12px;color:#666">WhatsApp terbuka dengan teks contoh; tidak mengirim pesan sampai penerima menekan Kirim.</p><hr style="border:0;border-top:1px solid #e2ddd6;margin:20px 0"><div style="font-size:11px;color:#666">yungroll · yungroll.com · TEST EMAIL — TIDAK ADA TRANSAKSI</div></div></div></body></html>`;
 }
+
+// Konfigurasi kuis "Bantu saya memilih kamera" dari admin. Menolak data berbahaya; tidak ada jumlah minimum.
+const QUIZ_TEXT_KEYS=['title','firstTime','experienced','pickTitle','pickHint','brandTitle','resultTitle','emptyText'];
+export function validateQuiz(body){
+  if(!body||typeof body!=='object'||Array.isArray(body))throw fail('Data kuis tidak valid.');
+  const safeSrc=s=>typeof s==='string'&&s.length<=180&&/^(?:uploads\/[a-f0-9-]{36}\.(?:jpg|png|webp)|(?:cameras\/)?[a-z0-9-]+\.(?:jpg|jpeg|png|webp|svg))$/i.test(s);
+  const brandsIn=body.brands??[],photosIn=body.photos??[],textsIn=body.texts??{};
+  if(!Array.isArray(brandsIn)||brandsIn.length>8)throw fail('Merek kuis maksimal 8.');
+  const brands=[];
+  for(const b of brandsIn){const v=string(b,30);if(!v||v.length>30)throw fail('Nama merek kuis 1 sampai 30 karakter.');if(!brands.includes(v))brands.push(v);}
+  if(!Array.isArray(photosIn)||photosIn.length>12)throw fail('Foto kuis maksimal 12.');
+  const seen=new Set(),photos=photosIn.map((p,i)=>{
+    if(!p||typeof p!=='object')throw fail('Data foto kuis tidak valid.');
+    const label=string(p.label,60),brand=string(p.brand,30),src=p.src;
+    if(!label||label.length>60)throw fail('Label foto kuis 1 sampai 60 karakter.');
+    if(brand.length>30)throw fail('Merek foto kuis maksimal 30 karakter.');
+    if(!safeSrc(src))throw fail('Foto kuis tidak valid. Unggah JPG, PNG, atau WebP.');
+    const products=Array.isArray(p.products)?p.products:[];
+    if(products.length>8||products.some(x=>typeof x!=='string'||!/^[a-z0-9-]{2,90}$/.test(x)))throw fail('Daftar unit pada foto kuis tidak valid (maksimal 8).');
+    let id=typeof p.id==='string'&&/^[a-z0-9-]{1,40}$/.test(p.id)?p.id:'p'+(i+1);
+    while(seen.has(id))id+='x';
+    seen.add(id);
+    return {id,src,label,brand,products:[...new Set(products)]};
+  });
+  const texts={};
+  for(const k of QUIZ_TEXT_KEYS){if(textsIn[k]===undefined||textsIn[k]==='')continue;const v=string(textsIn[k],160);if(v.length>160)throw fail('Teks kuis maksimal 160 karakter.');texts[k]=v;}
+  return {demo:false,brands,photos,texts};
+}

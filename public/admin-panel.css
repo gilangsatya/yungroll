@@ -99,3 +99,24 @@ html,body{background:var(--paper)}
   .hero-graphic{min-height:120px;border-radius:16px}
   .hero-graphic strong{font-size:3.6rem}
 }
+
+/* Editor kuis beranda (admin-quiz.js): kartu bertumpuk, tombol besar untuk layar HP */
+.quiz-admin-list{display:grid;gap:14px;margin:16px 0}
+.quiz-admin-card{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.quiz-admin-card>img{width:96px;aspect-ratio:4/5;object-fit:cover;border-radius:12px;background:var(--matte)}
+.quiz-admin-fields{display:grid;gap:12px;min-width:0}
+.quiz-admin-fields label,.quiz-admin-brands,.quiz-admin-texts label{display:flex;flex-direction:column;gap:6px;font-size:.8rem;font-weight:600}
+.quiz-admin-fields input[type=text],.quiz-admin-fields select,.quiz-admin-brands input,.quiz-admin-texts input{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:16px}
+.quiz-admin-products{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0;min-width:0}
+.quiz-admin-products legend{padding:0 6px;font-size:.75rem;font-weight:600}
+.quiz-admin-check{flex-direction:row!important;align-items:center;gap:10px!important;min-height:40px;font-weight:400!important}
+.quiz-admin-check input{width:20px;height:20px;flex:none;accent-color:var(--ink)}
+.quiz-admin-actions{display:flex;flex-wrap:wrap;gap:10px}
+.quiz-admin-actions button,.quiz-admin-file{min-height:46px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.quiz-admin-file input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.quiz-admin-file:focus-within{outline:3px solid var(--red);outline-offset:3px}
+.quiz-admin-texts{margin:16px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
+.quiz-admin-texts summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.quiz-admin-texts label{margin-top:12px}
+.quiz-admin-save{margin-top:16px}
+@media(max-width:560px){.quiz-admin-card{grid-template-columns:1fr}.quiz-admin-card>img{width:120px}.quiz-admin-save button{flex:1}}
