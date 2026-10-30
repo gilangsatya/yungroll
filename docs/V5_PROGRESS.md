@@ -113,3 +113,10 @@ HP fisik (iOS Safari, Android), Firefox/Safari desktop, pembaca layar sungguhan;
 - **Label teks di gambar:** label "RENTAL / UNIT TERPISAH" di foto kamera rental (beranda) ikut dihapus.
 - **Terukur** (360, 375, 430, 768, 844×390, 1440): 0 luapan horizontal di beranda, katalog, detail, rental, galeri, panduan, checkout; katalog 3 kolom di semua lebar ≥360. Tinggi beranda 375px: 4 684px (sebelum komposisi ini 7 842px di 390). Landscape 844×390: panel hero 219px (≤56svh). Teks terkecil 9,5px (badge status) dan 10px (eyebrow/label) di ≤375px; di 430px+ tidak ada teks <10,5px. Tautan teks pendek di footer berlebar 35–50px (tinggi 44px).
 - **Belum terbukti:** HP fisik; gerak hero/galeri; keterbacaan sungguhan di layar kecil (hanya diukur, tidak dibaca di perangkat). Tes: `npm test` 93/93.
+
+## Deploy online (2026-10-30, atas permintaan pemilik)
+- Pra-cek read-only: login wrangler aktif; migrasi remote 0001–0003 sudah terapan; secret online ada (`ADMIN_PASSWORD`, `BITESHIP_API_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_SERVER_KEY`, `YUNGROLL_WA_NUMBER`; nilai tidak dibaca). `RESEND_API_KEY` belum ada (`/api/health`: `resendConfigured:false`, email receipt belum aktif).
+- DB online berisi 8 unit demo yang belum diubah pemilik (`updated_at` = seed); 3 unit menunjuk `hasil-01.jpeg`. Dijalankan `docs/update-demo-shots.sql --remote` (8 baris); sesudahnya 0 unit menyebut foto itu.
+- `npm run check` exit 0, `npm test` 93/93, lalu `wrangler deploy` → `https://yungroll-test.yungroll-gilang.workers.dev` (Version `f3b4b7e4-2b41-4486-b429-95f31d0ecb4d`). Domain `yungroll.com` belum dipasang di `wrangler.jsonc` (tidak ada route); situs masih di subdomain workers.dev.
+- Diverifikasi dari luar: beranda/katalog/checkout/admin-login 200; header keamanan + CSP + HSTS + COOP ada; `/admin-login` ber-`X-Robots-Tag: noindex`; `/flash.html` 301 ke beranda; `hasil-01.jpeg` 404; `/data.js` 0 rujukan `hasil-01`; `/admin.html` tanpa sesi 302 ke login. Midtrans tetap **Sandbox** (`ENABLE_TEST_PAYMENT=true`).
+- Belum diuji online: login admin, unggah foto, checkout Sandbox + Snap di bawah CSP, Biteship, Turnstile (site key kosong), pengiriman email.
