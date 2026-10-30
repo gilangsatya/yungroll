@@ -80,7 +80,7 @@ test('CSP: halaman tanpa unsafe-inline/eval dan tanpa domain font luar; checkout
   assert.match(CHECKOUT_CSP, /script-src 'self' https:\/\/app\.sandbox\.midtrans\.com/);
   assert.match(CHECKOUT_CSP, /frame-src https:\/\/app\.sandbox\.midtrans\.com https:\/\/challenges\.cloudflare\.com/);
   assert.doesNotMatch(CHECKOUT_CSP, /script-src[^;]*unsafe-inline/, 'skrip inline tetap dilarang di checkout');
-  const headers = read('public/_headers');
+  const headers = read('public/_headers').replace(/\r\n/g, '\n');
   assert.ok(headers.includes(`Content-Security-Policy: ${PAGE_CSP}\n`), '_headers memakai CSP yang sama dengan PAGE_CSP');
   for (const h of ['Strict-Transport-Security', 'X-Content-Type-Options: nosniff', 'Referrer-Policy', 'Permissions-Policy', 'Cross-Origin-Opener-Policy', 'X-Frame-Options: DENY']) assert.ok(headers.includes(h), `_headers: ${h}`);
   assert.match(headers, /\/admin\*\n {2}X-Robots-Tag: noindex, nofollow/);
