@@ -137,3 +137,4 @@ Lingkungan: `npm run dev` (Wrangler lokal, port 8788), browser pane Chromium di 
 - Beranda: bila foto kuis kosong, kuis tidak ditampilkan.
 - **Tes:** `tests/quiz-admin.test.js` (5 tes: validasi, tanpa sesi/CSRF ditolak, simpan lalu tampil di data.js lalu hapus, foto upload hilang ditolak, tabel belum ada). `npm test` 69/69; `npm run check` mencakup `admin-quiz.js`.
 - **Diuji di browser lokal dengan fetch tiruan** (login admin tidak saya lakukan): editor tampil, simpan mengirim PUT dengan CSRF dan data benar, 375px tanpa overflow. **Belum diuji dengan login admin sungguhan, unggah foto sungguhan, atau dari iPhone.**
+- Layar pembuka: latar putih polos (pola titik dihapus), panel foto berlatar putih dengan border tipis 1px; tanpa bayangan (bayangan pada foto berlatar putih akan mengikuti kotak, bukan bentuk kamera).
