@@ -250,7 +250,11 @@ html.v3-menu-open{overflow:hidden}
 .v3 .v3-hero-copy{display:flex;flex-direction:column;align-items:center;text-align:center}
 .v3 .v3-hero .v3-label{margin-bottom:20px;color:var(--muted-strong)}
 .v3 .v3-hero h1{max-width:12ch}
-.v3 .v3-hero-sub{max-width:34ch;margin-top:20px;font-size:clamp(17px,1.7vw,22px);line-height:1.4;color:var(--muted-strong)}
+.v3 .v3-hero-sub{max-width:34ch;margin-top:20px;font-size:clamp(17px,1.7vw,22px);line-height:1.4;color:var(--muted-strong);text-wrap:balance}
+.v3 .v3-hero-usp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;margin:28px 0 0;padding:0;list-style:none;font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted-strong)}
+.v3 .v3-hero-usp li{display:flex;align-items:center}
+.v3 .v3-hero-usp li+li::before{content:"";width:3px;height:3px;border-radius:50%;background:currentColor;margin:0 14px}
+@media (max-width:639.98px){.v3 .v3-hero-usp{flex-direction:column;align-items:center;gap:6px}.v3 .v3-hero-usp li+li::before{display:none}}
 .v3 .v3-hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:32px}
 .v3 .v3-hero .v3-btn-ghost{border-color:var(--muted-strong)}
 .v3 .v3-hero .v3-btn-ghost:hover{border-color:var(--ink)}
@@ -940,3 +944,21 @@ html.v3-menu-open{overflow:hidden}
 .v3 .v3-page-cta{margin-top:28px}
 .v3 .v3-page-head .v3-btn-ghost{border-color:var(--on-dark-muted);color:var(--on-dark);background:transparent}
 .v3 .v3-page-head .v3-btn-ghost:hover{border-color:var(--on-dark)}
+
+/* ===== 7x. Tombol dan CTA dipertegas: lebih besar, lebih tebal, kontras jelas ===== */
+.v3 .v3-btn,.v3 .pill-dark{min-height:56px;padding:0 32px;border-width:2px;font:700 16px/1.1 var(--font);transition:background-color 200ms var(--ease),border-color 200ms var(--ease),color 200ms var(--ease),translate 200ms var(--ease)}
+.v3 .v3-btn:hover:not(:disabled),.v3 .pill-dark:hover:not(:disabled){translate:0 -2px}
+.v3 .v3-btn-ghost{border-color:var(--ink);color:var(--ink)}
+.v3 .v3-btn-ghost:hover{background:var(--ink);color:var(--bg)}
+.v3 .v3-hero .v3-btn-ghost{border-color:var(--ink)}
+.v3 .v3-band-dark .v3-btn-ghost,.v3 .v3-page-head .v3-btn-ghost{border-color:var(--on-dark);color:var(--on-dark)}
+.v3 .v3-band-dark .v3-btn-ghost:hover,.v3 .v3-page-head .v3-btn-ghost:hover{background:var(--on-dark);border-color:var(--on-dark);color:var(--dark)}
+.v3 .v3-link,.v3 .outline-link{font-weight:700}
+.v3 .v3-link::after,.v3 .outline-link::after{height:2px;transform:scaleX(1)}
+.v3 .pill,.v3 .filter-more{min-height:48px;border-color:var(--muted);font-weight:600}
+.v3 .pill:hover,.v3 .filter-more:hover{border-color:var(--ink)}
+.v3 .quiz-go{min-height:60px;font-weight:700}
+.v3 .quiz-back{min-height:60px;border:2px solid var(--ink);font-weight:600}
+.v3 .quiz-skip{padding:0 18px;border:2px solid var(--ink);border-radius:999px;color:var(--ink);font-weight:600}
+.v3 .quiz-skip:hover{background:var(--ink);color:var(--bg)}
+.v3 .rent-cal-nav{border-width:2px;border-color:var(--ink)}

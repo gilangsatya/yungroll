@@ -125,3 +125,16 @@ Lingkungan uji: `npm run dev` (Wrangler lokal, port 8790 karena 8787 terpakai), 
 - Animasi foto masuk dari samping (kiri → kanan, kanan → kiri, kolom tengah naik) kini ada di semua grup foto/kartu lewat `effects/slide-in.js`: katalog/beranda, rental, tembok galeri, contoh hasil foto, foto kondisi, carousel beranda. Satu animasi per elemen (menggantikan reveal naik-saja di grup itu), mati pada reduced motion. Pembuka (`quiz-photos`) tetap memakai animasinya sendiri.
 - **Bug ditemukan dan diperbaiki:** pada commit 40bafd2, `scroll-reveal.js` berisi `$(...)` (querySelector) di tempat `$$(...)` (akibat `$$` pada `String.replace`), sehingga modul error dan seluruh `effects/main.js` berhenti dimuat (efek navbar compact, hero, reveal, dsb. mati). Tes lama tidak menangkapnya karena tidak menjalankan modul. Ditambah tes penjaga di `v4-contract.test.js`.
 - Uji: `npm run check`, `npm test` 77/77 (mock). Browser lokal (port 8788): satu CTA hero, urutan seksi, tombol rekomendasi di katalog → kuis → 3 hasil → tutup tetap di /shop, kelas slide terpasang (-1,1,-1,1,...). Keterbatasan: panel browser tidak memajukan timeline animasi, jadi gerak slide-in belum terlihat langsung (keadaan awal/akhir diverifikasi lewat `getAnimations().finish()`). Belum di-commit atau di-deploy.
+
+## Revisi: copy hero tanpa kata "bekas" + sub-headline serif (2026-10-30)
+- Kata "bekas" dihapus dari teks tampilan (hero dan footer semua halaman publik): "Digicam pilihan dengan foto kondisi lengkap di setiap unit, supaya kamu tahu persis apa yang kamu beli." dan "Digicam pilihan dari Yogyakarta."
+- Sub-headline hero (`.v3-hero-sub`) memakai Instrument Serif 23–32px, line-height 1,25, lebar 30ch, `text-wrap:balance`, warna `--muted-strong`, agar pasangan dengan judul. Uji: `npm test` 77/77 (mock); dicek di browser lokal (lebar sempit). Belum di-commit.
+
+## Revisi: font sub-hero kembali ke Inter + copy dengan nilai jual unik (2026-10-30)
+- Font sub-headline hero dikembalikan ke Inter (revisi serif sebelumnya dibatalkan; judul tetap Instrument Serif).
+- Copy hero fokus pada nilai jual yang benar-benar ada di situs: "Lihat kondisinya dari semua sisi dan contoh hasil jepretnya, sebelum kamu memutuskan membeli." Di bawah tombol: tiga poin keunggulan mono kecil (`.v3-hero-usp`): "Foto 4 sisi tiap unit · Contoh hasil jepretan · Satu unit, satu pemilik". Tidak ada klaim baru (garansi, uji fungsi) yang tidak didukung data.
+- Uji: `npm test` 77/77 (mock); hero dicek di browser lokal lebar sempit. Belum di-commit.
+
+## Revisi: tombol dan CTA dipertegas (2026-10-30)
+- Blok CSS 7x: tombol `.v3-btn` 56px tinggi, bobot 700, border 2px, naik 2px saat hover; ghost kini bergaris hitam penuh dan terisi saat hover (di pita hitam: putih); tautan teks (`.v3-link`, `.outline-link`) tebal dengan garis bawah permanen 2px; pil filter dan "Filter lain" 48px, bobot 600, garis lebih gelap; tombol kuis (lanjut/kembali/lewati) dan navigasi kalender ikut dipertegas. Tanpa bayangan/gradient.
+- Uji: `npm test` 77/77 (mock); ukuran dan warna terukur di katalog lokal (ghost di pita hitam 56px/700/teks #F5F5F7; pil 48px/600). Belum dicek di HP fisik.
