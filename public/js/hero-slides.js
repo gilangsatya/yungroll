@@ -1,18 +1,27 @@
-/* Foto untuk hero beranda (murni, tanpa DOM, bisa diuji di Node).
-   Lima contoh hasil foto, urutan awal [tengah, kanan, ..., kiri]. Diambil dari `shots` unit berstatus Ready
-   (satu foto per unit dulu, baru foto kedua dst.); kekurangannya diisi foto contoh bawaan. */
-export const HERO_COUNT = 5;
-export const FALLBACK_PHOTOS = ['photos/hasil-20.jpeg', 'photos/hasil-14.jpeg', 'photos/hasil-07.jpeg', 'photos/hasil-17.jpeg', 'photos/hasil-21.jpeg'];
+/* Foto hero beranda (murni, tanpa DOM, bisa diuji di Node).
+   Foto contoh dikelompokkan per kategori; tiap muat halaman diambil SATU foto acak dari tiap kategori,
+   dengan urutan kategori diacak (kategori pertama = foto tengah). Hasilnya lima foto dari lima kategori. */
+const f = (...nums) => nums.map((n) => `photos/hasil-${String(n).padStart(2, '0')}.jpeg`);
+export const HERO_CATEGORIES = {
+  pantai: f(20, 10, 18, 13, 4, 9, 8, 6, 2),
+  potret: f(19, 17, 15, 21, 7, 16),
+  kucing: f(23, 12),
+  makanan: f(24, 14, 11),
+  suasana: f(22, 3, 5),
+};
 
-export function buildHeroPhotos(products, count = HERO_COUNT) {
-  const ready = (Array.isArray(products) ? products : []).filter((p) => p && p.status === 'Ready');
-  const picked = [];
-  for (let round = 0; picked.length < count && round < 6; round++) {
-    for (const p of ready) {
-      const shot = (p.shots || [])[round];
-      if (shot && !picked.includes(shot) && picked.length < count) picked.push(shot);
-    }
+function shuffle(list, rand) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
   }
-  for (const f of FALLBACK_PHOTOS) if (picked.length < count && !picked.includes(f)) picked.push(f);
-  return picked;
+  return a;
+}
+
+export function pickHeroPhotos(rand = Math.random) {
+  return shuffle(Object.keys(HERO_CATEGORIES), rand).map((cat) => {
+    const list = HERO_CATEGORIES[cat];
+    return list[Math.min(list.length - 1, Math.floor(rand() * list.length))];
+  });
 }

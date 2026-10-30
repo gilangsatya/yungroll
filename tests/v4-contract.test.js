@@ -29,8 +29,8 @@ test('navbar kapsul: atribut aksesibilitas wajib dan urutan DOM = urutan visual 
 test('hero dua panel: copy rata kiri + satu CTA berpanah; kanan lima foto melayang berputar otomatis, tanpa kotak/keterangan, tak interaktif, dijeda di luar layar', () => {
   const html = readPublic('index.html');
   const hero = html.match(/<section aria-labelledby="heroTitle"[^]*?<\/section>/)?.[0] || '';
-  assert.match(hero, /<h1 class="v3-display v3-enter" id="heroTitle">Photos with character\.<\/h1>/);
-  assert.match(hero, /<p class="v3-hero-sub v3-enter">Menyediakan kurasi digicam terbaik, sesuaikan dengan preferensimu!<\/p>/);
+  assert.match(hero, /<h1 class="v3-display v3-enter" id="heroTitle">Find Your Own Vibes<\/h1>/);
+  assert.match(hero, /<p class="v3-hero-sub v3-enter">Menyediakan kurasi digicam terbaik berdasarkan preferensi mu\.<\/p>/);
   assert.match(hero, /<a class="v3-btn v3-btn-primary" href="shop\.html">Browse collection <span aria-hidden="true" class="v3-arrow">→<\/span><\/a>/, 'satu CTA dengan panah');
   assert.doesNotMatch(hero, /v3-hero-usp|v3-hero-panel|v3-hero-reel|v3-reel|figcaption|v3-hero-note/, 'baris keunggulan, kamera lama, kartu bersampul, keterangan, dan catatan dihapus');
   const float = hero.match(/<div aria-hidden="true" class="v3-hero-float" data-hero-float="" inert="">[^]*?<\/figure><\/div>/)?.[0];
@@ -39,6 +39,7 @@ test('hero dua panel: copy rata kiri + satu CTA berpanah; kanan lima foto melaya
   assert.equal(cards.length, 5, 'lima foto');
   assert.deepEqual(cards.map((c) => c.match(/data-pos="(\w+)"/)[1]), ['center', 'next', 'off', 'off', 'prev'], 'posisi awal coverflow');
   assert.doesNotMatch(float, /<(button|a)\b|tabindex/, 'tanpa tombol, tautan, atau tab stop');
+  assert.doesNotMatch(float, /\ssrc=/, 'tanpa foto bawaan: diisi acak oleh JS (tidak berkedip foto tetap)');
   const css = readPublic('css/style.css');
   assert.match(css, /\.v3 \.v3-hero-copy\{[^}]*align-items:flex-start;text-align:left/, 'copy rata kiri');
   assert.match(css, /\.v3 \.v3-hero-cta \.v3-btn\{min-height:(6\d|[7-9]\d)px;[^}]*font:700/, 'CTA ≥60px dan tebal');
@@ -52,9 +53,14 @@ test('hero dua panel: copy rata kiri + satu CTA berpanah; kanan lima foto melaya
   assert.ok(bob && !/transform|top|left|margin|width|height/.test(bob), 'melayang hanya lewat translate');
   for (const px of bob.match(/-?[\d.]+px/g)) assert.ok(Math.abs(parseFloat(px)) <= 8, `gerak maks 8px, didapat ${px}`);
   assert.match(css, /\.v3 \.v3-hero\.is-paused \.v3-float-bob\{animation-play-state:paused\}/);
+  assert.match(css, /\.v3-js \.v3 \.v3-hero-float:not\(\.is-ready\) \.v3-float-card\{opacity:0\}/, 'slide-in: keadaan awal hanya bila JS aktif');
+  for (const pos of ['center', 'prev', 'next']) assert.match(css, new RegExp(`\\.v3-hero-float:not\\(\\.is-ready\\) \\.v3-float-card\\[data-pos="${pos}"\\]\\{transform:`), `slide-in posisi awal ${pos}`);
   assert.ok(Number(css.match(/\.v3 \.v3-hero-float\{[^}]*height:min\((\d+)svh/)[1]) <= 56, 'HP ≤56svh');
   assert.match(css, /prefers-reduced-motion:reduce\)\{[^]*?\.v3 \*,\.v3 \*::before,\.v3 \*::after\{animation:none!important;transition:none!important/, 'reduced motion mematikan animasi dan transisi');
   const js = readPublic('js/effects/hero-float.js');
+  assert.match(js, /pickHeroPhotos\(\)/, 'foto diacak per kategori tiap muat halaman');
+  assert.doesNotMatch(js, /YR_PRODUCTS/, 'tidak lagi tergantung data unit');
+  assert.match(js, /classList\.add\('is-ready'\)/, 'slide-in dipicu is-ready');
   assert.match(js, /IntersectionObserver/, 'dijeda saat di luar layar');
   assert.match(js, /visibilitychange/, 'dijeda saat tab tersembunyi');
   assert.match(js, /motionOk\(\)/, 'reduced motion: tidak berputar');

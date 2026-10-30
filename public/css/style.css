@@ -248,10 +248,17 @@ html.v3-menu-open{overflow:hidden}
    tengah paling besar, dua samping lebih kecil dan miring, sisanya tersembunyi. Posisi hanya lewat transform + opacity;
    melayang lewat translate ±8px di lapisan dalam (.v3-float-bob). Dijeda di luar layar (.is-paused), statis pada reduced motion. */
 .v3 .v3-hero-float{position:relative;height:min(46svh,380px);container-type:inline-size}
-.v3 .v3-float-card{--gap:34cqw;position:absolute;top:50%;left:50%;height:92%;aspect-ratio:4/5;margin:0;opacity:0;z-index:1;transform:translate(-50%,-50%) scale(.6);transition:transform 1000ms var(--ease-out),opacity 700ms var(--ease)}
+.v3 .v3-float-card{--gap:34cqw;position:absolute;top:50%;left:50%;height:92%;aspect-ratio:4/5;margin:0;opacity:0;z-index:1;transform:translate(-50%,-50%) scale(.6);transition:transform 1200ms var(--ease-out),opacity 800ms var(--ease)}
 .v3 .v3-float-card[data-pos="center"]{opacity:1;z-index:3;transform:translate(-50%,-50%)}
 .v3 .v3-float-card[data-pos="prev"]{opacity:1;z-index:2;transform:translate(calc(-50% - var(--gap)),-50%) rotate(-6deg) scale(.76)}
 .v3 .v3-float-card[data-pos="next"]{opacity:1;z-index:2;transform:translate(calc(-50% + var(--gap)),-50%) rotate(6deg) scale(.76)}
+/* Slide-in saat masuk: sisi kiri dari kiri, sisi kanan dari kanan, tengah naik dari bawah. Keadaan awal hanya bila JS aktif;
+   hero-float.js memasang .is-ready sehingga kartu bertransisi ke posisi data-pos. Sisi bergerak 120 ms setelah tengah. */
+.v3-js .v3 .v3-hero-float:not(.is-ready) .v3-float-card{opacity:0}
+.v3-js .v3 .v3-hero-float:not(.is-ready) .v3-float-card[data-pos="center"]{transform:translate(-50%,calc(-50% + 16cqw)) scale(.92)}
+.v3-js .v3 .v3-hero-float:not(.is-ready) .v3-float-card[data-pos="prev"]{transform:translate(calc(-50% - var(--gap) - 45cqw),-50%) rotate(-16deg) scale(.7)}
+.v3-js .v3 .v3-hero-float:not(.is-ready) .v3-float-card[data-pos="next"]{transform:translate(calc(-50% + var(--gap) + 45cqw),-50%) rotate(16deg) scale(.7)}
+.v3 .v3-float-card[data-pos="prev"],.v3 .v3-float-card[data-pos="next"]{transition-delay:120ms}
 .v3 .v3-float-bob{width:100%;height:100%;border-radius:var(--radius);background:var(--surface);overflow:hidden;animation:v3-bob 4.2s ease-in-out infinite alternate both}
 .v3 .v3-float-card:nth-child(2) .v3-float-bob{animation-duration:5.1s;animation-delay:-1.8s}
 .v3 .v3-float-card:nth-child(3) .v3-float-bob{animation-duration:4.7s;animation-delay:-3.2s}

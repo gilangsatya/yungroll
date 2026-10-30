@@ -37,7 +37,7 @@ Urutan skrip di setiap halaman: `data.js` (dibuat worker, berisi data produk) â†
 | Checkout, ongkir, Midtrans Sandbox | `js/app.js` | `checkoutForm`, `/api/midtrans`, `/api/shipping/rates` |
 | Kuis pemilihan kamera | `js/quiz.js` (tampilan), `js/quiz-logic.js` (skor), `js/quiz-data.js` (contoh); admin: `admin-quiz.js`, API `/api/admin/quiz` di `src/worker.js`, validasi `validateQuiz` di `src/core.js` | `recommend`, `YR_QUIZ` |
 | Layar pembuka (carousel 3D) | markup `public/index.html` (`id="intro"`), perilaku `js/effects/`, gaya `style.css` (bagian 7m/7n) | "Layar pembuka" |
-| Hero beranda dua panel (copy + CTA kiri, lima foto melayang berputar otomatis kanan) | `index.html`, `style.css` bagian 7c, `js/effects/hero-float.js`, `js/hero-slides.js` | `v3-hero-float`, `v3-float-card`, `buildHeroPhotos` |
+| Hero beranda dua panel (copy + CTA kiri, lima foto acak per kategori, slide-in lalu berputar otomatis kanan) | `index.html`, `style.css` bagian 7c, `js/effects/hero-float.js`, `js/hero-slides.js` | `v3-hero-float`, `v3-float-card`, `buildHeroPhotos` |
 | Header keamanan + CSP (semua respons) | aset statis: `public/_headers`; Worker: `security()`, `PAGE_CSP`, `CHECKOUT_CSP`, `API_CSP` di `src/worker.js`; rute `/checkout` lewat Worker (`wrangler.jsonc` `run_worker_first`) | `tests/security.test.js` |
 | Font host sendiri | `public/assets/fonts/*.woff2`, `@font-face` di awal `css/style.css` | `font-src 'self'` |
 | Body JSON + rate limit | `readJSON` (wajib `application/json`, â‰¤64 KiB) dan `limit()` di `src/worker.js` | `MAX_JSON` |
@@ -62,7 +62,7 @@ Urutan skrip di setiap halaman: `data.js` (dibuat worker, berisi data produk) â†
 | `navbar.js` | Navbar menyusut dan menu HP |
 | `scroll-reveal.js` | Muncul saat scroll |
 | `filter-pills.js` | Pil filter (aria-pressed) |
-| `hero-float.js` | Hero beranda: mengisi lima foto dari `shots` unit Ready (`js/hero-slides.js`, murni, diuji `tests/hero-slides.test.js`), memutarnya ala coverflow tiap 4,5 dtk (`data-pos`), dan menjeda di luar layar/tab tersembunyi; statis pada reduced motion |
+| `hero-float.js` | Hero beranda: mengisi lima foto acak per kategori (`js/hero-slides.js`: pantai, potret, kucing, makanan, suasana; murni, diuji `tests/hero-slides.test.js`), memicu slide-in (`.is-ready`), memutarnya ala coverflow tiap 4,5 dtk (`data-pos`), dan menjeda di luar layar/tab tersembunyi; statis pada reduced motion |
 | `card-tilt.js` | Tilt kartu produk |
 | `story.js` | Cerita sticky |
 | `home-carousel.js` | Carousel galeri beranda: tiga foto (tengah besar, samping pudar), otomatis 4 dtk, tombol Jeda, tanpa panah/titik |

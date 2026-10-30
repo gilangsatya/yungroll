@@ -1,18 +1,25 @@
-/* Hero beranda: lima foto melayang yang berputar otomatis tiap 4,5 detik ala coverflow
+/* Hero beranda: lima foto melayang yang masuk dengan animasi slide-in lalu berputar otomatis tiap 4,5 detik ala coverflow
    (tengah besar, dua samping kecil dan miring). Tidak interaktif (aria-hidden + inert).
-   Melayang = animasi CSS; modul ini mengisi foto dari data unit, menggeser posisi (data-pos),
-   dan menjeda semuanya saat hero di luar layar atau tab tersembunyi. Reduced motion: tetap statis. */
+   Foto diacak per kategori tiap muat halaman (js/hero-slides.js). Melayang = animasi CSS; modul ini mengisi foto,
+   memasang kelas is-ready (memicu slide-in), menggeser posisi (data-pos), dan menjeda saat hero di luar layar
+   atau tab tersembunyi. Reduced motion: transisi mati lewat CSS, foto langsung di posisi akhir dan tidak berputar. */
 import { $, $$, motionOk } from './core.js';
-import { buildHeroPhotos } from '../hero-slides.js';
+import { pickHeroPhotos } from '../hero-slides.js';
 
 const hero = $('[data-hero]');
 const float = $('[data-hero-float]');
 if (hero && float) {
   const cards = $$('.v3-float-card', float);
   const n = cards.length;
-  buildHeroPhotos(window.YR_PRODUCTS, n).forEach((name, i) => {
-    $('[data-float-photo]', cards[i]).src = 'assets/' + encodeURIComponent(name).replace(/%2F/ig, '/');
+  const images = cards.map((card) => $('[data-float-photo]', card));
+  pickHeroPhotos().slice(0, n).forEach((name, i) => {
+    images[i].src = 'assets/' + encodeURIComponent(name).replace(/%2F/ig, '/');
   });
+  // Slide-in dimulai setelah foto tengah siap (maks. 700 ms) agar yang masuk bukan kotak kosong.
+  // offsetWidth memaksa keadaan awal (di luar layar) dihitung dulu sehingga kelas berikutnya menjadi transisi; tanpa rAF agar tetap jalan di tab latar belakang.
+  const start = () => { void float.offsetWidth; float.classList.add('is-ready'); };
+  Promise.race([images[0].decode().catch(() => {}), new Promise((r) => setTimeout(r, 700))]).then(start);
+
   let at = 0, onScreen = true, timer = 0;
   // Posisi relatif terhadap foto aktif: center, next (kanan), prev (kiri), off (tersembunyi).
   const render = () => cards.forEach((card, i) => {
