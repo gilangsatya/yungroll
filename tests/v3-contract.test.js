@@ -33,3 +33,21 @@ test('halaman admin tidak memuat lapisan tampilan publik', () => {
     assert.doesNotMatch(html, /v3\.css|v3\.js|designs\.css/, `${name}: admin memakai admin-panel.css saja`);
   }
 });
+
+test('layar pembuka beranda: tampil hanya dengan JS, bisa dilewati, dan diingat per sesi', () => {
+  const html = readPublic('index.html');
+  assert.match(html, /id="intro"/);
+  assert.match(html, /data-intro-enter/);
+  assert.match(html, /data-intro-skip/);
+  assert.match(html, /<script>try\{if\(!sessionStorage\.getItem\("yr-intro"\)/, 'kelas intro-on dipasang dari head hanya bila belum pernah dilihat');
+  assert.doesNotMatch(readPublic('camera.html'), /id="intro"/);
+  const css = readPublic('v3.css');
+  assert.match(css, /\.v3 \.intro\{display:none\}/, 'tanpa kelas intro-on layar pembuka tersembunyi (aman tanpa JS)');
+});
+
+test('detail kamera: bar beli dan unit lain tersedia tanpa mengubah tautan checkout', () => {
+  assert.match(readPublic('camera.html'), /id="moreUnits"/);
+  const js = readPublic('v3.js');
+  assert.match(js, /buy-bar/);
+  assert.match(js, /cta\.getAttribute\('href'\)/, 'tautan checkout disalin dari tombol asli');
+});

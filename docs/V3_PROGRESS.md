@@ -79,3 +79,11 @@ Lingkungan: `npm run dev` (Wrangler lokal, port 8788), browser pane Chromium di 
 - Midtrans Snap popup, transaksi Sandbox, dan email receipt tidak dijalankan. Tarif Biteship berasal dari server lokal dengan konfigurasi `.dev.vars` yang tidak saya baca; ini bukan bukti kesiapan Production.
 - Tiga nilai warna fallback literal (`rgba(29,29,31,…)`, sama dengan `--dark`) dipakai sebelum `color-mix()` untuk browser lama.
 - `hero-canon-cutout.png` (532 KB) belum dioptimalkan.
+
+## Tahap 7 dan 8 (permintaan pemilik setelah tinjauan)
+- **Tahap 7, halaman detail:** bar beli menempel (nama, status, harga, tombol "Beli unit ini") muncul saat tombol beli asli keluar dari layar; strip "Unit lain" dari `window.YR_PRODUCTS` (hanya status Ready, maks 6). Tautan checkout disalin dari tombol asli; alur checkout tidak berubah. Dibuat di `v3.js`, `v3.css`, `camera.html` (bukan `site.js`).
+- **Tahap 8, layar pembuka beranda:** lorong 11 panel 3D (CSS perspective), parallax mouse lewat rAF bersama, tombol hitam berpanah menggeser ke beranda. Tampil sekali per sesi tab (`sessionStorage` `yr-intro`, dipasang lewat skrip inline kecil di `<head>`); tanpa JS atau dengan hash di URL tidak tampil; tombol "Lewati" dan Esc tersedia; saat tampil, header/main/footer `inert`. Reduced motion: tanpa geser. Pola titik latar memakai SVG data-URI, bukan gradient.
+- **Aset:** memakai PNG/JPG yang sudah ada sebagai placeholder, diberi label "Ilustrasi · aset demo, bukan stok". Ganti dengan foto pemilik saat siap (urutan di `index.html`, `--i` dari -5 sampai 5).
+- **Tes:** `npm run check` exit 0; `npm test` 56/56 (+2 kontrak). Uji browser lokal (Chromium, pane tersembunyi): layar pembuka tampil, klik tombol menghapusnya, fokus ke judul hero, `yr-intro` tersimpan, muat ulang tidak menampilkannya; bar beli muncul setelah scroll; 375px tanpa overflow (5 panel).
+- **Belum diuji:** gerak parallax/geser terlihat langsung, Safari/Firefox, HP asli, pembaca layar.
+- **Catatan keputusan:** pemilik meminta tampilan "persis Apple". Yang dipakai adalah bahasa desainnya (tipografi, ruang kosong, bar beli); logo, teks, dan aset Apple tidak disalin.
