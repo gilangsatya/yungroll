@@ -150,7 +150,8 @@ function open(from) {
       body.append(list);
     }
     if (cfg.demo) body.append(el('p', 'quiz-note', 'Pemetaan foto ke kamera masih contoh, belum klaim karakter kamera sebenarnya.'));
-    setBar({ label: 'Browse full catalog', onBack: stepPick, onNext: () => { markSeen(); location.href = 'shop.html'; } });
+    const onShop = document.body.dataset.page === 'shop';
+    setBar({ label: onShop ? 'See all cameras' : 'Browse full catalog', onBack: stepPick, onNext: () => { if (onShop) close(); else { markSeen(); location.href = 'shop.html'; } } });
     h.focus({ preventScroll: true });
   }
 

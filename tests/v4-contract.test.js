@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 const publicDir = new URL('../public/', import.meta.url);
 const readPublic = (name) => readFileSync(new URL(name, publicDir), 'utf8');
@@ -121,4 +121,11 @@ test('revisi 2026-10-30: filter merek/warna tanpa pil status, rental berkalender
   assert.match(css, /\.v3 \.v3-page-head\{[^}]*background:var\(--dark\)/, 'judul halaman dalam = pita hitam');
   assert.match(css, /--display-font:'Instrument Serif'/, 'font judul serif');
   assert.ok(!/\.v3 \.home-catalog-grid>\.item-card:first-child:nth-last-child/.test(css), 'kartu unggulan dihapus: semua kartu sama besar');
+});
+
+test('efek tampilan: tidak ada $( tunggal yang dipanggil seperti daftar (bug $$ → $ yang mematikan seluruh efek)', () => {
+  for (const f of readdirSync(new URL('js/effects/', publicDir)).filter((n) => n.endsWith('.js'))) {
+    const js = readFileSync(new URL(`js/effects/${f}`, publicDir), 'utf8');
+    assert.doesNotMatch(js, /(?<![$\w])\$\([^)]*\)\.forEach|\[\.\.\.\$\(/, `${f}: $( dipakai sebagai daftar`);
+  }
 });

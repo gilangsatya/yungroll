@@ -394,7 +394,7 @@ html.v3-menu-open{overflow:hidden}
 }
 
 /* ===== 7d. Kepala halaman dalam (katalog, rental, galeri, panduan, checkout) ===== */
-.v3 .v3-page-head{padding:clamp(96px,10vw,152px) 0 clamp(48px,7vw,88px);background:var(--dark);color:var(--on-dark)}
+.v3 .v3-page-head{padding:calc(var(--nav-h) + clamp(40px,6vw,88px)) 0 clamp(48px,7vw,88px);background:var(--dark);color:var(--on-dark)}
 .v3 .v3-page-head .eyebrow{color:var(--on-dark-muted)}
 .v3 .v3-page-head .v3-lead{color:var(--on-dark-muted)}
 .v3 .v3-page-head .eyebrow{margin-bottom:20px}
@@ -927,3 +927,16 @@ html.v3-menu-open{overflow:hidden}
 .v3 .v3-band-dark .rental-manual-note,.v3 .v3-band-dark .v3-note{border-color:var(--line-dark);background:transparent;color:var(--on-dark)}
 .v3 .v3-band-dark .rental-manual-note p,.v3 .v3-band-dark .manual-note-kicker{color:var(--on-dark-muted)}
 .v3 .v3-band-dark .v3-link,.v3 .v3-band-dark a.outline-link{color:var(--on-dark)}
+
+/* Halaman dengan judul hitam: kapsul navbar melayang di atas pita hitam (tanpa jalur putih di atasnya). */
+.v3:has(.v3-page-head) .navbar{margin-bottom:calc(var(--nav-h) * -1)}
+
+/* ===== 7w. Foto masuk dari samping (kiri → kanan, kanan → kiri) di semua grup foto/kartu ===== */
+/* Diatur slide-in.js: kolom kiri masuk dari kiri, kolom kanan dari kanan, kolom tengah naik dari bawah. */
+.v3-js .v3 .is-slide{opacity:0;translate:calc(var(--sx,0) * 16vw) calc((1 - var(--sx,0) * var(--sx,0)) * 48px);transition:opacity 900ms var(--ease-out),translate 1300ms var(--ease-out);transition-delay:var(--sd,0ms)}
+.v3-js .v3 .is-slide.is-in{opacity:1;translate:0 0}
+@media (prefers-reduced-motion:reduce){.v3-js .v3 .is-slide{opacity:1;translate:none}}
+/* Tombol rekomendasi di judul katalog (pita hitam) */
+.v3 .v3-page-cta{margin-top:28px}
+.v3 .v3-page-head .v3-btn-ghost{border-color:var(--on-dark-muted);color:var(--on-dark);background:transparent}
+.v3 .v3-page-head .v3-btn-ghost:hover{border-color:var(--on-dark)}

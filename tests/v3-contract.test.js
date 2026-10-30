@@ -64,10 +64,14 @@ test('efek tampilan: main.js mengimpor setiap file fitur di js/effects/ dan semu
   }
 });
 
-test('kuis beranda: dimuat sebagai modul, tanpa request jaringan, dan bisa dibuka dari hero', () => {
+test('kuis: dimuat sebagai modul di beranda dan katalog, tanpa request jaringan, dibuka dari tombol rekomendasi di katalog', () => {
   const html = readPublic('index.html');
   assert.match(html, /<script src="js\/quiz\.js" type="module"><\/script>/);
-  assert.match(html, /data-quiz-open/);
+  assert.doesNotMatch(html, /data-quiz-open/, 'hero hanya satu CTA; tombol rekomendasi pindah ke katalog');
+  const shop = readPublic('shop.html');
+  assert.match(shop, /<script src="js\/quiz\.js" type="module"><\/script>/);
+  assert.match(shop, /data-quiz-open[^>]*>Get a recommendation</);
+  assert.equal((html.match(/class="v3-btn v3-btn-primary"/g) || []).filter(Boolean).length, 1, 'satu CTA merah di hero');
   assert.doesNotMatch(readPublic('js/quiz.js'), /fetch\(|XMLHttpRequest|sendBeacon/, 'jawaban kuis tidak boleh dikirim ke server');
   assert.doesNotMatch(readPublic('js/quiz.js'), /innerHTML/, 'isi kuis dibuat lewat DOM, bukan innerHTML');
 });
