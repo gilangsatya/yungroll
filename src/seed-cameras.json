@@ -11,9 +11,9 @@
     "memory": "SD",
     "img": "cameras/canon-ixus-silver.png",
     "shots": [
-      "photo-coast.svg",
-      "photo-sunset.svg",
-      "photo-portrait.svg"
+      "photos/hasil-02.jpeg",
+      "photos/hasil-01.jpeg",
+      "photos/hasil-06.jpeg"
     ],
     "condition": "Detail kondisi fisik, fungsi LCD, lensa, tombol, flash, serta kelengkapan unit akan dicantumkan di sini."
   },
@@ -29,8 +29,9 @@
     "memory": "SD",
     "img": "cameras/sony-cybershot-silver.png",
     "shots": [
-      "photo-street.svg",
-      "photo-coast.svg"
+      "photos/hasil-03.jpeg",
+      "photos/hasil-09.jpeg",
+      "photos/hasil-05.jpeg"
     ],
     "condition": "Informasi kondisi bodi, lensa, layar, dan kelengkapan unit akan dicantumkan di sini."
   },
@@ -46,7 +47,8 @@
     "memory": "xD",
     "img": "product-fuji-float.png",
     "shots": [
-      "photo-sunset.svg"
+      "photos/hasil-04.jpeg",
+      "photos/hasil-10.jpeg"
     ],
     "condition": "Informasi kondisi unit tidak tersedia."
   },
@@ -62,9 +64,9 @@
     "memory": "SD",
     "img": "cameras/nikon-coolpix-silver.png",
     "shots": [
-      "photo-flower.svg",
-      "photo-portrait.svg",
-      "photo-street.svg"
+      "photos/hasil-08.jpeg",
+      "photos/hasil-07.jpeg",
+      "photos/hasil-02.jpeg"
     ],
     "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini."
   },
@@ -80,8 +82,9 @@
     "memory": "SD",
     "img": "cameras/canon-powershot-s100-black.webp",
     "shots": [
-      "photo-portrait.svg",
-      "photo-flower.svg"
+      "photos/hasil-01.jpeg",
+      "photos/hasil-04.jpeg",
+      "photos/hasil-09.jpeg"
     ],
     "condition": "Informasi kondisi bodi, layar, lensa, dan fungsi kamera akan dicantumkan di sini."
   },
@@ -97,7 +100,9 @@
     "memory": "SD",
     "img": "cameras/sony-cybershot-violet.webp",
     "shots": [
-      "photo-street.svg"
+      "photos/hasil-06.jpeg",
+      "photos/hasil-03.jpeg",
+      "photos/hasil-10.jpeg"
     ],
     "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini."
   },
@@ -113,8 +118,9 @@
     "memory": "xD",
     "img": "product-fuji-float.png",
     "shots": [
-      "photo-sunset.svg",
-      "photo-coast.svg"
+      "photos/hasil-05.jpeg",
+      "photos/hasil-08.jpeg",
+      "photos/hasil-02.jpeg"
     ],
     "condition": "Informasi kondisi fisik dan fungsi kamera akan dicantumkan di sini."
   },
@@ -130,8 +136,9 @@
     "memory": "SD",
     "img": "cameras/nikon-coolpix-black.png",
     "shots": [
-      "photo-coast.svg",
-      "photo-flower.svg"
+      "photos/hasil-07.jpeg",
+      "photos/hasil-09.jpeg",
+      "photos/hasil-01.jpeg"
     ],
     "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini."
   }

@@ -26,7 +26,7 @@ if (wall && galleryBox?.showModal) {
     const item = items[at];
     boxImage.src = item.src;
     boxImage.alt = item.alt;
-    boxCaption.textContent = `${item.label} · aset demo`;
+    boxCaption.textContent = `${item.label} · contoh foto`;
     boxCount.textContent = `${at + 1} / ${items.length}`;
   };
   const step = (delta) => { at = (at + delta + items.length) % items.length; show(); };

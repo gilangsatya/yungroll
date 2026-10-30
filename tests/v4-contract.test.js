@@ -68,3 +68,35 @@ test('katalog tanpa kartu: tautan, aria-label, dan label status tetap; tanpa kot
   assert.match(css, /\.v3 \.state-label\{position:static;[^}]*border:0;[^}]*background:none/, 'status berupa teks, bukan kotak');
   for (const [page, re] of [['index.html', /class="v3-section" id="homeCatalog"/], ['shop.html', /class="v3-section v3-catalog page-catalog"/]]) assert.match(readPublic(page), re, `${page}: seksi katalog berlatar putih`);
 });
+
+// Dimensi JPEG dibaca dari segmen SOF.
+const jpegSize = (buf) => {
+  for (let i = 2; i < buf.length;) {
+    if (buf[i] !== 0xff) { i++; continue; }
+    const m = buf[i + 1];
+    if (m >= 0xc0 && m <= 0xc3) return [buf.readUInt16BE(i + 7), buf.readUInt16BE(i + 5)];
+    i += 2 + buf.readUInt16BE(i + 2);
+  }
+  return null;
+};
+
+test('foto contoh hasil jepretan: galeri dan seed merujuk berkas yang ada, dimensi cocok, nama lolos validasi', () => {
+  const js = readPublic('js/app.js');
+  const list = [...js.matchAll(/\{f:'(photos\/[a-z0-9-]+\.jpeg)',w:(\d+),h:(\d+),label:'([^']+)',alt:'([^']+)'\}/g)];
+  assert.equal(list.length, 10, '10 foto di galeri');
+  for (const [, file, w, h, label, alt] of list) {
+    const size = jpegSize(readFileSync(new URL(`assets/${file}`, publicDir)));
+    assert.deepEqual(size, [Number(w), Number(h)], `${file}: dimensi di app.js harus sama dengan berkas (agar tanpa layout shift)`);
+    assert.ok(label.length > 2 && alt.length > 20, `${file}: label dan alt deskriptif`);
+  }
+  const seed = JSON.parse(readFileSync(new URL('../src/seed-cameras.json', import.meta.url), 'utf8'));
+  for (const cam of seed) {
+    assert.ok(cam.shots.length >= 1 && cam.shots.length <= 6, `${cam.id}: 1–6 contoh foto`);
+    for (const s of cam.shots) {
+      assert.match(s, /^photos\/hasil-\d\d\.jpeg$/, `${cam.id}: contoh foto memakai foto baru`);
+      assert.ok(readFileSync(new URL(`assets/${s}`, publicDir)).length > 1000, `${cam.id}: ${s} ada`);
+    }
+  }
+  const sql = readFileSync(new URL('../migrations/0002_demo_seed.sql', import.meta.url), 'utf8');
+  assert.doesNotMatch(sql, /photo-(coast|sunset|street|flower|portrait)\.svg/, 'seed SQL tidak lagi memakai SVG demo untuk contoh foto');
+});
