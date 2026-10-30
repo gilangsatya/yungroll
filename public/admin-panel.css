@@ -123,3 +123,6 @@ html,body{background:var(--paper)}
 /* Pengganti atribut style inline (CSP tanpa 'unsafe-inline') */
 .fields.two.test-email-form{align-items:end;gap:14px;max-width:780px}
 .inventory-item.order-item{display:block}
+/* V5 responsif: input 16px (cegah zoom iOS) dan target sentuh ≥44px */
+.admin-app input:not([type=file]):not([type=checkbox]):not([type=radio]),.admin-app select,.admin-app textarea{font-size:16px}
+.admin-app .admin-brand,.admin-app .admin-footer a{display:inline-flex;align-items:center;min-height:44px}

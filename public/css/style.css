@@ -13,7 +13,8 @@
   :root{--pad:40px}
 }
 /* ===== 2. Dasar ===== */
-html{scroll-padding-top:calc(var(--nav-h) + 16px)}
+/* overflow-x:clip juga di html: elemen slide-in yang belum masuk (geser 16vw) tidak boleh melebarkan layout viewport HP. */
+html{scroll-padding-top:calc(var(--nav-h) + 16px);overflow-x:clip}
 html.v3-menu-open{overflow:hidden}
 .v3{background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--font);letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;overflow-x:clip}
 @media (min-width:640px){
@@ -99,7 +100,7 @@ html.v3-menu-open{overflow:hidden}
 }
 /* Select dengan panah buatan (tanpa gambar) */
 .v3 .home-sort{position:relative;display:inline-flex;align-items:center;gap:10px;color:var(--muted);font:500 14px/1 var(--font);white-space:nowrap}
-.v3 .home-sort select{min-height:44px;padding:0 40px 0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:500 14px/1 var(--font);appearance:none;cursor:pointer}
+.v3 .home-sort select{min-height:44px;padding:0 40px 0 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:500 16px/1 var(--font);appearance:none;cursor:pointer}
 .v3 .home-sort select:hover{border-color:var(--ink)}
 .v3 .home-sort::after{content:"";position:absolute;right:17px;top:50%;width:7px;height:7px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
 /* ===== 5. Navbar: kapsul melayang (menu kiri, wordmark tengah, cari kanan) ===== */
@@ -111,7 +112,7 @@ html.v3-menu-open{overflow:hidden}
 .v3 .nav-main{grid-column:2;justify-self:end}
 .v3 .wordmark{grid-column:1;padding-left:12px;display:inline-flex;align-items:center;min-height:44px;font:700 20px/1 var(--font);letter-spacing:-.045em;color:var(--ink);white-space:nowrap}
 .v3 .nav-main{display:flex;align-items:center;gap:22px;padding-right:8px}
-.v3 .nav-main a{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0;font:500 14px/1 var(--font);letter-spacing:-.01em;color:var(--muted)}
+.v3 .nav-main a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0;font:500 14px/1 var(--font);letter-spacing:-.01em;color:var(--muted)}
 .v3 .nav-main a:hover,.v3 .nav-main a.active{color:var(--ink)}
 .v3 .nav-main a::after{content:"";position:absolute;left:0;right:0;bottom:8px;width:auto;height:1.5px;background:var(--ink);transform:scaleX(0);transform-origin:left center;transition:transform 250ms var(--ease)}
 .v3 .nav-main a:hover::after,.v3 .nav-main a.active::after,.v3 .nav-main a:focus-visible::after{width:auto;transform:scaleX(1)}
@@ -135,7 +136,7 @@ html.v3-menu-open{overflow:hidden}
   .v3-menu-open .v3 .nav-inner{transform:none;transition:none}
   .v3 .nav-main{position:fixed;inset:0;z-index:-1;justify-self:stretch;align-self:stretch;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:calc(var(--nav-h) + 24px) var(--pad) 40px;overflow-y:auto;border:0;border-radius:0;background:var(--bg);box-shadow:none;visibility:hidden;opacity:0;transition:opacity 200ms var(--ease),visibility 0s linear 200ms}
   .v3 .nav-main.is-open{display:flex;visibility:visible;opacity:1;transition:opacity 200ms var(--ease)}
-  .v3 .nav-main a{min-height:64px;padding:0;border-bottom:1px solid var(--line);font:600 28px/1.1 var(--font);letter-spacing:-.03em;color:var(--ink);opacity:0;transform:translateY(12px);transition:opacity 300ms var(--ease),transform 300ms var(--ease)}
+  .v3 .nav-main a{justify-content:flex-start;min-height:64px;padding:0;border-bottom:1px solid var(--line);font:600 28px/1.1 var(--font);letter-spacing:-.03em;color:var(--ink);opacity:0;transform:translateY(12px);transition:opacity 300ms var(--ease),transform 300ms var(--ease)}
   .v3 .nav-main.is-open a{opacity:1;transform:none}
   .v3 .nav-main.is-open a:nth-child(2){transition-delay:40ms}
   .v3 .nav-main.is-open a:nth-child(3){transition-delay:80ms}
@@ -163,7 +164,7 @@ html.v3-menu-open{overflow:hidden}
   .v3 .footer-links{grid-column:8/span 5}
 }
 /* ===== 7. Dialog pencarian dan toast ===== */
-.v3 .search-modal{width:min(640px,100% - 32px);max-height:min(80vh,720px);margin:12vh auto auto;padding:24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);box-shadow:none}
+.v3 .search-modal{width:min(640px,100% - 32px);max-height:min(80svh,720px);margin:12svh auto auto;padding:24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);color:var(--ink);box-shadow:none}
 .v3 .search-modal[open]{animation:v3-pop 220ms var(--ease)}
 .v3 .search-modal::backdrop{background:rgba(29,29,31,.5);background:color-mix(in srgb,var(--dark) 50%,transparent)}
 .v3 .modal-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
@@ -193,7 +194,8 @@ html.v3-menu-open{overflow:hidden}
 /* Kartu produk: foto di kotak seragam (contain, rata tengah), badge status, nama, harga, tombol berkotak "View details".
    Foto tetap bisa diklik mouse, tetapi tabindex=-1 + aria-hidden agar pembaca layar/keyboard hanya menemui satu tautan per unit. */
 .v3 .home-catalog-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:40px var(--gutter);perspective:1400px}
-@media (min-width:640px){
+/* Katalog: 1 kolom ≤479px, 2 kolom 480–959px, 3 kolom ≥960px. */
+@media (min-width:480px){
   .v3 .home-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (min-width:960px){
@@ -666,7 +668,7 @@ html.v3-menu-open{overflow:hidden}
   .v3 .v3-facts-head{position:static}
 }
 /* 7l: bar beli menempel dan unit lain di halaman detail */
-.v3 .buy-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:16px;padding:12px max(16px,calc((100% - var(--max))/2));border-top:1px solid var(--line);background:var(--bg);opacity:0;pointer-events:none;transform:translateY(100%);transition:opacity .25s,transform .25s}
+.v3 .buy-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;gap:16px;padding:12px max(16px,calc((100% - var(--max))/2)) max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg);opacity:0;pointer-events:none;transform:translateY(100%);transition:opacity .25s,transform .25s}
 .v3 .buy-bar.is-shown{opacity:1;pointer-events:auto;transform:none}
 .v3 .buy-bar-name{display:flex;flex-direction:column;min-width:0;margin-right:auto}
 .v3 .buy-bar-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
@@ -694,7 +696,7 @@ html.v3-menu-open{overflow:hidden}
 .v3 .quiz-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:0 auto;padding-top:16px}
 .v3 .quiz-mark{font:700 20px/1 var(--font);letter-spacing:-.045em}
 .v3 .quiz-skip{justify-self:end;min-height:44px;background:none;font:500 15px/1 var(--font);cursor:pointer}
-.v3 .quiz-body{flex:1;min-height:0;overflow:auto;margin:0 auto;padding:clamp(24px,6vh,56px) 0 24px}
+.v3 .quiz-body{flex:1;min-height:0;overflow:auto;margin:0 auto;padding:clamp(24px,6svh,56px) 0 24px}
 .v3 .quiz-h{line-height:1.06;letter-spacing:-.04em;font-weight:700;outline:0}
 .v3 .quiz-photos{display:grid}
 .v3 .quiz-photo{flex-direction:column;gap:8px;padding:0;border:0;color:var(--ink);font:500 14px/1.3 var(--font);text-align:center;cursor:pointer}
@@ -739,7 +741,7 @@ html.v3-menu-open{overflow:hidden}
   .v3 .v3-section-head{gap:10px;margin-bottom:24px}
   .v3 .eyebrow,.v3 .v3-label{margin-bottom:10px}
   .v3 .home-filters{margin-bottom:20px}
-  .v3 .home-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
+  .v3 .home-catalog-grid{gap:28px 12px}
   .v3 .card-data{padding-top:10px}
   .v3 .card-data h3{font-size:14px}
   .v3 .card-price{font-size:14px}

@@ -161,3 +161,18 @@ test('efek tampilan: tidak ada $( tunggal yang dipanggil seperti daftar (bug $$ 
     assert.doesNotMatch(js, /(?<![$\w])\$\([^)]*\)\.forEach|\[\.\.\.\$\(/, `${f}: $( dipakai sebagai daftar`);
   }
 });
+
+test('responsif V5: tanpa luapan horizontal, katalog 1/2/3 kolom, input 16px, target ≥44px, svh, safe-area', () => {
+  const css = readPublic('css/style.css');
+  assert.match(css, /^html\{[^}]*overflow-x:clip\}/m, 'html juga clip: slide-in yang belum masuk tidak melebarkan layout viewport HP');
+  assert.match(css, /@media \(min-width:480px\)\{\n {2}\.v3 \.home-catalog-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/, '2 kolom mulai 480px');
+  assert.match(css, /@media \(min-width:960px\)\{\n {2}\.v3 \.home-catalog-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/, '3 kolom mulai 960px');
+  assert.match(css, /\.v3 \.home-catalog-grid\{display:grid;grid-template-columns:minmax\(0,1fr\)/, '1 kolom di bawah 480px');
+  assert.doesNotMatch(css, /\.v3 \.home-catalog-grid\{grid-template-columns:repeat\(2[^}]*gap:28px 12px\}/, 'blok HP tidak lagi memaksa 2 kolom');
+  assert.match(css, /\.v3 \.home-sort select\{[^}]*font:500 16px/, 'select urut 16px (cegah zoom iOS)');
+  assert.match(css, /\.v3 \.nav-main a\{[^}]*min-width:44px;min-height:44px/, 'tautan navbar ≥44×44');
+  assert.doesNotMatch(css, /\d(\.\d+)?vh\b/, 'style.css memakai svh/dvh, bukan vh');
+  assert.match(css, /\.v3 \.quiz-bar\{[^}]*env\(safe-area-inset-bottom\)/);
+  assert.match(css, /\.v3 \.buy-bar\{[^}]*env\(safe-area-inset-bottom\)/);
+  assert.match(readPublic('admin-panel.css'), /\.admin-app input:not\(\[type=file\]\)[^{]*\{font-size:16px\}/, 'input admin 16px');
+});

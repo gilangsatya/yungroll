@@ -60,3 +60,30 @@ Acuan: `docs/BRIEF_V5_RINGAN.md`. Semua uji = mock/unit + browser lokal (Chromiu
 - **JS:** modul mati `hero-3d.js` sudah dihapus di 1.1. Blok reveal lama di `app.js` (`.reveal-on-scroll`) dibiarkan: kelasnya masih memberi transisi pada tilt kartu, jadi bukan kode mati murni.
 - **Dokumen:** `V3_PROGRESS.md` + `V4_PROGRESS.md` → `docs/PROGRESS_SUMMARY.md` (35 baris); asli dan `BRIEF_REDESIGN_V3_2.md`, `BRIEF_REDESIGN_V4.md` dipindah ke `docs/archive/`. Diperbarui: `CLAUDE.md`, `CURRENT_SNAPSHOT.md`, `CODE_MAP.md`, `DECISION_LOG.md` (D-028–D-033), `UI_UX_BASELINE.md`/`00_MASTER_HANDOFF.md` (tautan).
 - **`flash.html` (usulan, belum diubah):** halaman ini hanya mengalihkan ke beranda. Usul: hapus berkas dan, bila perlu, ganti dengan aturan redirect 301 di `public/_redirects` (`/flash /  301`). Menunggu keputusan pemilik.
+
+## Tahap 4 — Responsif
+Metode: emulasi viewport di pane (lebar CSS persis), skrip ukur sementara (dihapus, tidak di-commit) per halaman: luapan horizontal (elemen di luar layar yang tidak dipotong kontainer, `scrollWidth`), target sentuh <44px (tautan di dalam kalimat dikecualikan), font input <16px, teks terpotong, jumlah kolom katalog, ukuran sel kalender rental. Iframe tidak dipakai lagi karena header `X-Frame-Options: DENY` dari Tahap 2.
+- **Cakupan:** 360×740, 390×844, 430×932, 640×450 (≈ zoom 200% pada 1280×900), 768×1024, 1024×768, 1280×800 (katalog + fokus), 1440×900, lanskap 844×390 × halaman `/`, `/shop` (+ kuis terbuka), `/camera`, `/rent`, `/gallery`, `/guide`, `/checkout`, `/admin-login`. Panel admin setelah login tidak diuji (password tidak dibaca).
+- **Temuan dan perbaikan:**
+  - Luapan horizontal di HP: kartu `slide-in` yang belum masuk (geser 16vw) membuat Chrome HP melebarkan layout viewport ke 432px pada lebar 390. Perbaikan: `html{overflow-x:clip}`. Sesudahnya `innerWidth` = lebar emulasi di semua ukuran, `scrollX` tetap 0, navbar sticky tetap bekerja.
+  - Katalog: 2 kolom di 390 → kini **1 kolom ≤479, 2 kolom 480–959, 3 kolom ≥960** (terukur: 360/390/430 = 1; 640/768/844 = 2; 1024/1280/1440 = 3).
+  - Select urut beranda 14px → 16px. Input admin 13,9px → 16px; tautan merek/footer admin 26–27px → 44px.
+  - Tautan navbar desktop "Rental"/"Guide" 39–41px lebar → `min-width:44px` (menu HP tetap rata kiri).
+  - `vh` tersisa di `style.css` (dialog cari, padding kuis) → `svh`. `base.css` masih punya `94vh` sebagai fallback untuk `100dvh` lightbox (disengaja).
+  - Safe-area: bar beli kini `max(12px, env(safe-area-inset-bottom))` seperti bar kuis. `viewport-fit=cover` sengaja tidak dipasang, jadi iOS menjaga konten di area aman (env = 0 di perangkat biasa).
+- **Hasil setelah perbaikan:** 0 luapan, 0 target <44px, 0 input <16px di semua kombinasi di atas. Kalender rental: sel terkecil 44px di semua lebar. Satu-satunya "teks terpotong" adalah nama unit di bar beli HP (elipsis disengaja; nama lengkap ada di judul halaman). Lanskap: carousel hero 218px (= 56svh), bar kuis terlihat (bawah = 390).
+- **Fokus:** Tab sungguhan ×14 di `/shop` 1280: semua elemen punya outline solid (3px; terbaca 2,4px karena skala pane); kolom cari memakai cincin `:focus-within` pada pembungkusnya.
+- **Tinggi beranda akhir:** 1440×900 → **6776px** (baseline 8907, −24%). 390×844 → **7962px** (baseline 6839, +16%): naik karena katalog wajib 1 kolom ≤479 (6 kartu bertumpuk) dan tombol "View details"; seksi lain lebih pendek.
+- Tes: tes kontrak responsif baru di `tests/v4-contract.test.js`. `npm test` 91/91, `npm run check` exit 0.
+
+## Ringkasan angka V5
+| Ukuran | Sebelum | Sesudah |
+|---|---|---|
+| `public/css` (base + style) | 111 574 B | 83 405 B (−25,2%) |
+| Beranda 1440×900 | 8 907 px | 6 776 px |
+| Beranda 390×844 | 6 839 px | 7 962 px (katalog 1 kolom) |
+| `public/assets` | 6,6 MB | 5,9 MB |
+| Tes | 77 | 91 |
+
+## Belum terbukti
+HP fisik (iOS Safari, Android), Firefox/Safari desktop, pembaca layar sungguhan; animasi bergerak (pane tersembunyi menghentikan animasi; hanya keadaan akhir dan pergantian kelas yang diukur); Midtrans Snap di bawah CSP checkout, Turnstile, Biteship, Resend, webhook publik; perilaku `_headers` di Cloudflare online; panel admin setelah login. Tidak ada klaim siap Production.
