@@ -1,6 +1,6 @@
 /* Kuis "Bantu saya memilih kamera" di beranda (ES module, tanpa dependency).
-   Data dari window.YR_QUIZ (nanti dari dashboard admin) atau contoh di quiz-data.js; skor di quiz-logic.js.
-   Jawaban hanya hidup di halaman ini; tidak dikirim ke server. */
+   Satu pertanyaan per layar, tombol Lanjut menempel di bawah. Data dari window.YR_QUIZ (nanti dari admin)
+   atau contoh di quiz-data.js; skor di quiz-logic.js. Jawaban hanya hidup di halaman ini; tidak dikirim ke server. */
 import defaults from './quiz-data.js';
 import { recommend } from './quiz-logic.js';
 
@@ -44,92 +44,133 @@ function open(from) {
   opener = from || null;
   const picked = new Set();
   let brand = '';
+  let firstTime = '';
+  const STEPS = 3; // pembuka, foto, merek (hasil tidak dihitung)
 
   root = el('div', 'quiz');
   root.setAttribute('role', 'dialog');
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-labelledby', 'quizTitle');
+  const dots = el('div', 'quiz-dots');
+  dots.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < STEPS; i += 1) dots.append(el('i'));
   const top = el('div', 'quiz-top');
-  top.append(el('span', 'quiz-mark', 'YUNGROLL'), button('quiz-skip', 'Lewati', close));
+  top.append(el('span', 'quiz-mark', 'yungroll'), dots, button('quiz-skip', 'Lewati', close));
   const body = el('div', 'quiz-body');
-  root.append(top, body);
+  const hint = el('p', 'quiz-bar-hint');
+  const back = button('quiz-back', 'Kembali', () => {});
+  const next = button('quiz-go', 'Lanjut', () => {});
+  const bar = el('div', 'quiz-bar');
+  const barRow = el('div', 'quiz-bar-row');
+  barRow.append(back, next);
+  bar.append(hint, barRow);
+  root.append(top, body, bar);
   document.body.append(root);
   document.documentElement.classList.add('quiz-open');
   shell().forEach((n) => n.setAttribute('inert', ''));
 
-  const heading = (text, tag = 'h2') => { const h = el(tag, 'quiz-h', text); return h; };
+  /* Atur bar bawah untuk langkah aktif. */
+  const setBar = ({ step, label = 'Lanjut', disabled = false, hintText = '', onBack, onNext }) => {
+    dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('is-on', i <= step));
+    dots.style.visibility = step < 0 ? 'hidden' : 'visible';
+    hint.textContent = hintText;
+    next.textContent = label;
+    next.disabled = disabled;
+    next.onclick = onNext;
+    back.hidden = !onBack;
+    back.onclick = onBack || null;
+  };
+  const head = (kicker, title) => {
+    const wrap = el('div', 'quiz-head');
+    const h = el('h2', 'quiz-h', title);
+    h.id = 'quizTitle';
+    h.tabIndex = -1;
+    wrap.append(el('p', 'quiz-kicker', kicker), h);
+    return { wrap, h };
+  };
 
   function stepIntro() {
     body.replaceChildren();
-    const h = heading(T.title);
-    h.id = 'quizTitle';
-    const row = el('div', 'quiz-choices');
-    const first = button('quiz-choice', T.firstTime, stepPick);
-    row.append(first, button('quiz-choice quiz-choice--quiet', T.experienced, close));
-    body.append(h, row);
-    first.focus({ preventScroll: true });
+    const { wrap, h } = head('Kenalan dulu', T.title);
+    const list = el('div', 'quiz-rows');
+    list.setAttribute('role', 'radiogroup');
+    list.setAttribute('aria-labelledby', 'quizTitle');
+    [['yes', T.firstTime], ['no', T.experienced]].forEach(([value, label]) => {
+      const row = el('button', 'quiz-row');
+      row.type = 'button';
+      row.setAttribute('role', 'radio');
+      row.setAttribute('aria-checked', String(firstTime === value));
+      row.append(el('i'), el('span', '', label));
+      row.addEventListener('click', () => {
+        firstTime = value;
+        list.querySelectorAll('.quiz-row').forEach((x) => x.setAttribute('aria-checked', String(x === row)));
+        next.disabled = false;
+      });
+      list.append(row);
+    });
+    body.append(wrap, list);
+    setBar({ step: 0, disabled: !firstTime, onNext: () => (firstTime === 'no' ? close() : stepPick()) });
+    h.focus({ preventScroll: true });
   }
 
   function stepPick() {
     body.replaceChildren();
-    const h = heading(T.pickTitle);
-    h.id = 'quizTitle';
-    const layout = el('div', 'quiz-layout');
-    const left = el('div', 'quiz-left');
-    left.append(h, el('p', 'quiz-hint', T.pickHint));
+    const { wrap, h } = head('Gaya foto', T.pickTitle);
     const grid = el('div', 'quiz-photos');
-    const go = button('quiz-go', 'Lihat rekomendasi', stepResult);
-    const sync = () => { go.disabled = picked.size === 0 && !brand; };
+    const sync = () => {
+      grid.querySelectorAll('.quiz-photo').forEach((x) => { x.disabled = picked.size >= 3 && x.getAttribute('aria-pressed') !== 'true'; });
+      next.disabled = picked.size === 0;
+    };
     (cfg.photos || []).forEach((ph) => {
       const b = el('button', 'quiz-photo');
       b.type = 'button';
-      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-pressed', String(picked.has(ph.id)));
+      const frame = el('span', 'quiz-photo-frame');
       const img = el('img');
       img.src = assetUrl(ph.src);
       img.alt = '';
-      img.loading = 'lazy';
-      b.append(img, el('span', '', ph.label));
+      frame.append(img, el('i', 'quiz-check'));
+      b.append(frame, el('span', 'quiz-photo-label', ph.label));
       b.addEventListener('click', () => {
         if (picked.has(ph.id)) picked.delete(ph.id);
         else if (picked.size < 3) picked.add(ph.id);
         b.setAttribute('aria-pressed', String(picked.has(ph.id)));
-        grid.querySelectorAll('.quiz-photo').forEach((x) => { x.disabled = picked.size >= 3 && x.getAttribute('aria-pressed') !== 'true'; });
         sync();
       });
       grid.append(b);
     });
-    left.append(grid);
-    const side = el('div', 'quiz-side');
-    side.append(heading(T.brandTitle, 'h3'));
-    const list = el('div', 'quiz-brands');
+    body.append(wrap, grid);
+    setBar({ step: 1, disabled: picked.size === 0, hintText: T.pickHint, onBack: stepIntro, onNext: stepBrand });
+    sync();
+    h.focus({ preventScroll: true });
+  }
+
+  function stepBrand() {
+    body.replaceChildren();
+    const { wrap, h } = head('Merek', T.brandTitle);
+    const list = el('div', 'quiz-chips');
     [['', 'Tidak masalah'], ...(cfg.brands || []).map((x) => [x, x])].forEach(([value, label]) => {
-      const b = el('button', 'quiz-brand', label);
+      const b = el('button', 'quiz-chip', label);
       b.type = 'button';
       b.setAttribute('aria-pressed', String(value === brand));
       b.addEventListener('click', () => {
         brand = value;
-        list.querySelectorAll('.quiz-brand').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        sync();
+        list.querySelectorAll('.quiz-chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       });
       list.append(b);
     });
-    side.append(list);
-    const foot = el('div', 'quiz-foot');
-    foot.append(button('quiz-back', 'Kembali', stepIntro), go);
-    side.append(foot);
-    layout.append(left, side);
-    body.append(layout);
-    sync();
+    body.append(wrap, list);
+    setBar({ step: 2, label: 'Lihat rekomendasi', onBack: stepPick, onNext: stepResult });
+    h.focus({ preventScroll: true });
   }
 
   function stepResult() {
     body.replaceChildren();
-    const h = heading(T.resultTitle);
-    h.id = 'quizTitle';
-    body.append(h);
+    const { wrap, h } = head('Hasil', T.resultTitle);
+    body.append(wrap);
     const results = recommend(cfg.photos || [], products, [...picked], brand);
     if (!results.length) {
-      body.append(el('p', 'quiz-hint', T.emptyText));
+      body.append(el('p', 'quiz-empty', T.emptyText));
     } else {
       const list = el('div', 'quiz-results');
       results.forEach(({ product: p }) => {
@@ -145,12 +186,12 @@ function open(from) {
       });
       body.append(list);
     }
-    if (cfg.demo) body.append(el('p', 'quiz-note', 'Pemetaan foto ke kamera masih contoh, belum klaim karakter kamera sebenarnya.'));
-    const foot = el('div', 'quiz-foot');
-    const all = el('a', 'quiz-back', 'Lihat katalog lengkap');
+    const all = el('a', 'quiz-all', 'Lihat katalog lengkap');
     all.href = 'shop.html';
-    foot.append(button('quiz-back', 'Ulangi', stepPick), all, button('quiz-go', 'Tutup', close));
-    body.append(foot);
+    body.append(all);
+    if (cfg.demo) body.append(el('p', 'quiz-note', 'Pemetaan foto ke kamera masih contoh, belum klaim karakter kamera sebenarnya.'));
+    setBar({ step: -1, label: 'Selesai', onBack: stepBrand, onNext: close });
+    h.focus({ preventScroll: true });
   }
 
   root.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });

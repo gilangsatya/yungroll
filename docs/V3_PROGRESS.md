@@ -124,3 +124,7 @@ Lingkungan: `npm run dev` (Wrangler lokal, port 8788), browser pane Chromium di 
 - Skor: +3 unit yang menghasilkan foto terpilih, +1 merek sama, +2 merek favorit; hanya unit Ready; merek favorit menyaring merek lain.
 - Tes: `tests/quiz-logic.test.js` (4 tes) + 1 tes kontrak; `npm test` 63/63. Browser lokal: alur penuh terbukti (kuis muncul setelah intro, batas 3 foto, hasil Canon, konten di belakang inert, tanpa overflow).
 - **Belum ada: pengelolaan dari dashboard admin.** Data masih file statis; `window.YR_QUIZ` sudah disiapkan sebagai titik penggantian. Dashboard butuh tabel D1 baru (migrasi 0003) dan rute admin baru: perubahan skema, menunggu persetujuan pemilik. Foto dari iPhone harus JPG/PNG/WebP (HEIC tidak diterima editor).
+
+## Wordmark huruf kecil dan kuis satu-pertanyaan-per-layar (2026-10-30)
+- Nama merek yang tampak kini `yungroll` (huruf kecil) di navbar, footer, layar pembuka, kuis, admin, judul tab, dan teks biasa di halaman publik. Label huruf kapital (eyebrow/mono, mis. "CARA YUNGROLL BEKERJA") dibiarkan. **Email receipt dan pesan server (`src/`) belum diubah** karena menghadap pembeli dan perlu tes baru.
+- Kuis dirombak mengikuti pola alur aplikasi referensi (bukan tampilannya): satu pertanyaan per layar (kenalan, gaya foto, merek, hasil), indikator langkah, tombol Lanjut menempel di bawah (nonaktif sampai ada pilihan), grid foto berlabel dengan tanda centang, merek berupa chip. Latar putih. Diuji di browser lokal: alur penuh, batas 3 foto, tombol Kembali, hasil Canon; tanpa gradient/blur.
