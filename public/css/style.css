@@ -283,6 +283,10 @@ html.v3-menu-open{overflow:hidden}
   .v3 .v3-hero-main{left:19%;width:62%}
   .v3 .v3-hero-second{left:0;top:3%;width:22%}
   .v3 .v3-hero-photo{right:3%;top:-2%;width:15%}
+  /* Hero muat satu layar: judul dan panggung kamera ikut mengecil menurut tinggi jendela. */
+  .v3 .v3-hero{padding-bottom:32px}
+  .v3 .v3-hero h1{font-size:clamp(44px,min(8vw,10.5vh),112px)}
+  .v3 .v3-hero-stage{width:min(1120px,100% - 2*var(--pad),max(640px,calc((100svh - 490px) * 2.2)))}
 }
 .v3 .v3-hero-note{margin-top:16px;text-align:center;font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-strong)}
 .v3 .v3-enter{animation:v3-enter 560ms var(--ease) both}
