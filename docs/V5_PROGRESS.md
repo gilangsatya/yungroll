@@ -134,3 +134,4 @@ HP fisik (iOS Safari, Android), Firefox/Safari desktop, pembaca layar sungguhan;
 - Pembuka kuis → beranda: lembar kuis meluncur ke atas (450 ms) lalu dilepas (`.quiz.is-leaving`, `quiz.js`).
 - Belum teramati bergerak (pane menghentikan animasi); `npm test` 94/94. Belum dideploy.
 - **Deploy ke-3 (transisi slide):** dideploy; diverifikasi online: CSS `v3-page-in` dan `quiz.js` `is-leaving` terlayani.
+- **Transisi diperlambat (permintaan pemilik):** halaman lama keluar 650 ms, halaman baru masuk 1000 ms, lembar kuis 800 ms (tetap hanya transform + opacity). Belum dideploy.

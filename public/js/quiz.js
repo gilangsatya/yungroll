@@ -38,7 +38,7 @@ function close() {
   const leaving = root;
   root = null;
   // Lembar meluncur ke atas dulu (CSS .is-leaving), lalu dilepas; reduced motion: langsung.
-  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) { leaving.classList.add('is-leaving'); setTimeout(() => leaving.remove(), 480); } else leaving.remove();
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) { leaving.classList.add('is-leaving'); setTimeout(() => leaving.remove(), 850); } else leaving.remove();
   document.documentElement.classList.remove('quiz-open', 'intro-on');
   shell().forEach((n) => n.removeAttribute('inert'));
   (opener || document.querySelector('#heroTitle'))?.focus?.({ preventScroll: true });
