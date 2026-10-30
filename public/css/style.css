@@ -243,26 +243,24 @@ html.v3-menu-open{overflow:hidden}
 /* CTA paling menonjol: tinggi 64px, tebal, panah bergeser saat hover; tanpa bayangan. */
 .v3 .v3-hero-cta .v3-btn{min-height:64px;padding:0 36px;font:700 18px/1.1 var(--font)}
 .v3 .v3-hero-side{min-width:0}
-.v3 .v3-hero-reel{position:relative;height:min(42svh,340px);border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);overflow:hidden}
-.v3 .v3-reel-track{position:absolute;inset:0}
-/* Geser halus: kartu aktif masuk dari kanan, kartu sebelumnya keluar ke kiri (hanya opacity + translate). */
-.v3 .v3-reel-slide{position:absolute;inset:0;display:flex;flex-direction:column;margin:0;opacity:0;translate:48px 0;transition:opacity 700ms var(--ease),translate 900ms var(--ease-out)}
-.v3 .v3-reel-slide.is-active{opacity:1;translate:0 0}
-.v3 .v3-reel-slide.is-leaving{translate:-48px 0}
-.v3 .v3-reel-art{position:relative;flex:1;min-height:0}
-.v3 .v3-reel-art img{position:absolute;inset:0;width:100%;height:100%;padding:clamp(16px,3vw,40px);object-fit:contain}
-.v3 .v3-reel-slide.is-shot .v3-reel-art img{padding:0;object-fit:cover}
-.v3 .v3-reel-slide figcaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:14px 20px;border-top:1px solid var(--line);background:var(--bg)}
-.v3 .v3-reel-name{font:600 17px/1.3 var(--font);letter-spacing:-.015em}
-.v3 .v3-reel-price{font:500 15px/1.3 var(--font);color:var(--muted-strong)}
+/* Tiga foto melayang tanpa kotak/keterangan: tengah paling besar, dua samping lebih kecil dan miring. Statis (tidak berganti);
+   melayang lewat properti translate saja (maks 8px), dijeda di luar layar (.is-paused), mati pada reduced motion. */
+.v3 .v3-hero-float{position:relative;height:min(46svh,380px)}
+.v3 .v3-float-card{--d:0;--h:92%;--r:0deg;--t:0px;position:absolute;top:50%;left:calc(50% + var(--d) * 34%);height:var(--h);aspect-ratio:4/5;margin:0;border-radius:var(--radius);background:var(--surface);overflow:hidden;transform:translate(-50%,-50%) rotate(var(--r));z-index:2;animation:v3-bob 4.2s ease-in-out infinite alternate both}
+.v3 .v3-float-card img{display:block;width:100%;height:100%;object-fit:cover}
+.v3 .v3-float-card.is-left{--d:-1;--h:70%;--r:-6deg;z-index:1;animation-duration:5.1s;animation-delay:-1.8s}
+.v3 .v3-float-card.is-right{--d:1;--h:70%;--r:6deg;z-index:1;animation-duration:4.7s;animation-delay:-3.2s}
+.v3 .v3-hero.is-paused .v3-float-card{animation-play-state:paused}
+@keyframes v3-bob{from{translate:0 -8px}to{translate:0 8px}}
 .v3 .v3-hero-note{margin-top:12px;font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-strong)}
 @media (min-width:640px){
-  .v3 .v3-hero-reel{height:min(56svh,480px)}
+  .v3 .v3-hero-float{height:min(54svh,460px)}
 }
 @media (min-width:960px){
   .v3 .v3-hero-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(32px,5vw,80px)}
   .v3 .v3-hero h1{font-size:clamp(56px,min(6.6vw,12svh),112px)}
-  .v3 .v3-hero-reel{height:clamp(340px,calc(100svh - var(--nav-h) - 150px),600px)}
+  .v3 .v3-hero-float{height:clamp(340px,calc(100svh - var(--nav-h) - 150px),600px)}
+  .v3 .v3-float-card{left:calc(50% + var(--d) * 30%)}
 }
 .v3 .v3-enter{animation:v3-enter 1000ms var(--ease-out) both}
 .v3 .v3-hero-copy>.v3-enter:nth-child(2){animation-delay:60ms}

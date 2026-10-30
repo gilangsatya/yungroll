@@ -87,3 +87,9 @@ Metode: emulasi viewport di pane (lebar CSS persis), skrip ukur sementara (dihap
 
 ## Belum terbukti
 HP fisik (iOS Safari, Android), Firefox/Safari desktop, pembaca layar sungguhan; animasi bergerak (pane tersembunyi menghentikan animasi; hanya keadaan akhir dan pergantian kelas yang diukur); Midtrans Snap di bawah CSP checkout, Turnstile, Biteship, Resend, webhook publik; perilaku `_headers` di Cloudflare online; panel admin setelah login. Tidak ada klaim siap Production.
+
+## Revisi hero atas permintaan pemilik (setelah Tahap 4)
+- Panel kanan hero tidak lagi berupa kartu berbingkai dengan keterangan ("Hasil foto · Canon PowerShot A620") yang berganti otomatis. Diganti **tiga foto melayang yang statis**: tengah besar, dua samping lebih kecil dan miring ±6°, tanpa bingkai/bayangan/keterangan. Melayang lewat `translate` ±8px (`v3-bob`), dijeda di luar layar atau tab tersembunyi, mati pada reduced motion. Catatan kecil "Contoh hasil foto · data uji, bukan stok" tetap ada karena fotonya data uji.
+- Foto diisi `js/effects/hero-float.js` (menggantikan `hero-carousel.js`) lewat `buildHeroPhotos` di `js/hero-slides.js`: `shots` unit Ready (satu per unit dulu), kekurangan diisi foto bawaan. Kartu unit (kamera + harga) tidak lagi tampil di hero; unit tetap ada di katalog.
+- Terukur: 1440×900 panel 705×600, foto tengah 442×552, sisi 378×453; 390×844 panel tinggi 380px (≤56svh), `scrollWidth` 390. Gerak melayang tidak teramati visual (pane); hanya struktur dan keadaan akhir.
+- Tes: `tests/hero-slides.test.js` dan tes hero di `tests/v4-contract.test.js` ditulis ulang; `npm test` 92/92.

@@ -26,30 +26,33 @@ test('navbar kapsul: atribut aksesibilitas wajib dan urutan DOM = urutan visual 
   assert.match(css, /\.v3-menu-open \.v3 \.nav-inner\{transform:none;transition:none\}/, 'menu HP: transform kapsul dilepas agar lembar fixed menutup layar');
 });
 
-test('hero dua panel: copy rata kiri + satu CTA berpanah; carousel kanan tidak interaktif, dijeda di luar layar, statis pada reduced motion', () => {
+test('hero dua panel: copy rata kiri + satu CTA berpanah; kanan tiga foto melayang statis tanpa kotak/keterangan, tak interaktif, dijeda di luar layar', () => {
   const html = readPublic('index.html');
   const hero = html.match(/<section aria-labelledby="heroTitle"[^]*?<\/section>/)?.[0] || '';
   assert.match(hero, /<h1 class="v3-display v3-enter" id="heroTitle">Photos with character\.<\/h1>/);
   assert.match(hero, /<p class="v3-hero-sub v3-enter">Menyediakan kurasi digicam terbaik, sesuaikan dengan preferensimu!<\/p>/);
   assert.match(hero, /<a class="v3-btn v3-btn-primary" href="shop\.html">Browse collection <span aria-hidden="true" class="v3-arrow">→<\/span><\/a>/, 'satu CTA dengan panah');
-  assert.doesNotMatch(hero, /v3-hero-usp|v3-hero-panel|data-hero-stage/, 'baris keunggulan dan tiga kamera lama dihapus');
-  const reel = hero.match(/<div aria-hidden="true" class="v3-hero-reel" data-hero-reel="" inert="">[^]*?<\/figure><\/div><\/div>/)?.[0];
-  assert.ok(reel, 'carousel aria-hidden + inert');
-  assert.doesNotMatch(reel, /<(button|a)\b|tabindex/, 'tanpa tombol, tautan, atau tab stop');
+  assert.doesNotMatch(hero, /v3-hero-usp|v3-hero-panel|v3-hero-reel|v3-reel|figcaption/, 'baris keunggulan, kamera lama, kartu bersampul, dan keterangan foto dihapus');
+  const float = hero.match(/<div aria-hidden="true" class="v3-hero-float" data-hero-float="" inert="">[^]*?<\/figure><\/div>/)?.[0];
+  assert.ok(float, 'panel aria-hidden + inert');
+  assert.equal((float.match(/<figure class="v3-float-card is-(center|left|right)"/g) || []).length, 3, 'tiga foto: tengah, kiri, kanan');
+  assert.doesNotMatch(float, /<(button|a)|tabindex/, 'tanpa tombol, tautan, atau tab stop');
   const css = readPublic('css/style.css');
   assert.match(css, /\.v3 \.v3-hero-copy\{[^}]*align-items:flex-start;text-align:left/, 'copy rata kiri');
   assert.match(css, /\.v3 \.v3-hero-cta \.v3-btn\{min-height:(6\d|[7-9]\d)px;[^}]*font:700/, 'CTA ≥60px dan tebal');
-  assert.match(css, /\.v3 \.v3-hero-reel\{[^}]*height:min\((\d+)svh/, 'tinggi carousel HP dibatasi svh');
-  assert.ok(Number(css.match(/\.v3 \.v3-hero-reel\{[^}]*height:min\((\d+)svh/)[1]) <= 56, 'HP ≤56svh');
-  const slide = css.match(/\.v3 \.v3-reel-slide\{[^}]*\}/)[0];
-  assert.match(slide, /transition:opacity [^;]*,translate /, 'geser hanya opacity + translate');
-  assert.doesNotMatch(css, /v3-hero-panel|v3-float|v3-hero-usp/, 'CSS hero lama dihapus');
-  const js = readPublic('js/effects/hero-carousel.js');
+  const card = css.match(/\.v3 \.v3-float-card\{[^}]*\}/)[0];
+  assert.doesNotMatch(card, /border:|box-shadow/, 'foto tanpa bingkai dan bayangan');
+  assert.match(card, /animation:v3-bob [\d.]+s ease-in-out infinite alternate/, 'melayang bolak-balik');
+  const bob = css.match(/@keyframes v3-bob\{([^]*?)\}\}/)?.[1];
+  assert.ok(bob && !/transform|top|left|margin|width|height/.test(bob), 'melayang hanya lewat translate');
+  for (const px of bob.match(/-?[\d.]+px/g)) assert.ok(Math.abs(parseFloat(px)) <= 8, `gerak maks 8px, didapat ${px}`);
+  assert.match(css, /\.v3 \.v3-hero\.is-paused \.v3-float-card\{animation-play-state:paused\}/);
+  assert.ok(Number(css.match(/\.v3 \.v3-hero-float\{[^}]*height:min\((\d+)svh/)[1]) <= 56, 'HP ≤56svh');
+  assert.match(css, /prefers-reduced-motion:reduce\)\{[^]*?\.v3 \*,\.v3 \*::before,\.v3 \*::after\{animation:none!important/, 'reduced motion mematikan animasi');
+  const js = readPublic('js/effects/hero-float.js');
   assert.match(js, /IntersectionObserver/, 'dijeda saat di luar layar');
   assert.match(js, /visibilitychange/, 'dijeda saat tab tersembunyi');
-  assert.match(js, /motionOk\(\)/, 'reduced motion: tidak berputar');
-  assert.match(js, /4500/, 'ganti tiap 4,5 detik');
-  assert.doesNotMatch(js, /innerHTML/, 'nama unit dari data diisi lewat textContent');
+  assert.doesNotMatch(js, /innerHTML|setInterval|setTimeout/, 'statis: tanpa pergantian otomatis');
 });
 
 test('galeri beranda: pita hitam dipadatkan, tiga foto tanpa panah/titik, tombol berkotak ke gallery.html', () => {
