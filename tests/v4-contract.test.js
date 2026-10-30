@@ -202,7 +202,7 @@ test('responsif V5: komposisi web di HP (360–959px) dengan ukuran fluid, tanpa
   const css = readPublic('css/style.css');
   assert.match(css, /^html\{[^}]*overflow-x:clip\}/m, 'html juga clip: slide-in yang belum masuk tidak melebarkan layout viewport HP');
   assert.match(css, /\.v3 \.home-catalog-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);/, '2 kolom di bawah 360px');
-  assert.match(css, /@media \(min-width:360px\)\{\n {2}\.v3 \.home-catalog-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/, '3 kolom mulai 360px (komposisi web)');
+  assert.match(css, /@media \(min-width:520px\)\{\n {2}\.v3 \.home-catalog-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/, '3 kolom mulai 520px, 2 kolom di bawahnya');
   for (const first of ['.v3 .v3-hero-grid{grid-template-columns:minmax(0,5fr)', '.v3 .v3-story-body{display:grid', '.v3 .detail-shell{grid-template-columns:repeat(12', '.v3 .v3-facts-section .content-wrap{display:grid', '.v3 .gallery-wall{columns:3}', '.v3 .footer-top{grid-template-columns:repeat(12']) {
     assert.ok(css.includes('@media (min-width:360px){\n  ' + first), `${first}: komposisi web mulai 360px`);
   }

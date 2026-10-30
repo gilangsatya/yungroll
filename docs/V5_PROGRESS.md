@@ -139,3 +139,9 @@ HP fisik (iOS Safari, Android), Firefox/Safari desktop, pembaca layar sungguhan;
 ## Skala desktop lebih ringkas (permintaan pemilik)
 - Blok CSS `8c` (hanya ≥960px): lebar konten 1280 → 1160px, font dasar 17 → 16px, headline hero 112 → ≤80px (terukur 72px di 1440), judul seksi 72 → ≤52px, tombol 56 → 48px (CTA hero 64 → 56px), foto cerita maks. 420px (sebelumnya ±590px, ikut mengurangi buram karena sumber `product-*-float.png` hanya ±450px), tinggi hero 707 → 580px, tinggi beranda 1440: 6.776 → 6.264px. HP tidak berubah.
 - Gambar cutout `product-*-float.png` dan `cameras/*` tetap beresolusi rendah; kualitas penuh menunggu aset pemilik. Belum dideploy.
+
+## Revisi HP setelah tinjauan layar asli pemilik
+- **CTA hero:** kolom teks diperlebar (1,1fr : 1fr) dan tombol dikecilkan (40px, font 12–16px fluid; area sentuh 44px lewat `::after`), kini muat di kolomnya (148px dalam kolom 171px di 375px) tanpa menimpa foto.
+- **Katalog:** di bawah 520px kembali **2 kolom** (3 kolom terlalu kecil untuk dibaca); teks 12,5px/12px, tombol 32px tersejajar di dasar kartu (`margin-top:auto`), badge status dikecilkan (17px tinggi, 9px font).
+- **Seksi cerita:** ilustrasi SVG kartun langkah 3 diganti foto asli (`hasil-18`), `photo-street.svg` dihapus; jarak antar langkah dirapatkan di HP. **Rental teaser:** kolom teks 7/12 agar kartu catatan tidak sempit.
+- **Tinjauan penuh beranda** (375px, atas ke bawah: hero, katalog, galeri, cerita, fakta, rental, panduan, footer) plus katalog, detail unit, dan galeri: tersusun tanpa luapan; tinggi beranda 4.610px. Belum dideploy. `npm test` 94/94.
