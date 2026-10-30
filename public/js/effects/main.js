@@ -4,7 +4,7 @@ import './page-transition.js';
 import './navbar.js';
 import './scroll-reveal.js';
 import './filter-pills.js';
-import './hero-3d.js';
+import './hero-carousel.js';
 import './card-tilt.js';
 import './story.js';
 import './home-carousel.js';

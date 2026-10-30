@@ -245,53 +245,42 @@ html.v3-menu-open{overflow:hidden}
 .v3 .list-footer>a{color:var(--ink)}
 
 /* ===== 7c. Beranda ===== */
-/* Hero: satu kamera sebagai bintang di latar putih polos. PNG cutout transparan, jadi tidak perlu matte. */
-.v3 .v3-hero{position:relative;padding:clamp(40px,7vw,96px) 0 clamp(32px,5vw,64px);background:none;color:var(--ink);overflow:hidden}
-.v3 .v3-hero-copy{display:flex;flex-direction:column;align-items:center;text-align:center}
-.v3 .v3-hero .v3-label{margin-bottom:20px;color:var(--muted-strong)}
-.v3 .v3-hero h1{max-width:12ch}
-.v3 .v3-hero-sub{max-width:34ch;margin-top:20px;font-size:clamp(17px,1.7vw,22px);line-height:1.4;color:var(--muted-strong);text-wrap:balance}
-.v3 .v3-hero-usp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0;margin:28px 0 0;padding:0;list-style:none;font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted-strong)}
-.v3 .v3-hero-usp li{display:flex;align-items:center}
-.v3 .v3-hero-usp li+li::before{content:"";width:3px;height:3px;border-radius:50%;background:currentColor;margin:0 14px}
-@media (max-width:639.98px){.v3 .v3-hero-usp{flex-direction:column;align-items:center;gap:6px}.v3 .v3-hero-usp li+li::before{display:none}}
-.v3 .v3-hero-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:32px}
-.v3 .v3-hero .v3-btn-ghost{border-color:var(--muted-strong)}
-.v3 .v3-hero .v3-btn-ghost:hover{border-color:var(--ink)}
-.v3 .v3-hero-stage{position:relative;width:min(1120px,100% - 2*var(--pad));margin:clamp(32px,5vw,56px) auto 0;perspective:1400px;perspective-origin:50% 40%}
-.v3 .v3-hero-scene{position:relative;aspect-ratio:3.4/1;transform-style:preserve-3d}
-/* Tiga kamera bersusunan carousel (tengah paling depan, sisi miring ke belakang), tanpa kotak dan tanpa geser: hanya mengambang pelan.
-   Foto dipotong rasio 3:2 (object-fit cover) agar kamera mengisi bingkai; latar putih foto menyatu dengan latar hero.
-   Mengambang memakai properti translate (terpisah dari transform tata letak dan tilt kursor pada scene). */
-.v3 .v3-hero-panel{--d:0;--ad:0;--gap:36%;--w:40%;--z:40px;position:absolute;top:50%;left:calc(50% + var(--d) * var(--gap));width:var(--w);aspect-ratio:3/2;margin:0;border:0;background:none;transform:translate(-50%,-50%) translateZ(var(--z)) rotateY(calc(var(--d) * -16deg));z-index:calc(20 - var(--ad));animation:v3-float 3.5s ease-in-out infinite alternate both}
-.v3 .v3-hero-panel img{display:block;width:100%;height:100%;object-fit:cover}
-.v3 .v3-hero-panel.is-center img{object-position:50% 100%}
-.v3 .v3-hero-panel.is-left{--d:-1;--ad:1;--w:29%;--z:-60px;animation-delay:-1.7s}
-.v3 .v3-hero-panel.is-right{--d:1;--ad:1;--w:29%;--z:-60px;animation-delay:-3.3s}
-.v3 .v3-hero.is-paused .v3-hero-panel{animation-play-state:paused}
-@keyframes v3-float{from{translate:0 -6px}to{translate:0 6px}}
-/* HP: kamera tengah besar, dua tetangga mengintip dari tepi seperti carousel. */
-@media (max-width:639.98px){
-  .v3 .v3-hero-scene{aspect-ratio:2.1/1}
-  .v3 .v3-hero-panel{--w:62%}
-  .v3 .v3-hero-panel.is-left,.v3 .v3-hero-panel.is-right{--w:44%;--gap:56%}
-}
-/* Desktop: panggung tepat di bawah tombol; lebar panggung mengikuti tinggi jendela agar hero muat satu layar. */
+/* Hero dua panel: kiri teks rata kiri + satu CTA, kanan carousel unit Ready / hasil foto (js/effects/hero-carousel.js).
+   Di bawah 960px bertumpuk (copy dulu, carousel ≤56svh); desktop dua kolom dan muat satu layar. */
+.v3 .v3-hero{position:relative;padding:clamp(24px,4vw,40px) 0 clamp(32px,4vw,40px);background:none;color:var(--ink);overflow:hidden}
+.v3 .v3-hero-grid{display:grid;gap:28px;align-items:center}
+.v3 .v3-hero-copy{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.v3 .v3-hero .v3-label{margin-bottom:16px;color:var(--muted-strong)}
+.v3 .v3-hero h1{max-width:10ch;font-size:clamp(42px,12vw,56px)}
+.v3 .v3-hero-sub{max-width:30ch;margin-top:16px;font-size:clamp(17px,1.6vw,21px);line-height:1.45;color:var(--muted-strong);text-wrap:pretty}
+.v3 .v3-hero-cta{display:flex;margin-top:28px}
+/* CTA paling menonjol: tinggi 64px, tebal, panah bergeser saat hover; tanpa bayangan. */
+.v3 .v3-hero-cta .v3-btn{min-height:64px;padding:0 36px;font:700 18px/1.1 var(--font)}
+.v3 .v3-hero-side{min-width:0}
+.v3 .v3-hero-reel{position:relative;height:min(48svh,400px);border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);overflow:hidden}
+.v3 .v3-reel-track{position:absolute;inset:0}
+/* Geser halus: kartu aktif masuk dari kanan, kartu sebelumnya keluar ke kiri (hanya opacity + translate). */
+.v3 .v3-reel-slide{position:absolute;inset:0;display:flex;flex-direction:column;margin:0;opacity:0;translate:48px 0;transition:opacity 700ms var(--ease),translate 900ms var(--ease-out)}
+.v3 .v3-reel-slide.is-active{opacity:1;translate:0 0}
+.v3 .v3-reel-slide.is-leaving{translate:-48px 0}
+.v3 .v3-reel-art{position:relative;flex:1;min-height:0}
+.v3 .v3-reel-art img{position:absolute;inset:0;width:100%;height:100%;padding:clamp(16px,3vw,40px);object-fit:contain}
+.v3 .v3-reel-slide.is-shot .v3-reel-art img{padding:0;object-fit:cover}
+.v3 .v3-reel-slide figcaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:14px 20px;border-top:1px solid var(--line);background:var(--bg)}
+.v3 .v3-reel-name{font:600 17px/1.3 var(--font);letter-spacing:-.015em}
+.v3 .v3-reel-price{font:500 15px/1.3 var(--font);color:var(--muted-strong)}
+.v3 .v3-hero-note{margin-top:12px;font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-strong)}
+@media (min-width:640px){.v3 .v3-hero-reel{height:min(56svh,480px)}}
 @media (min-width:960px){
-  .v3 .v3-hero{padding-top:clamp(40px,4.5vw,64px)}
-  .v3 .v3-hero-copy{position:relative;z-index:2}
-  .v3 .v3-hero-stage{z-index:1;margin-top:16px}
-  .v3 .v3-hero-note{margin-top:8px}
-  .v3 .v3-hero{padding-bottom:16px}
-  .v3 .v3-hero h1{font-size:clamp(44px,min(8vw,10.5vh),112px)}
-  .v3 .v3-hero-stage{width:min(1120px,100% - 2*var(--pad),max(460px,calc((100svh - 600px) * 3.4)))}
+  .v3 .v3-hero-grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:clamp(32px,5vw,80px)}
+  .v3 .v3-hero h1{font-size:clamp(56px,min(6.6vw,12svh),112px)}
+  .v3 .v3-hero-reel{height:clamp(340px,calc(100svh - var(--nav-h) - 150px),600px)}
 }
-.v3 .v3-hero-note{margin-top:16px;text-align:center;font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-strong)}
 .v3 .v3-enter{animation:v3-enter 1000ms var(--ease-out) both}
 .v3 .v3-hero-copy>.v3-enter:nth-child(2){animation-delay:60ms}
 .v3 .v3-hero-copy>.v3-enter:nth-child(3){animation-delay:120ms}
 .v3 .v3-hero-copy>.v3-enter:nth-child(4){animation-delay:140ms}
-.v3 .v3-hero-stage.v3-enter{animation-delay:140ms}
+.v3 .v3-hero-side.v3-enter{animation-delay:180ms}
 @keyframes v3-enter{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
 
 /* Pernyataan: tiga fakta ringkas, komposisi asimetris */
@@ -690,7 +679,6 @@ html.v3-menu-open{overflow:hidden}
   html{scroll-behavior:auto}
   .v3 *,.v3 *::before,.v3 *::after{animation:none!important;transition:none!important}
   .v3-js .v3 [data-reveal].is-pending{opacity:1;translate:none}
-  .v3 .v3-hero-panel{animation:none;translate:none}
   .v3 .v3-story-body{display:block}
   .v3 .v3-story-visual{display:none}
   .v3 .v3-story-step,.v3 .v3-story-step:first-child{min-height:0;padding:32px 0;border-top:1px solid var(--line-dark)}
@@ -840,8 +828,6 @@ html.v3-menu-open{overflow:hidden}
   .v3 .card-kicker,.v3 .state-label{font-size:10px}
   .v3 .gallery-wall{columns:2;column-gap:10px}
   .v3 .gallery-cell{margin-bottom:10px}
-  .v3 .v3-hero{padding-top:32px}
-  .v3 .v3-hero-cta{margin-top:24px}
   .v3 .v3-guide-links a{min-height:72px;padding:16px 0}
   .v3 .v3-facts li{padding:20px 0}
 }
@@ -950,7 +936,6 @@ html.v3-menu-open{overflow:hidden}
 .v3 .v3-btn:hover:not(:disabled),.v3 .pill-dark:hover:not(:disabled){translate:0 -2px}
 .v3 .v3-btn-ghost{border-color:var(--ink);color:var(--ink)}
 .v3 .v3-btn-ghost:hover{background:var(--ink);color:var(--bg)}
-.v3 .v3-hero .v3-btn-ghost{border-color:var(--ink)}
 .v3 .v3-band-dark .v3-btn-ghost,.v3 .v3-page-head .v3-btn-ghost{border-color:var(--on-dark);color:var(--on-dark)}
 .v3 .v3-band-dark .v3-btn-ghost:hover,.v3 .v3-page-head .v3-btn-ghost:hover{background:var(--on-dark);border-color:var(--on-dark);color:var(--dark)}
 .v3 .v3-link,.v3 .outline-link{font-weight:700}

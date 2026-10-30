@@ -26,32 +26,30 @@ test('navbar kapsul: atribut aksesibilitas wajib dan urutan DOM = urutan visual 
   assert.match(css, /\.v3-menu-open \.v3 \.nav-inner\{transform:none;transition:none\}/, 'menu HP: transform kapsul dilepas agar lembar fixed menutup layar');
 });
 
-test('hero: tiga kamera bersusunan carousel tanpa kotak, tidak bisa digeser, hanya mengambang halus; mati pada reduced motion, dijeda di luar layar', () => {
+test('hero dua panel: copy rata kiri + satu CTA berpanah; carousel kanan tidak interaktif, dijeda di luar layar, statis pada reduced motion', () => {
   const html = readPublic('index.html');
-  const scene = html.match(/<div class="v3-hero-scene"[^]*?<\/figure><\/div>/)?.[0] || '';
-  assert.equal((scene.match(/<figure class="v3-hero-panel/g) || []).length, 3, 'tiga panel: kiri, kanan, tengah');
-  for (const f of ['canon-ixus-silver.png', 'sony-cybershot-violet.webp', 'nikon-coolpix-black.png']) assert.ok(scene.includes(`assets/cameras/${f}`), `${f}: aset yang sama dengan carousel`);
-  assert.doesNotMatch(scene, /<(button|a)\b|tabindex|data-intro/, 'tidak interaktif: tanpa tombol, tautan, atau geser');
-  assert.doesNotMatch(html, /hero-canon-cutout/, 'kamera cutout lama tidak dipakai lagi di beranda');
+  const hero = html.match(/<section aria-labelledby="heroTitle"[^]*?<\/section>/)?.[0] || '';
+  assert.match(hero, /<h1 class="v3-display v3-enter" id="heroTitle">Photos with character\.<\/h1>/);
+  assert.match(hero, /<p class="v3-hero-sub v3-enter">Menyediakan kurasi digicam terbaik, sesuaikan dengan preferensimu!<\/p>/);
+  assert.match(hero, /<a class="v3-btn v3-btn-primary" href="shop\.html">Browse collection <span aria-hidden="true" class="v3-arrow">→<\/span><\/a>/, 'satu CTA dengan panah');
+  assert.doesNotMatch(hero, /v3-hero-usp|v3-hero-panel|data-hero-stage/, 'baris keunggulan dan tiga kamera lama dihapus');
+  const reel = hero.match(/<div aria-hidden="true" class="v3-hero-reel" data-hero-reel="" inert="">[^]*?<\/figure><\/div><\/div>/)?.[0];
+  assert.ok(reel, 'carousel aria-hidden + inert');
+  assert.doesNotMatch(reel, /<(button|a)\b|tabindex/, 'tanpa tombol, tautan, atau tab stop');
   const css = readPublic('css/style.css');
-  const float = css.match(/@keyframes v3-float\{([^]*?)\}\}/)?.[1];
-  assert.ok(float, 'keyframes v3-float ada');
-  assert.doesNotMatch(float, /transform|top|left|margin|width|height/, 'mengambang hanya lewat translate');
-  for (const px of float.match(/-?[\d.]+px/g)) assert.ok(Math.abs(parseFloat(px)) <= 8, `gerak maks 8px, didapat ${px}`);
-  assert.match(css, /\.v3 \.v3-hero-panel\{[^}]*animation:v3-float [\d.]+s ease-in-out [^}]*infinite alternate/, 'animasi bolak-balik ease-in-out');
-  const panel = css.match(/\.v3 \.v3-hero-panel\{[^}]*\}/)[0];
-  assert.match(panel, /border:0;background:none;/, 'tanpa kotak: tanpa border dan latar');
-  assert.match(panel, /rotateY\(calc\(var\(--d\) \* -16deg\)\)/, 'coverflow: sisi miring ke belakang seperti carousel');
-  assert.match(panel, /aspect-ratio:3\/2/, 'potongan 3:2 agar kamera mengisi bingkai');
-  assert.doesNotMatch(panel, /box-shadow|border-radius|overflow:hidden/, 'tanpa bayangan, sudut, atau potongan kotak');
-  assert.match(css, /\.v3 \.v3-hero-panel img\{[^}]*object-fit:cover/);
-  const reduced = [...css.matchAll(/@media \(prefers-reduced-motion:reduce\)\{([^]*?)\n\}/g)].map((m) => m[1]).join('\n');
-  assert.match(reduced, /\.v3 \.v3-hero-panel\{animation:none;translate:none\}/, 'reduced motion: panel statis');
-  assert.match(css, /\.v3 \.v3-hero\.is-paused \.v3-hero-panel\{animation-play-state:paused\}/);
-  const js = readPublic('js/effects/hero-3d.js');
-  assert.match(js, /IntersectionObserver/, 'dijeda saat hero di luar layar');
+  assert.match(css, /\.v3 \.v3-hero-copy\{[^}]*align-items:flex-start;text-align:left/, 'copy rata kiri');
+  assert.match(css, /\.v3 \.v3-hero-cta \.v3-btn\{min-height:(6\d|[7-9]\d)px;[^}]*font:700/, 'CTA ≥60px dan tebal');
+  assert.match(css, /\.v3 \.v3-hero-reel\{[^}]*height:min\((\d+)svh/, 'tinggi carousel HP dibatasi svh');
+  assert.ok(Number(css.match(/\.v3 \.v3-hero-reel\{[^}]*height:min\((\d+)svh/)[1]) <= 56, 'HP ≤56svh');
+  const slide = css.match(/\.v3 \.v3-reel-slide\{[^}]*\}/)[0];
+  assert.match(slide, /transition:opacity [^;]*,translate /, 'geser hanya opacity + translate');
+  assert.doesNotMatch(css, /v3-hero-panel|v3-float|v3-hero-usp/, 'CSS hero lama dihapus');
+  const js = readPublic('js/effects/hero-carousel.js');
+  assert.match(js, /IntersectionObserver/, 'dijeda saat di luar layar');
   assert.match(js, /visibilitychange/, 'dijeda saat tab tersembunyi');
-  assert.match(js, /rotateX\(\$\{\(-s\.y \* 3\)[^]*rotateY\(\$\{\(s\.x \* 5\)/, 'tilt kursor tetap maks 5°/3°');
+  assert.match(js, /motionOk\(\)/, 'reduced motion: tidak berputar');
+  assert.match(js, /4500/, 'ganti tiap 4,5 detik');
+  assert.doesNotMatch(js, /innerHTML/, 'nama unit dari data diisi lewat textContent');
 });
 
 test('katalog tanpa kartu: tautan, aria-label, dan label status tetap; tanpa kotak; foto absolut di kotak aspect-ratio', () => {
