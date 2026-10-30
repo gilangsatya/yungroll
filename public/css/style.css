@@ -257,8 +257,8 @@ html.v3-menu-open{overflow:hidden}
 .v3 .list-footer>a{color:var(--ink)}
 
 /* ===== 7c. Beranda ===== */
-/* Hero: panggung produk tiga lapis kedalaman. Latar = --matte agar bingkai PNG sekunder menyatu. */
-.v3 .v3-hero{position:relative;padding:clamp(40px,7vw,96px) 0 clamp(32px,5vw,64px);background:var(--matte);color:var(--ink);overflow:hidden}
+/* Hero: satu kamera sebagai bintang di latar putih polos. PNG cutout transparan, jadi tidak perlu matte. */
+.v3 .v3-hero{position:relative;padding:clamp(40px,7vw,96px) 0 clamp(32px,5vw,64px);background:var(--bg);color:var(--ink);overflow:hidden}
 .v3 .v3-hero-copy{display:flex;flex-direction:column;align-items:center;text-align:center}
 .v3 .v3-hero .v3-label{margin-bottom:20px;color:var(--muted-strong)}
 .v3 .v3-hero h1{max-width:12ch}
@@ -267,27 +267,26 @@ html.v3-menu-open{overflow:hidden}
 .v3 .v3-hero .v3-btn-ghost{border-color:var(--muted-strong)}
 .v3 .v3-hero .v3-btn-ghost:hover{border-color:var(--ink)}
 .v3 .v3-hero-stage{position:relative;width:min(1120px,100% - 2*var(--pad));margin:clamp(32px,5vw,56px) auto 0;perspective:1400px;perspective-origin:50% 40%}
-.v3 .v3-hero-scene{position:relative;aspect-ratio:4/3;transform-style:preserve-3d}
-@media (min-width:640px){.v3 .v3-hero-scene{aspect-ratio:2/1}}
+.v3 .v3-hero-scene{position:relative;aspect-ratio:2/1;transform-style:preserve-3d}
 .v3 .v3-hero-layer{position:absolute;display:block;margin:0;translate:0 calc(var(--py,0px) * var(--rate,0))}
 .v3 .v3-hero-main{left:6%;bottom:2%;width:88%;height:auto;transform:translateZ(70px);--rate:-.04;filter:drop-shadow(0 24px 20px rgba(29,29,31,.18));filter:drop-shadow(0 24px 20px color-mix(in srgb,var(--dark) 18%,transparent))}
-.v3 .v3-hero-second{left:0;top:4%;width:40%;height:auto;transform:translateZ(-60px);--rate:.06}
-.v3 .v3-hero-photo{right:3%;top:0;width:26%;transform:translateZ(-130px) rotate(3deg);--rate:.12}
-.v3 .v3-hero-photo img{width:100%;height:auto;border:6px solid var(--bg);border-radius:var(--radius-sm)}
+/* Ayunan bandul: rotate ±1,5°, satu periode 6 s (3 s tiap arah, ease-in-out), berporos di pengait tali
+   (kiri atas bodi, ±32% / 21% gambar). Properti rotate terpisah dari transform tilt dan translate parallax.
+   Delay negatif setengah durasi: mulai dari 0° agar tidak meloncat. Dijeda lewat .is-paused (hero-3d.js). */
+.v3 .v3-hero-main{transform-origin:32% 21%;animation:v3-swing 3s ease-in-out -1.5s infinite alternate both}
+.v3 .v3-hero.is-paused .v3-hero-main{animation-play-state:paused}
+@keyframes v3-swing{from{rotate:-1.5deg}to{rotate:1.5deg}}
 @media (min-width:640px){
-  .v3 .v3-hero-main{left:17%;bottom:0;width:66%}
-  .v3 .v3-hero-second{left:2%;top:6%;width:30%}
-  .v3 .v3-hero-photo{right:5%;top:2%;width:19%}
+  .v3 .v3-hero-scene{aspect-ratio:2.4/1}
+  .v3 .v3-hero-main{left:12%;bottom:0;width:76%}
 }
-/* Desktop: lapisan belakang mengapit teks sehingga kamera utama naik mendekati lipatan layar. */
+/* Desktop: panggung naik di bawah tombol sehingga kamera mendekati lipatan layar. */
 @media (min-width:960px){
   .v3 .v3-hero{padding-top:clamp(40px,4.5vw,64px)}
   .v3 .v3-hero-copy{position:relative;z-index:2}
   .v3 .v3-hero-stage{z-index:1;margin-top:-100px}
   .v3 .v3-hero-scene{aspect-ratio:2.2/1}
   .v3 .v3-hero-main{left:19%;width:62%}
-  .v3 .v3-hero-second{left:0;top:3%;width:22%}
-  .v3 .v3-hero-photo{right:3%;top:-2%;width:15%}
   /* Hero muat satu layar: judul dan panggung kamera ikut mengecil menurut tinggi jendela. */
   .v3 .v3-hero{padding-bottom:32px}
   .v3 .v3-hero h1{font-size:clamp(44px,min(8vw,10.5vh),112px)}
@@ -694,6 +693,7 @@ html.v3-menu-open{overflow:hidden}
   .v3 *,.v3 *::before,.v3 *::after{animation:none!important;transition:none!important}
   .v3-js .v3 [data-reveal].is-pending{opacity:1;translate:none}
   .v3 .v3-hero-layer{translate:none}
+  .v3 .v3-hero-main{animation:none;rotate:none}
   .v3 .v3-story-body{display:block}
   .v3 .v3-story-visual{display:none}
   .v3 .v3-story-step,.v3 .v3-story-step:first-child{min-height:0;padding:32px 0;border-top:1px solid var(--line-dark)}
