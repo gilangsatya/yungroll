@@ -42,7 +42,7 @@ test('hero dua panel: copy rata kiri + satu CTA berpanah; kanan lima foto melaya
   assert.doesNotMatch(float, /\ssrc=/, 'tanpa foto bawaan: diisi acak oleh JS (tidak berkedip foto tetap)');
   const css = readPublic('css/style.css');
   assert.match(css, /\.v3 \.v3-hero-copy\{[^}]*align-items:flex-start;text-align:left/, 'copy rata kiri');
-  assert.match(css, /\.v3 \.v3-hero-cta \.v3-btn\{min-height:(6\d|[7-9]\d)px;[^}]*font:700/, 'CTA ≥60px dan tebal');
+  assert.match(css, /\.v3 \.v3-hero-cta \.v3-btn\{min-height:(5[6-9]|[6-9]\d)px;[^}]*font:700/, 'CTA ≥56px dan tebal');
   const card = css.match(/\.v3 \.v3-float-card\{[^}]*\}/)[0];
   assert.doesNotMatch(card, /border:|box-shadow/, 'foto tanpa bingkai dan bayangan');
   assert.match(card, /transition:transform [\d]+ms [^,]*,opacity /, 'pergeseran hanya transform + opacity');

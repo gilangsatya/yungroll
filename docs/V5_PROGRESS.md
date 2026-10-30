@@ -135,3 +135,7 @@ HP fisik (iOS Safari, Android), Firefox/Safari desktop, pembaca layar sungguhan;
 - Belum teramati bergerak (pane menghentikan animasi); `npm test` 94/94. Belum dideploy.
 - **Deploy ke-3 (transisi slide):** dideploy; diverifikasi online: CSS `v3-page-in` dan `quiz.js` `is-leaving` terlayani.
 - **Transisi diperlambat (permintaan pemilik):** halaman lama keluar 650 ms, halaman baru masuk 1000 ms, lembar kuis 800 ms (tetap hanya transform + opacity). Belum dideploy.
+
+## Skala desktop lebih ringkas (permintaan pemilik)
+- Blok CSS `8c` (hanya ≥960px): lebar konten 1280 → 1160px, font dasar 17 → 16px, headline hero 112 → ≤80px (terukur 72px di 1440), judul seksi 72 → ≤52px, tombol 56 → 48px (CTA hero 64 → 56px), foto cerita maks. 420px (sebelumnya ±590px, ikut mengurangi buram karena sumber `product-*-float.png` hanya ±450px), tinggi hero 707 → 580px, tinggi beranda 1440: 6.776 → 6.264px. HP tidak berubah.
+- Gambar cutout `product-*-float.png` dan `cameras/*` tetap beresolusi rendah; kualitas penuh menunggu aset pemilik. Belum dideploy.

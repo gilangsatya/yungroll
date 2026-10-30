@@ -242,7 +242,7 @@ html.v3-menu-open{overflow:hidden}
 .v3 .v3-hero-sub{max-width:30ch;margin-top:16px;font-size:clamp(17px,1.6vw,21px);line-height:1.45;color:var(--muted-strong);text-wrap:pretty}
 .v3 .v3-hero-cta{display:flex;margin-top:28px}
 /* CTA paling menonjol: tinggi 64px, tebal, panah bergeser saat hover; tanpa bayangan. */
-.v3 .v3-hero-cta .v3-btn{min-height:64px;padding:0 36px;font:700 18px/1.1 var(--font)}
+.v3 .v3-hero-cta .v3-btn{min-height:56px;padding:0 32px;font:700 17px/1.1 var(--font)}
 .v3 .v3-hero-side{min-width:0}
 /* Hero: lima foto melayang tanpa kotak/keterangan, berputar otomatis ala coverflow (js/effects/hero-float.js):
    tengah paling besar, dua samping lebih kecil dan miring, sisanya tersembunyi. Posisi hanya lewat transform + opacity;
@@ -957,4 +957,26 @@ html.v3-menu-open{overflow:hidden}
   .v3 .rental-card-text{padding:clamp(10px,2.4vw,24px) 0}
   .v3 .rental-card-text h3{font-size:clamp(14px,3.8vw,24px)}
   .v3 .rental-card-text p{font-size:clamp(11px,2.8vw,16px)}
+}
+
+/* ===== 8c. Skala desktop lebih ringkas (≥960px): pada zoom 100% tidak terlalu besar ===== */
+/* Menimpa ukuran besar bagian-bagian di atas; HP (<960px) memakai blok 8b dan tidak terpengaruh. */
+@media (min-width:960px){
+  .v3{--max:1160px;--section:clamp(48px,4.4vw,60px);font-size:16px}
+  .v3 .v3-display{font-size:clamp(48px,6.6vw,96px)}
+  .v3 .v3-h1{font-size:clamp(40px,5vw,68px)}
+  .v3 .v3-h2{font-size:clamp(32px,3.7vw,52px)}
+  .v3 .v3-hero h1{font-size:clamp(46px,min(5vw,10svh),80px)}
+  .v3 .v3-hero-sub{font-size:clamp(16px,1.35vw,19px)}
+  .v3 .v3-hero-float{height:clamp(320px,calc(100svh - var(--nav-h) - 180px),500px)}
+  .v3 .v3-btn,.v3 .pill-dark{min-height:48px;padding:0 26px;font-size:15px}
+  .v3 .v3-lead{font-size:clamp(16px,1.3vw,18px)}
+  .v3 .v3-story-visual{max-width:420px}
+  .v3 .v3-story-step h3{font-size:clamp(24px,2.4vw,34px)}
+  .v3 .v3-carousel-row{height:clamp(240px,34vw,400px)}
+  .v3 .detail-info h1{font-size:clamp(32px,3.4vw,48px)}
+  .v3 .detail-price{font-size:clamp(24px,2.4vw,30px)}
+  .v3 .guide-block h2,.v3 .v3-guide-links strong{font-size:clamp(20px,1.9vw,26px)}
+  .v3 .card-data h3{font-size:16px}
+  .v3 .footer-mark{font-size:clamp(28px,3.2vw,40px)}
 }
