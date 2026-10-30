@@ -998,3 +998,18 @@ html.v3-menu-open{overflow:hidden}
 @media (min-width:520px) and (max-width:959.98px){
   .v3 .state-label{min-height:17px;padding:0 7px;font-size:clamp(9px,1.5vw,11px)}
 }
+
+/* ===== 8e. Filter katalog di HP: ringkas dan rata (beranda dan katalog) ===== */
+/* Semua kontrol setinggi 36–38px dan selebar baris: kolom cari penuh, pil merek/warna merata mengisi baris, urutkan sebaris penuh.
+   Area sentuh tetap 44px lewat ::after; select dan input tetap 16px agar iOS tidak memperbesar halaman. */
+@media (max-width:959.98px){
+  .v3 .home-filters{gap:8px;margin-bottom:18px}
+  .v3 .home-search{flex:1 1 100%;height:40px;padding:0 14px}
+  .v3 .filter-pills{flex:1 1 100%;width:100%;gap:6px;padding:0;border:0}
+  .v3 #shopColorPills,.v3 #homeColorPills{padding-left:0;border-left:0}
+  .v3 .pill,.v3 .filter-more{position:relative;flex:1 1 auto;justify-content:center;min-height:36px;padding:0 12px;font-size:12.5px}
+  .v3 .pill::after,.v3 .filter-more::after{content:"";position:absolute;inset:-4px 0}
+  .v3 .home-sort{flex:1 1 100%;gap:10px;font-size:13px}
+  .v3 .home-sort select{flex:1;min-height:38px;padding:0 36px 0 14px}
+  .v3 .home-sort::after{right:15px}
+}
