@@ -57,9 +57,10 @@ tetap berlaku kecuali yang diganti berikut. Bukti uji: `docs/V4_PROGRESS.md`.
     `--bg`, radius penuh, tanpa blur/bayangan). Urutan: menu (HP) atau
     tautan (desktop) di kiri, wordmark di tengah, cari di kanan; urutan DOM
     sama dengan urutan visual. Menyusut saat scroll hanya naik 6px.
--   **Hero beranda:** tiga panel kamera dengan susunan sama dengan carousel
+-   **Hero beranda:** tiga kamera besar dengan susunan sama dengan carousel
     layar pembuka (tengah paling depan, sisi miring ke belakang), di latar
-    putih, tidak bisa digeser. Gerak: mengambang `translate` ±6px (periode
+    putih, tanpa kotak/border, dipotong 3:2 agar mengisi bingkai, tidak bisa
+    digeser. Gerak: mengambang `translate` ±6px (periode
     7 s) plus tilt kursor 5°/3°; tidak boleh ditambah intensitasnya.
 -   **Katalog dan rental:** tanpa kotak, border, atau latar abu; foto di atas
     putih dalam kotak `aspect-ratio` dengan foto absolut; nama dan harga kecil

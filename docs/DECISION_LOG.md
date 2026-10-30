@@ -182,12 +182,12 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
                                                                terbuka.
 
   D-025             Hero beranda: tiga    Confirmed pemilik    Menggantikan versi
-                    panel kamera          (revisi 2026-10-30)  satu kamera bandul
-                    bersusunan carousel,                       (kamera cutout dinilai
-                    tanpa geser,                               jadul). Aset sama dengan
-                    mengambang `translate`                     carousel: foto berlatar
-                    ±6px, periode 7 s.                         putih, panel berbingkai
-                                                               agar rapi di latar putih.
+                    kamera besar tanpa    (revisi 2026-10-30)  satu kamera bandul
+                    kotak, susunan                             (kamera cutout dinilai
+                    carousel, tanpa geser,                     jadul). Aset sama dengan
+                    mengambang `translate`                     carousel; latar putih foto
+                    ±6px, periode 7 s.                         menyatu dengan hero
+                                                               putih (tanpa bingkai).
 
   D-026             Katalog dan rental    Arah: Confirmed      Foto produk perlu
                     tanpa kartu di latar  pemilik. Hapus       latar

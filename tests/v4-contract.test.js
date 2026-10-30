@@ -24,7 +24,7 @@ test('navbar kapsul: atribut aksesibilitas wajib dan urutan DOM = urutan visual 
   assert.match(css, /\.v3-menu-open \.v3 \.nav-inner\{transform:none;transition:none\}/, 'menu HP: transform kapsul dilepas agar lembar fixed menutup layar');
 });
 
-test('hero: tiga panel kamera seperti carousel, tidak bisa digeser, hanya mengambang halus; mati pada reduced motion, dijeda di luar layar', () => {
+test('hero: tiga kamera bersusunan carousel tanpa kotak, tidak bisa digeser, hanya mengambang halus; mati pada reduced motion, dijeda di luar layar', () => {
   const html = readPublic('index.html');
   const scene = html.match(/<div class="v3-hero-scene"[^]*?<\/figure><\/div>/)?.[0] || '';
   assert.equal((scene.match(/<figure class="v3-hero-panel/g) || []).length, 3, 'tiga panel: kiri, kanan, tengah');
@@ -37,7 +37,12 @@ test('hero: tiga panel kamera seperti carousel, tidak bisa digeser, hanya mengam
   assert.doesNotMatch(float, /transform|top|left|margin|width|height/, 'mengambang hanya lewat translate');
   for (const px of float.match(/-?[\d.]+px/g)) assert.ok(Math.abs(parseFloat(px)) <= 8, `gerak maks 8px, didapat ${px}`);
   assert.match(css, /\.v3 \.v3-hero-panel\{[^}]*animation:v3-float [\d.]+s ease-in-out [^}]*infinite alternate/, 'animasi bolak-balik ease-in-out');
-  assert.match(css, /\.v3 \.v3-hero-panel\{[^}]*rotateY\(calc\(var\(--d\) \* -26deg\)\)/, 'susunan coverflow sama dengan carousel (rotateY -26deg per langkah)');
+  const panel = css.match(/\.v3 \.v3-hero-panel\{[^}]*\}/)[0];
+  assert.match(panel, /border:0;background:none;/, 'tanpa kotak: tanpa border dan latar');
+  assert.match(panel, /rotateY\(calc\(var\(--d\) \* -16deg\)\)/, 'coverflow: sisi miring ke belakang seperti carousel');
+  assert.match(panel, /aspect-ratio:3\/2/, 'potongan 3:2 agar kamera mengisi bingkai');
+  assert.doesNotMatch(panel, /box-shadow|border-radius|overflow:hidden/, 'tanpa bayangan, sudut, atau potongan kotak');
+  assert.match(css, /\.v3 \.v3-hero-panel img\{[^}]*object-fit:cover/);
   const reduced = [...css.matchAll(/@media \(prefers-reduced-motion:reduce\)\{([^]*?)\n\}/g)].map((m) => m[1]).join('\n');
   assert.match(reduced, /\.v3 \.v3-hero-panel\{animation:none;translate:none\}/, 'reduced motion: panel statis');
   assert.match(css, /\.v3 \.v3-hero\.is-paused \.v3-hero-panel\{animation-play-state:paused\}/);
