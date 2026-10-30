@@ -105,3 +105,8 @@ Lingkungan: `npm run dev` (Wrangler lokal, port 8788), browser pane Chromium di 
 - Latar putih foto disatukan dengan matte `#F1F1F1` lewat `mix-blend-mode:multiply` (bagian 7o `style.css`).
 - DB lokal: `img` unit terkait diperbarui lewat UPDATE `json_set` (hanya DB dev lokal). Seed memakai INSERT OR IGNORE, jadi DB yang sudah terisi, termasuk remote, perlu foto diganti lewat editor admin.
 - **Catatan:** foto produk berasal dari luar (kemungkinan materi promosi merek). Pastikan hak pakainya sebelum rilis publik. Nama model demo (mis. "PowerShot A620") belum disesuaikan dengan model di foto; ini tetap data demo, bukan stok.
+
+## Tema admin v3 (2026-10-30)
+- Hanya `public/admin-panel.css` yang diubah: token warna dan font (Inter + fallback sistem), tombol pil, input membulat, kartu hero gelap, label stok berwarna lembut, dialog editor tanpa bayangan. Markup (`admin.html`, `admin-login.html`) dan skrip admin tidak diubah.
+- CSP admin hanya mengizinkan `style-src 'self' 'unsafe-inline'` tanpa `font-src`, jadi font Google bisa diblokir dan admin memakai font sistem; CSP sengaja tidak diubah.
+- Diuji: halaman login di browser lokal (tanpa overflow); dashboard dan dialog editor belum diperiksa karena butuh login admin. `npm test` 57/57.
