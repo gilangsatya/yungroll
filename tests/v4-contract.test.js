@@ -116,7 +116,8 @@ test('kartu produk: foto kotak seragam (contain), badge status Inggris, satu tau
   assert.match(css, /\.v3 \.state-label\{position:absolute;[^}]*background:var\(--ok\);color:#fff;font:700/, 'badge tegas');
   assert.match(css, /\.v3 \.state-label\[data-status="On hold"\]\{background:var\(--hold\)\}/);
   assert.match(css, /\.v3 \.state-label\[data-status="Sold"\]\{background:var\(--muted-strong\)\}/);
-  assert.match(css, /\.v3 \.card-data \.card-cta\{min-height:44px/, 'target sentuh ≥44px');
+  assert.match(css, /\.v3 \.card-data \.card-cta\{[^}]*min-height:34px[^}]*font-size:13px\}/, 'tombol kecil');
+  assert.match(css, /\.v3 \.card-data \.card-cta::after\{content:"";position:absolute;inset:-7px -5px\}/, 'area sentuh 44px (34px + 2×7px − border) lewat ::after');
   for (const [page, re] of [['index.html', /class="v3-section" id="homeCatalog"/], ['shop.html', /class="v3-section v3-catalog page-catalog"/]]) assert.match(readPublic(page), re, `${page}: seksi katalog berlatar putih`);
 });
 
