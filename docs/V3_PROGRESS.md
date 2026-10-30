@@ -99,3 +99,9 @@ Lingkungan: `npm run dev` (Wrangler lokal, port 8788), browser pane Chromium di 
 - Tes kontrak: urutan skrip diperbarui, tes baru memastikan `main.js` mengimpor setiap file dan semua import lokal ada. `npm test` 57/57.
 - Browser lokal: 12 modul termuat (200); layar pembuka, pil filter, cerita sticky, titik carousel, dan reveal terbukti jalan. Bar beli di detail kamera tidak sempat dikonfirmasi ulang setelah pemecahan karena scroll di pane tersembunyi tidak berjalan (sebelum pemecahan sudah terbukti).
 - Catatan: modul ES tidak jalan lewat `file://`; situs memang harus dijalankan lewat worker (`npm run dev`).
+
+## Foto digicam dari pemilik (2026-10-30)
+- 7 foto disimpan di `public/assets/cameras/` (nama: merek-seri-warna). Dipakai di: `src/seed-cameras.json` dan `migrations/0002_demo_seed.sql` (6 unit jual), `src/rentals.js` (3 unit rental), dan carousel layar pembuka (7 foto di tengah). Unit Fujifilm belum punya foto dan memakai ilustrasi lama.
+- Latar putih foto disatukan dengan matte `#F1F1F1` lewat `mix-blend-mode:multiply` (bagian 7o `style.css`).
+- DB lokal: `img` unit terkait diperbarui lewat UPDATE `json_set` (hanya DB dev lokal). Seed memakai INSERT OR IGNORE, jadi DB yang sudah terisi, termasuk remote, perlu foto diganti lewat editor admin.
+- **Catatan:** foto produk berasal dari luar (kemungkinan materi promosi merek). Pastikan hak pakainya sebelum rilis publik. Nama model demo (mis. "PowerShot A620") belum disesuaikan dengan model di foto; ini tetap data demo, bukan stok.

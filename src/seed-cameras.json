@@ -9,7 +9,7 @@
     "mp": "7.1 MP",
     "lcd": "2.0 inci",
     "memory": "SD",
-    "img": "product-canon-float.png",
+    "img": "cameras/canon-ixus-silver.png",
     "shots": [
       "photo-coast.svg",
       "photo-sunset.svg",
@@ -27,7 +27,7 @@
     "mp": "20.1 MP",
     "lcd": "2.7 inci",
     "memory": "SD",
-    "img": "product-sony-float.png",
+    "img": "cameras/sony-cybershot-silver.png",
     "shots": [
       "photo-street.svg",
       "photo-coast.svg"
@@ -60,7 +60,7 @@
     "mp": "7.1 MP",
     "lcd": "2.5 inci",
     "memory": "SD",
-    "img": "product-nikon-float.png",
+    "img": "cameras/nikon-coolpix-silver.png",
     "shots": [
       "photo-flower.svg",
       "photo-portrait.svg",
@@ -78,7 +78,7 @@
     "mp": "7.1 MP",
     "lcd": "2.0 inci",
     "memory": "SD",
-    "img": "product-canon-float.png",
+    "img": "cameras/canon-powershot-s100-black.webp",
     "shots": [
       "photo-portrait.svg",
       "photo-flower.svg"
@@ -95,7 +95,7 @@
     "mp": "20.1 MP",
     "lcd": "2.7 inci",
     "memory": "SD",
-    "img": "product-sony-float.png",
+    "img": "cameras/sony-cybershot-violet.webp",
     "shots": [
       "photo-street.svg"
     ],
@@ -128,7 +128,7 @@
     "mp": "7.1 MP",
     "lcd": "2.5 inci",
     "memory": "SD",
-    "img": "product-nikon-float.png",
+    "img": "cameras/nikon-coolpix-black.png",
     "shots": [
       "photo-coast.svg",
       "photo-flower.svg"

@@ -753,3 +753,6 @@ html.v3-menu-open{overflow:hidden}
   .v3 .intro-arrow{display:none}
 }
 @media (prefers-reduced-motion:reduce){.v3 .intro-panel{transition:none}}
+
+/* 7o: foto produk berlatar putih menyatu dengan matte abu-abu (putih x abu-abu = abu-abu) */
+.v3 .item-art img,.v3 .detail-visual img,.v3 .rental-card-img img,.v3 .more-unit img,.v3 .intro-panel img{mix-blend-mode:multiply}
