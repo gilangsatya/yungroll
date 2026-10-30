@@ -166,6 +166,43 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
                     `v2.css`,                                  `css/style.css`.
                     `motion.css`,
                     `motion.js` dihapus.
+
+  D-023             Merek tampil sebagai  Confirmed pemilik    Domain tetap
+                    `yungroll` huruf                           `yungroll.com`
+                    kecil di semua                             (D-001); label mono
+                    tampilan (brief V4                         kapital dibiarkan.
+                    §1).
+
+  D-024             Navbar kapsul         Confirmed pemilik,   Urutan DOM = urutan
+                    melayang: menu kiri,  diterapkan V4        Tab; ID/atribut
+                    wordmark tengah, cari                      lama tetap; menu HP
+                    kanan; maks 720px,                         lembar fixed,
+                    border 1px, tanpa                          transform kapsul
+                    blur.                                      dilepas saat
+                                                               terbuka.
+
+  D-025             Hero beranda: satu    Diterapkan; rasa     Tali aset
+                    kamera di latar       gerak menunggu       tergeletak, jadi
+                    putih, ayunan         penilaian pemilik    terbaca goyangan,
+                    `rotate` ±1,5°                             bukan bandul
+                    periode 6 s; kartu                         tergantung. Matikan
+                    foto dan kamera kedua                      dengan hapus satu
+                    dihapus.                                   deklarasi
+                                                               `animation`.
+
+  D-026             Katalog dan rental    Arah: Confirmed      Foto produk perlu
+                    tanpa kartu di latar  pemilik. Hapus       latar
+                    putih; status teks    tombol: pilihan      putih/transparan;
+                    bertitik warna;       implementasi V4,     PNG `*-float`
+                    tombol "Lihat Detail" bisa dibatalkan      berbingkai abu akan
+                    dihapus.                                   tampak kotak.
+
+  D-027             Tahap 4 V4 (bagian    Usulan, ditunda      Baseline: maks dua
+                    gelap tambahan/cerita                      pita `--dark` per
+                    lebih dramatis)                            halaman; perlu aset
+                    dilewati.                                  transparan dan
+                                                               persetujuan
+                                                               pemilik.
   --------------------------------------------------------------------------------
 
 ## Konflik/hal terbuka yang tidak boleh diputuskan diam-diam

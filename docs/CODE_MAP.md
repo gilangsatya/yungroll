@@ -27,8 +27,8 @@ Urutan skrip di setiap halaman: `data.js` (dibuat worker, berisi data produk) â†
 | Fitur | File | Cari |
 |---|---|---|
 | Warna, font, ukuran (token desain) | `public/css/style.css` | `:root` di bagian atas |
-| Navbar dan menu HP | HTML tiap halaman; gaya di `style.css`; perilaku di `js/effects/` | `nav-inner`, "Menu HP" |
-| Kartu produk, katalog, filter, urut | `js/app.js` (render) + `style.css` | `productCard`, `mountProducts`, `shopProducts` |
+| Navbar kapsul dan menu HP | HTML tiap halaman (urutan: tombol menu, `#mainNav`, wordmark, cari); gaya `style.css` bagian 5; perilaku `js/effects/navbar.js` + `js/app.js` | `nav-inner`, "Menu HP" |
+| Kartu produk (tanpa kotak), katalog, filter, urut | `js/app.js` (render) + `style.css` bagian 7b | `productCard`, `mountProducts`, `shopProducts`, `state-label` |
 | Detail kamera | `js/app.js` | `productDetail` |
 | Bar beli menempel dan unit lain | `js/effects/` | "Detail kamera: bar beli" |
 | Foto kondisi dan lightbox | `js/app.js` | `lightbox`, `conditionGrid` |
@@ -37,7 +37,7 @@ Urutan skrip di setiap halaman: `data.js` (dibuat worker, berisi data produk) â†
 | Checkout, ongkir, Midtrans Sandbox | `js/app.js` | `checkoutForm`, `/api/midtrans`, `/api/shipping/rates` |
 | Kuis pemilihan kamera | `js/quiz.js` (tampilan), `js/quiz-logic.js` (skor), `js/quiz-data.js` (contoh); admin: `admin-quiz.js`, API `/api/admin/quiz` di `src/worker.js`, validasi `validateQuiz` di `src/core.js` | `recommend`, `YR_QUIZ` |
 | Layar pembuka (carousel 3D) | markup `public/index.html` (`id="intro"`), perilaku `js/effects/`, gaya `style.css` (bagian 7m/7n) | "Layar pembuka" |
-| Hero 3D beranda | `index.html`, `js/effects/` | "Hero 3D" |
+| Hero beranda (satu kamera, ayunan bandul, tilt) | `index.html`, `style.css` bagian 7c, `js/effects/hero-3d.js` | `v3-swing`, "Hero 3D" |
 | Animasi muncul saat scroll | `js/effects/`, `style.css` bagian 8 | "Reveal saat scroll" |
 | Carousel galeri beranda | `js/effects/` | "Galeri carousel beranda" |
 | Panduan: daftar isi aktif | `js/effects/` | "Panduan: tandai" |
@@ -47,6 +47,7 @@ Urutan skrip di setiap halaman: `data.js` (dibuat worker, berisi data produk) â†
 | Pembayaran dan verifikasi nominal | `src/worker.js` | `getMidtransStatus` |
 | Email receipt (Resend) | `src/core.js`, `src/worker.js` | `idempotencyKey`, `receipt_status` |
 | Skema database | `migrations/0001_schema.sql` | â€” |
+| Tes kontrak tampilan | `tests/v3-contract.test.js`, `tests/v4-contract.test.js` (navbar kapsul, hero, katalog) | `test(` |
 
 ## 3. Isi folder `public/js/effects/` (satu file satu fitur)
 | File | Fitur |
@@ -57,7 +58,7 @@ Urutan skrip di setiap halaman: `data.js` (dibuat worker, berisi data produk) â†
 | `navbar.js` | Navbar menyusut dan menu HP |
 | `scroll-reveal.js` | Muncul saat scroll |
 | `filter-pills.js` | Pil filter (aria-pressed) |
-| `hero-3d.js` | Hero 3D beranda |
+| `hero-3d.js` | Hero beranda: jeda ayunan bandul (di luar layar/tab tersembunyi), tilt kursor, parallax HP |
 | `card-tilt.js` | Tilt kartu produk |
 | `story.js` | Cerita sticky |
 | `home-carousel.js` | Carousel galeri beranda |

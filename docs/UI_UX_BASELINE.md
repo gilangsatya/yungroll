@@ -43,6 +43,35 @@ bukti uji: `docs/V3_PROGRESS.md`.
     "aset demo" di galeri dan detail, dan tag `data.js` (rute dinamis
     worker).
 
+## Penyesuaian V4 (branch `redesign-v4`, tag `pre-v4`)
+
+Keputusan pemilik di `docs/BRIEF_REDESIGN_V4.md`: Apple-clean tetap fondasi,
+latar putih polos, aksen terbatas dari Nothing (navbar kapsul, katalog tanpa
+kartu) dan butter.video (objek produk jadi bintang hero). Aturan v3 di atas
+tetap berlaku kecuali yang diganti berikut. Bukti uji: `docs/V4_PROGRESS.md`.
+
+-   **Merek:** `yungroll` huruf kecil di semua tampilan; label mono kapital
+    (eyebrow) dibiarkan.
+-   **Navbar:** kapsul melayang di tengah atas (jarak 12px, lebar
+    `min(100% - 24px, 720px)`, tinggi 60px, border 1px `--line`, latar
+    `--bg`, radius penuh, tanpa blur/bayangan). Urutan: menu (HP) atau
+    tautan (desktop) di kiri, wordmark di tengah, cari di kanan; urutan DOM
+    sama dengan urutan visual. Menyusut saat scroll hanya naik 6px.
+-   **Hero beranda:** satu kamera transparan di latar putih (tanpa
+    `--matte`, tanpa lapisan pendamping). Gerak: ayunan `rotate` ±1,5°,
+    periode 6 s, plus tilt kursor 5°/3°; tidak boleh ditambah intensitasnya.
+-   **Katalog dan rental:** tanpa kotak, border, atau latar abu; foto di atas
+    putih dalam kotak `aspect-ratio` dengan foto absolut; nama dan harga kecil
+    di bawah; status berupa teks mono kecil bertitik warna (Tersedia `--ok`,
+    On hold `--hold`, Terjual teks `--muted` + titik `--sold`). Hover hanya
+    untuk kursor halus (foto naik 3px). Akibatnya foto produk harus berlatar
+    putih atau transparan; PNG `product-*-float` berbingkai abu tidak cocok
+    untuk katalog.
+-   **`--matte`** kini hanya dipakai di panggung yang masih memuat PNG
+    berbingkai (detail kamera, cerita, teaser rental, pencarian, kuis).
+-   **Gerak tetap halus:** tilt kartu maks 2°, tilt hero 5°/3°, reveal 12px,
+    ayunan hero ±1,5°. Reduced motion mematikan semuanya.
+
 ## Baseline sebelumnya (master)
 
 -   Nama arah visual: **Flash Editorial**.

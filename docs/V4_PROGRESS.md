@@ -46,3 +46,12 @@ Lingkungan uji: `npm run dev` (Wrangler lokal, port 8790 karena 8787 terpakai), 
   - Fokus keyboard: Tab ke tautan foto → `:focus-visible`, outline solid aksen `rgb(181,65,47)` radius 12px; foto naik 3px. (Outline terhitung 2,4px karena pembulatan piksel perangkat pada DPR 1,25; CSS tetap 3px.)
   - `npm run check` exit 0; `npm test` 72/72 (+1 tes kontrak katalog).
 - **Batasan:** unit demo Fujifilm (seed) masih memakai `product-fuji-float.png` yang berbingkai abu `#F1F1F1`; di latar putih bingkai itu akan tampak sebagai kotak abu tipis. DB lokal saat uji tidak memuat unit itu, jadi tidak terlihat. Solusi: ganti fotonya lewat editor admin dengan foto berlatar putih/transparan.
+
+## Tahap 4 (opsional): dilewati
+- Alasan: (1) `docs/UI_UX_BASELINE.md` membatasi maks dua pita `--dark` per halaman, dan beranda sudah memakai dua (cerita + footer), jadi menambah bagian gelap melanggar baseline; (2) membuat cerita sticky lebih dramatis di latar gelap butuh aset transparan, sedangkan panggungnya memakai PNG `product-*-float` berbingkai abu yang harus tetap di atas `--matte`. Dicatat sebagai usulan D-027.
+
+## Tahap 5: dokumen dan tes penutup
+- Dokumen: `docs/V3_PROGRESS.md` (bagian "V4"), `docs/CODE_MAP.md` (navbar, kartu, hero, `hero-3d.js`, tes kontrak), `docs/UI_UX_BASELINE.md` (bagian "Penyesuaian V4"), `docs/DECISION_LOG.md` (D-023 s.d. D-027), `CLAUDE.md` (Tujuan dan Status saja; aturan tidak diubah).
+- Tes kontrak baru di `tests/v4-contract.test.js` (3 tes: navbar kapsul, hero bandul, katalog tanpa kartu). Tes lama tidak diubah.
+- **Pemeriksaan penutup (fakta):** `npm run check` exit 0; `npm test` 72/72; `grep -riE "gradient|backdrop-filter|blur\(" public/css public/*.html` kosong untuk halaman publik; `git diff --stat pre-v4 -- src migrations wrangler.jsonc scripts public/admin* package.json` kosong; `node --check` untuk `js/app.js` dan `js/effects/hero-3d.js` OK.
+- **Konsol/log selama seluruh uji:** 11 `AbortError: Transition was skipped` (view transition yang dilewati saat navigasi lewat skrip dan ±70 iframe di pane tersembunyi; `page-transition.js` tidak diubah, jadi diduga perilaku lama, tidak dibandingkan langsung dengan `pre-v4`). Server: hanya 404 `/favicon.ico` (permintaan bawaan browser; halaman memakai `assets/logo.svg`). Tidak ada galat JS lain.

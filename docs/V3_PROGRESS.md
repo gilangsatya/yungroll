@@ -140,3 +140,11 @@ Lingkungan: `npm run dev` (Wrangler lokal, port 8788), browser pane Chromium di 
 - Layar pembuka: latar putih polos (pola titik dihapus), panel foto berlatar putih dengan border tipis 1px; tanpa bayangan (bayangan pada foto berlatar putih akan mengikuti kotak, bukan bentuk kamera).
 - Carousel pembuka disederhanakan: hanya 3 panel terlihat (1 tengah + 1 di tiap sisi, di belakang); sisanya tersembunyi dan muncul bergeser/memudar saat carousel digeser atau panel diklik. Terbukti logikanya di browser lokal (--d terlihat -1,0,1); transisi tidak teramati karena pane tersembunyi.
 - Carousel pembuka diperkecil (panel 17vw, maks 240px). Desktop (hover + kursor halus): panel yang di-hover sedikit membesar (scale 1.05). HP/sentuh: panel tengah yang baru 'pop' tipis (animasi 420ms) saat carousel berganti lewat geser/scroll. Reduced motion mematikan keduanya. Terbukti: ukuran dan 3 panel terlihat di browser lokal; hover dan pop sentuh belum teramati (pane tersembunyi, kursor halus).
+
+## V4 (2026-10-30, brief `docs/BRIEF_REDESIGN_V4.md`)
+Branch `redesign-v4` dari `redesign-v3`, tag awal `pre-v4`. Detail per tahap, angka uji, dan batasan: `docs/V4_PROGRESS.md`.
+- **Tahap 1, navbar kapsul:** kapsul melayang maks 720px (menu kiri, `yungroll` tengah, cari kanan), border 1px `--line`, latar putih, tanpa blur/bayangan. Urutan DOM diubah agar sama dengan urutan visual; ID dan atribut aksesibilitas tetap. Menu HP tetap lembar penuh (inert, kunci scroll, fokus kembali).
+- **Tahap 2, hero:** satu kamera (`hero-canon-cutout.png`) di latar putih; kartu foto dan kamera kedua dihapus. Ayunan `rotate` ±1,5°, periode 6 s, berporos di pengait tali, dijeda di luar layar/tab tersembunyi, mati pada reduced motion. Tilt kursor 5°/3° tetap. Hero muat satu layar di 1907×899, 1560×862, 1366×768, 375×812.
+- **Tahap 3, katalog:** kartu produk dan rental tanpa kotak/latar abu; status sebagai teks kecil bertitik warna; tombol "Lihat Detail" dihapus (foto dan nama tetap menaut). Seksi katalog beranda, `shop.html`, dan daftar rental kini putih.
+- **Tahap 4 dilewati** (lihat D-027): pita gelap ketiga melanggar batas dua pita per halaman, dan panggung cerita memakai PNG berbingkai abu.
+- **Tes:** `npm run check` exit 0; `npm test` 72/72 (69 lama + 3 kontrak baru di `tests/v4-contract.test.js`; mock, bukan layanan live).
