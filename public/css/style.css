@@ -1,5 +1,11 @@
 /* YUNGROLL v3 — arah Apple-clean. Dimuat setelah designs.css; semua aturan dibatasi body.v3. */
 
+/* ===== 0. Font host sendiri (assets/fonts, OFL) ===== */
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 700;font-display:swap;src:url(../assets/fonts/inter-latin.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/dm-mono-400-latin.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-style:normal;font-weight:500;font-display:swap;src:url(../assets/fonts/dm-mono-500-latin.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/instrument-serif-latin.woff2) format('woff2')}
+
 /* ===== 1. Token ===== */
 :root{
   --bg:#FFFFFF;--surface:#F5F5F7;--surface-2:#E8E8ED;--line:#D2D2D7;

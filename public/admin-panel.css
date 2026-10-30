@@ -120,3 +120,6 @@ html,body{background:var(--paper)}
 .quiz-admin-texts label{margin-top:12px}
 .quiz-admin-save{margin-top:16px}
 @media(max-width:560px){.quiz-admin-card{grid-template-columns:1fr}.quiz-admin-card>img{width:120px}.quiz-admin-save button{flex:1}}
+/* Pengganti atribut style inline (CSP tanpa 'unsafe-inline') */
+.fields.two.test-email-form{align-items:end;gap:14px;max-width:780px}
+.inventory-item.order-item{display:block}

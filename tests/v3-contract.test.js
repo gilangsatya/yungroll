@@ -37,7 +37,8 @@ test('halaman admin tidak memuat lapisan tampilan publik', () => {
 test('pembuka beranda "Which result do you like?": tanpa kotak intro lama, tampil hanya dengan JS, bisa dilewati, diingat per sesi', () => {
   const html = readPublic('index.html');
   assert.doesNotMatch(html, /id="intro"/, 'carousel berkotak lama dihapus');
-  assert.match(html, /<script>try\{if\(!sessionStorage\.getItem\("yr-quiz"\)/, 'kelas intro-on dipasang dari head hanya bila belum pernah dilihat');
+  assert.match(html, /<head>[^]*<script src="js\/intro-flag\.js"><\/script>[^]*<\/head>/, 'kelas intro-on dipasang dari head (berkas sendiri, tanpa skrip inline)');
+  assert.match(readPublic('js/intro-flag.js'), /if \(!sessionStorage\.getItem\('yr-quiz'\) && !location\.hash\)/, 'hanya bila belum pernah dilihat');
   const js = readPublic('js/quiz.js');
   assert.match(js, /Skip to home/, 'tombol lewati ke halaman utama');
   assert.match(js, /label: 'Continue to home'[^]*location\.href = 'index\.html'/, 'setelah rekomendasi (di halaman mana pun) lanjut ke landing page, bukan katalog');
