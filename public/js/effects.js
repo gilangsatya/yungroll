@@ -1,4 +1,4 @@
-/* YUNGROLL v3 — interaksi tampilan (vanilla, tanpa dependency).
+/* YUNGROLL — EFEK TAMPILAN (vanilla, tanpa dependency). Logika toko ada di js/app.js; peta lengkap di docs/CODE_MAP.md.
    Setiap modul aman bila elemennya tidak ada. Gerak hanya memakai transform/opacity,
    berbagi satu requestAnimationFrame, dan mati saat prefers-reduced-motion. */
 (() => {
@@ -52,7 +52,7 @@
   }
 
   /* ---------- Menu HP lembar penuh ----------
-     site.js mengatur aria-expanded, kelas is-open, dan Esc. Modul ini menambah
+     app.js mengatur aria-expanded, kelas is-open, dan Esc. Modul ini menambah
      kunci scroll, inert untuk konten di belakang, label, dan pengembalian fokus. */
   if (menuToggle && mainNav) {
     const behind = $$('main, .footer');
@@ -100,7 +100,7 @@
   }
 
   /* ---------- Pil filter: status tekan untuk pembaca layar ----------
-     site.js hanya memindahkan kelas .active; aria-pressed mengikuti kelas itu. */
+     app.js hanya memindahkan kelas .active; aria-pressed mengikuti kelas itu. */
   $$('.filter-pills .pill').forEach((pill) => {
     const sync = () => pill.setAttribute('aria-pressed', String(pill.classList.contains('active')));
     sync();
@@ -197,7 +197,7 @@
   }
 
   /* ---------- Galeri carousel beranda ----------
-     Navigasi tetap memakai tombol data-gallery-prev/next milik site.js; modul ini
+     Navigasi tetap memakai tombol data-gallery-prev/next milik app.js; modul ini
      menambah putar otomatis 6 detik, titik indikator, swipe, keyboard, dan jeda. */
   const carousel = $('[data-carousel]');
   const galleryImage = $('#homeGalleryImage');
@@ -227,7 +227,7 @@
       const button = forward <= back ? galleryNext : galleryPrev;
       for (let n = Math.min(forward, back); n > 0; n--) button.click();
     }
-    // Sinkronkan keterangan, titik, dan fade setiap kali site.js mengganti gambar.
+    // Sinkronkan keterangan, titik, dan fade setiap kali app.js mengganti gambar.
     new MutationObserver(() => {
       if (caption) caption.textContent = (galleryImage.alt || '').replace(/^Galeri foto:\s*/, '');
       syncDots();
@@ -281,7 +281,7 @@
   }
 
   /* ---------- Galeri: setiap foto jadi tombol perbesar, lightbox dengan keyboard dan swipe ----------
-     site.js merender <figure class="gallery-cell">; gambar dibungkus tombol agar bisa difokus. */
+     app.js merender <figure class="gallery-cell">; gambar dibungkus tombol agar bisa difokus. */
   const wall = $('[data-gallery-wall]');
   const galleryBox = $('#galleryLightbox');
   if (wall && galleryBox?.showModal) {
@@ -344,7 +344,7 @@
     }, { rootMargin: '-30% 0px -60% 0px' });
     linkOf.forEach((_, id) => { const section = document.getElementById(id); if (section) io.observe(section); });
   }
-  /* Detail kamera: bar beli menempel + unit lain. Hanya membaca DOM hasil site.js dan window.YR_PRODUCTS. */
+  /* Detail kamera: bar beli menempel + unit lain. Hanya membaca DOM hasil app.js dan window.YR_PRODUCTS. */
   const detailMount = $('#productDetail');
   if (detailMount) {
     const nf = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });

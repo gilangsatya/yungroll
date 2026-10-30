@@ -8,9 +8,9 @@ Penilaian visual akhir masih menunggu pemilik; `master` tetap Flash
 Editorial sampai merge disetujui. Rollback: tag `pre-v3`. Progres dan
 bukti uji: `docs/V3_PROGRESS.md`.
 
--   **Berkas:** `public/v3.css` (token, dasar, komponen, halaman) dan
-    `public/v3.js` (modul per fitur, aman bila elemen tidak ada), dimuat
-    setelah `designs.css` di 8 halaman publik. Body publik:
+-   **Berkas:** `public/css/style.css` (token, dasar, komponen, halaman) dan
+    `public/js/effects.js` (modul per fitur, aman bila elemen tidak ada), dimuat
+    setelah `css/base.css` di 8 halaman publik. Body publik:
     `class="v3" data-theme="v3"`. Admin tidak memuat v3.
 -   **Token (solid, di `:root`):** `--bg #FFFFFF`, `--surface #F5F5F7`,
     `--surface-2 #E8E8ED`, `--line #D2D2D7`, `--ink #1D1D1F`,
@@ -38,7 +38,7 @@ bukti uji: `docs/V3_PROGRESS.md`.
     500–800 ms. `prefers-reduced-motion` mematikan tilt, parallax,
     sticky cerita, putar otomatis carousel, reveal, dan transisi
     halaman.
--   **Kontrak yang tetap:** ID dan nama class yang dirender `site.js`,
+-   **Kontrak yang tetap:** ID dan nama class yang dirender `js/app.js`,
     `data-*` kontrol, `#rentalAvailability`, `rental-manual-note`, teks
     "aset demo" di galeri dan detail, dan tag `data.js` (rute dinamis
     worker).

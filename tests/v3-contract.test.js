@@ -12,14 +12,14 @@ test('halaman publik v3 tetap memuat data.js dinamis dan aset v3 dengan urutan b
     assert.match(html, /<body class="v3"[^>]*data-theme="v3"/, `${name}: body harus v3`);
     assert.doesNotMatch(html, /data-shared/, `${name}: data-shared mengaktifkan tema lama`);
     // /data.js dibuat worker (run_worker_first); tanpa tag ini katalog, detail, dan checkout kosong.
-    assert.match(html, /<script src="data\.js"><\/script><script src="site\.js"><\/script><script src="v3\.js"><\/script>/, `${name}: urutan skrip data.js → site.js → v3.js`);
-    assert.ok(html.indexOf('href="designs.css"') < html.indexOf('href="v3.css"'), `${name}: v3.css dimuat setelah designs.css`);
+    assert.match(html, /<script src="data\.js"><\/script><script src="js\/app\.js"><\/script><script src="js\/effects\.js"><\/script>/, `${name}: urutan skrip data.js → js/app.js → js/effects.js`);
+    assert.ok(html.indexOf('href="css/base.css"') < html.indexOf('href="css/style.css"'), `${name}: style.css dimuat setelah base.css`);
     assert.doesNotMatch(html, /v2\.css|motion\.css|motion\.js/, `${name}: lapisan lama tidak dimuat`);
   }
 });
 
 test('CSS dan HTML publik tanpa gradient, blur, atau backdrop-filter', () => {
-  const files = readdirSync(publicDir).filter((f) => /\.(css|html)$/.test(f) && !f.startsWith('admin'));
+  const files = [...readdirSync(publicDir).filter((f) => /\.html$/.test(f) && !f.startsWith('admin')), ...readdirSync(new URL('css/', publicDir)).map((f) => `css/${f}`)];
   for (const name of files) {
     const text = readPublic(name);
     assert.doesNotMatch(text, /gradient/i, `${name}: gradient dilarang`);
@@ -30,7 +30,7 @@ test('CSS dan HTML publik tanpa gradient, blur, atau backdrop-filter', () => {
 test('halaman admin tidak memuat lapisan tampilan publik', () => {
   for (const name of ['admin.html', 'admin-login.html']) {
     const html = readPublic(name);
-    assert.doesNotMatch(html, /v3\.css|v3\.js|designs\.css/, `${name}: admin memakai admin-panel.css saja`);
+    assert.doesNotMatch(html, /css\/style\.css|css\/base\.css|js\/effects\.js|js\/app\.js/, `${name}: admin memakai admin-panel.css saja`);
   }
 });
 
@@ -41,13 +41,13 @@ test('layar pembuka beranda: tampil hanya dengan JS, bisa dilewati, dan diingat 
   assert.match(html, /data-intro-skip/);
   assert.match(html, /<script>try\{if\(!sessionStorage\.getItem\("yr-intro"\)/, 'kelas intro-on dipasang dari head hanya bila belum pernah dilihat');
   assert.doesNotMatch(readPublic('camera.html'), /id="intro"/);
-  const css = readPublic('v3.css');
+  const css = readPublic('css/style.css');
   assert.match(css, /\.v3 \.intro\{display:none\}/, 'tanpa kelas intro-on layar pembuka tersembunyi (aman tanpa JS)');
 });
 
 test('detail kamera: bar beli dan unit lain tersedia tanpa mengubah tautan checkout', () => {
   assert.match(readPublic('camera.html'), /id="moreUnits"/);
-  const js = readPublic('v3.js');
+  const js = readPublic('js/effects.js');
   assert.match(js, /buy-bar/);
   assert.match(js, /cta\.getAttribute\('href'\)/, 'tautan checkout disalin dari tombol asli');
 });

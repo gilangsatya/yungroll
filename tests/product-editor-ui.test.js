@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const html=await readFile(new URL('../public/admin.html',import.meta.url),'utf8');
 const js=await readFile(new URL('../public/admin-panel.js',import.meta.url),'utf8');
-const site=await readFile(new URL('../public/site.js',import.meta.url),'utf8');
+const site=await readFile(new URL('../public/js/app.js',import.meta.url),'utf8');
 test('editor hanya menampilkan bidang produk yang dipakai YUNGROLL',()=>{
  assert.match(html,/name="brand"/);assert.match(html,/name="model"/);assert.match(html,/Harga jual \(IDR\)/);assert.match(html,/name="status"/);assert.match(html,/name="condition"[^>]*rows="6" maxlength="4000"/);
  for(const name of ['category','memory','mp','lcd'])assert.doesNotMatch(html,new RegExp(`name="${name}"`));

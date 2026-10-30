@@ -10,6 +10,7 @@ Baca hanya yang relevan dengan tugas, lalu periksa file sumber sebenarnya sebelu
 - `docs/DECISION_LOG.md`: keputusan dan isu terbuka
 - `docs/WEBSITE_CODE_HANDOFF.md`: setup, integrasi, alur receipt, catatan production
 - `docs/UI_UX_BASELINE.md`: aturan UI
+- `docs/CODE_MAP.md`: peta "fitur → file" (untuk presentasi)
 
 Semua sudah ada di `docs/`, bersama changelog v10.2 sampai v10.4.3, `TESTING_CHECKLIST.md`, dan draf SRS (`.docx`).
 
@@ -17,7 +18,7 @@ Semua sudah ada di `docs/`, bersama changelog v10.2 sampai v10.4.3, `TESTING_CHE
 ```
 YUNGROLL/
 ├── src/            # worker.js (API, admin, integrasi), core.js (template email), rentals.js, seed-cameras.json
-├── public/         # halaman toko + admin (index, shop, camera, checkout, rent, gallery, guide, flash, admin*), site.js, v3.css, v3.js, designs.css, assets/
+├── public/         # halaman toko + admin (index, shop, camera, checkout, rent, gallery, guide, flash, admin*), css/ (base.css, style.css), js/ (app.js = logika, effects.js = efek tampilan), assets/
 ├── tests/          # 8 file *.test.js (node:test, memakai mock; v3-contract.test.js menjaga kontrak tampilan v3)
 ├── migrations/     # 0001_schema.sql, 0002_demo_seed.sql (D1)
 ├── scripts/        # local-config.mjs (config:init, config:check)

@@ -1,3 +1,4 @@
+// YUNGROLL — LOGIKA TOKO (katalog, detail, rental, pencarian, checkout Midtrans Sandbox). Efek tampilan ada di js/effects.js; peta lengkap di docs/CODE_MAP.md.
 (() => {
   'use strict';
   const $=(q,root=document)=>root.querySelector(q), $$=(q,root=document)=>[...root.querySelectorAll(q)];

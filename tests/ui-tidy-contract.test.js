@@ -28,7 +28,7 @@ test('rental UI does not imply a simulated booking calendar', () => {
     assert.doesNotMatch(html, /id="(?:homeCalendar|rentalCalendar)"/);
     assert.doesNotMatch(html, /data-cal-(?:prev|next)/);
   }
-  const js = readPublic('site.js');
+  const js = readPublic('js/app.js');
   assert.doesNotMatch(js, /makeCalendar|simulatedBooked|#rentalCalendar/);
   assert.match(js, /#rentalAvailability/);
 });

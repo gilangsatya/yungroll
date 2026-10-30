@@ -11,7 +11,7 @@
 ### Pemeriksaan yang benar-benar dilakukan pada source v10.4.3
 
 -   `npm run check`: berhasil (perintah memeriksa sintaks
-    `src/worker.js`, `public/site.js`, `public/admin-panel.js`, dan
+    `src/worker.js`, `public/js/app.js`, `public/admin-panel.js`, dan
     `public/admin-login.js`).
 -   `npm test`: **51/51 pengujian otomatis lulus**, dijalankan pada
     salinan ZIP yang diekstrak di lingkungan kerja.

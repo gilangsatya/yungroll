@@ -157,13 +157,13 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
                     produk memakai warna                       menampakkan
                     ini.                                       bingkai.
 
-  D-022             `designs.css`         Terverifikasi lewat  Admin tidak memuat
-                    dipangkas: aturan     sidik gaya           `designs.css`. Bila
+  D-022             `css/base.css`         Terverifikasi lewat  Admin tidak memuat
+                    dipangkas: aturan     sidik gaya           `css/base.css`. Bila
                     `[data-theme="flash"]`                     menambah class baru
-                    dan class yang tak                         di `designs.css`,
+                    dan class yang tak                         di `css/base.css`,
                     dipakai 8 halaman                          gunakan di halaman
                     publik dibuang;                            atau pindahkan ke
-                    `v2.css`,                                  `v3.css`.
+                    `v2.css`,                                  `css/style.css`.
                     `motion.css`,
                     `motion.js` dihapus.
   --------------------------------------------------------------------------------
