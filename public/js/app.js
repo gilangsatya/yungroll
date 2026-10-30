@@ -43,18 +43,32 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
     [search,price,sort].forEach(n=>n.addEventListener('input',render));$('#resetShop')?.addEventListener('click',()=>{search.value='';price.value='all';sort.value='default';fb.reset();fc.reset();render();});render();}
   // Foto contoh hasil jepretan digicam (assets/photos/). Dimensi dipakai agar tembok galeri tidak bergeser saat gambar termuat.
   const galleryPhotos=[
-    {f:'photos/hasil-01.jpeg',w:1280,h:960,label:'Senja di pantai',alt:'Perempuan berjongkok di atas batu berlumut saat matahari terbenam di pantai'},
-    {f:'photos/hasil-02.jpeg',w:1280,h:960,label:'Batu berlumut',alt:'Perempuan duduk di batu berlumut di pantai dengan pondok beratap jerami di belakangnya'},
-    {f:'photos/hasil-03.jpeg',w:1280,h:960,label:'Kafe dan bola disko',alt:'Sudut kafe dengan lampu gantung, bola disko, dan tanaman palem'},
-    {f:'photos/hasil-04.jpeg',w:1280,h:960,label:'Potret di celah karang',alt:'Potret dekat perempuan berbaju rajut biru muda di antara dinding karang'},
-    {f:'photos/hasil-05.jpeg',w:960,h:1280,label:'Tanaman di cahaya hangat',alt:'Pot tanaman berbentuk wajah di atas ubin putih dengan cahaya hangat di tirai'},
-    {f:'photos/hasil-06.jpeg',w:1280,h:960,label:'Dinding karang',alt:'Perempuan berbaju putih berdiri di depan dinding karang keemasan'},
+    {f:'photos/hasil-19.jpeg',w:1280,h:960,label:'Di antara tanaman',alt:'Perempuan berbaju putih berdiri di halaman dengan semak hijau'},
+    {f:'photos/hasil-14.jpeg',w:960,h:1280,label:'Suapan pertama',alt:'Perempuan berkacamata menyuapkan makanan dengan garpu di depan dinding kuning'},
+    {f:'photos/hasil-20.jpeg',w:960,h:1280,label:'Tepi laut',alt:'Perempuan berbaju putih bersandar di batu tepi laut dengan langit berkabut'},
+    {f:'photos/hasil-23.jpeg',w:960,h:1280,label:'Kucing di malam hari',alt:'Kucing jingga diangkat seseorang pada malam hari'},
+    {f:'photos/hasil-12.jpeg',w:1280,h:960,label:'Kucing jingga',alt:'Kucing jingga berada di pelukan seseorang dalam cahaya hangat'},
     {f:'photos/hasil-07.jpeg',w:960,h:1280,label:'Meja kafe',alt:'Perempuan berbaju hitam bertopang dagu di meja kafe dengan roti dan minuman hijau'},
-    {f:'photos/hasil-08.jpeg',w:1280,h:960,label:'Celah karang',alt:'Perempuan membuka kedua telapak tangan di depan wajah di antara dua dinding karang'},
+    {f:'photos/hasil-21.jpeg',w:960,h:1280,label:'Dagu di tangan',alt:'Perempuan berkacamata bertopang dagu di kafe bernuansa kuning'},
+    {f:'photos/hasil-22.jpeg',w:1280,h:960,label:'Dinding foto',alt:'Dinding penuh foto cetak di belakang lampu berkap putih'},
+    {f:'photos/hasil-24.jpeg',w:1280,h:960,label:'Nasi dan lauk',alt:'Sepiring nasi dengan lauk daging dan sayur di atas meja kuning'},
+    {f:'photos/hasil-16.jpeg',w:960,h:1280,label:'Minuman hijau',alt:'Perempuan berkacamata memegang minuman hijau di dapur kafe'},
+    {f:'photos/hasil-03.jpeg',w:1280,h:960,label:'Kafe dan bola disko',alt:'Sudut kafe dengan lampu gantung, bola disko, dan tanaman palem'},
+    {f:'photos/hasil-06.jpeg',w:1280,h:960,label:'Dinding karang',alt:'Perempuan berbaju putih berdiri di depan dinding karang keemasan'},
+    {f:'photos/hasil-15.jpeg',w:1280,h:960,label:'Dinding kaca',alt:'Pria berambut ikal berblazer kotak di depan dinding bata kaca'},
+    {f:'photos/hasil-17.jpeg',w:960,h:1280,label:'Taman putih',alt:'Perempuan berbaju putih berdiri di taman hijau dengan bunga kuning di tasnya'},
+    {f:'photos/hasil-05.jpeg',w:960,h:1280,label:'Tanaman di cahaya hangat',alt:'Pot tanaman berbentuk wajah di atas ubin putih dengan cahaya hangat di tirai'},
+    {f:'photos/hasil-10.jpeg',w:1280,h:960,label:'Langit malam',alt:'Perempuan berbaju putih berdiri di pantai di bawah langit senja yang gelap'},
+    {f:'photos/hasil-04.jpeg',w:1280,h:960,label:'Potret di celah karang',alt:'Potret dekat perempuan berbaju rajut biru muda di antara dinding karang'},
+    {f:'photos/hasil-01.jpeg',w:1280,h:960,label:'Senja di pantai',alt:'Perempuan berjongkok di atas batu berlumut saat matahari terbenam di pantai'},
+    {f:'photos/hasil-13.jpeg',w:1280,h:960,label:'Siluet senja',alt:'Potret pria berbaju putih dengan wajah terang berlebih di depan langit senja yang gelap'},
+    {f:'photos/hasil-18.jpeg',w:960,h:1280,label:'Pantai senja',alt:'Seseorang menoleh di pantai dengan langit senja dan ombak di belakangnya'},
     {f:'photos/hasil-09.jpeg',w:1280,h:960,label:'Cahaya dari celah',alt:'Perempuan menoleh ke samping di celah karang dengan cahaya terang di belakangnya'},
-    {f:'photos/hasil-10.jpeg',w:1280,h:960,label:'Langit malam',alt:'Perempuan berbaju putih berdiri di pantai di bawah langit senja yang gelap'}
+    {f:'photos/hasil-08.jpeg',w:1280,h:960,label:'Celah karang',alt:'Perempuan membuka kedua telapak tangan di depan wajah di antara dua dinding karang'},
+    {f:'photos/hasil-02.jpeg',w:1280,h:960,label:'Batu berlumut',alt:'Perempuan duduk di batu berlumut di pantai dengan pondok beratap jerami di belakangnya'},
+    {f:'photos/hasil-11.jpeg',w:1280,h:960,label:'Makan siang di kafe',alt:'Pria berambut ikal duduk di depan kafe menyantap pizza di atas piring'}
   ];
-  const carouselPick=[4,6,3,8,9];const pictures=carouselPick.map(i=>galleryPhotos[i].f);const photoLabels=carouselPick.map(i=>galleryPhotos[i].label);let photoIndex=0;
+  const carouselPick=[1,19,0,12,10];const pictures=carouselPick.map(i=>galleryPhotos[i].f);const photoLabels=carouselPick.map(i=>galleryPhotos[i].label);let photoIndex=0;
   if($('#homeGalleryImage')){function renderPhoto(){const img=$('#homeGalleryImage');img.src=image(pictures[photoIndex]);img.alt=`Galeri foto: ${photoLabels[photoIndex]}`;$('#homeGalleryIndex').textContent=`${String(photoIndex+1).padStart(2,'0')} / 05`;}$$('[data-gallery-next]').forEach(b=>b.addEventListener('click',()=>{photoIndex=(photoIndex+1)%pictures.length;renderPhoto();}));$$('[data-gallery-prev]').forEach(b=>b.addEventListener('click',()=>{photoIndex=(photoIndex+pictures.length-1)%pictures.length;renderPhoto();}));}
   // Rental availability is confirmed manually; do not render simulated calendar dates.
   const rentGrid=$('#rentalProducts');if(rentGrid){const search=$('#rentalSearch');const fb=pills($('#rentBrandPills'),uniq(rentals,'brand'),'All brands',()=>render());function render(){const r=rentals.filter(p=>fb.ok(p.brand)&&(p.brand+' '+p.model).toLowerCase().includes(search.value.toLowerCase()));rentGrid.innerHTML=r.map(p=>`<article class="rental-card"><div class="rental-card-img"><img src="${image(p.img)}" alt="Foto ${esc(p.brand)} ${esc(p.model)}"><span data-status="${esc(p.status)}">${esc(p.status)}</span></div><div class="rental-card-text"><small>RENTAL / UNIT TERPISAH</small><h3>${esc(p.brand)} ${esc(p.model)}</h3><p>${rupiah(p.rate)} <span>/ hari · harga contoh</span></p><a href="#rentalAvailability" class="outline-link">Info jadwal ↓</a></div></article>`).join('')||'<p>Tidak ada kamera rental yang cocok.</p>';}search?.addEventListener('input',render);render();}

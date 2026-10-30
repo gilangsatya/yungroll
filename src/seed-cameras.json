@@ -11,9 +11,9 @@
     "memory": "SD",
     "img": "cameras/canon-ixus-silver.png",
     "shots": [
-      "photos/hasil-02.jpeg",
-      "photos/hasil-01.jpeg",
-      "photos/hasil-06.jpeg"
+      "photos/hasil-09.jpeg",
+      "photos/hasil-24.jpeg",
+      "photos/hasil-02.jpeg"
     ],
     "condition": "Detail kondisi fisik, fungsi LCD, lensa, tombol, flash, serta kelengkapan unit akan dicantumkan di sini.",
     "color": "Silver"
@@ -30,8 +30,8 @@
     "memory": "SD",
     "img": "cameras/sony-cybershot-silver.png",
     "shots": [
-      "photos/hasil-03.jpeg",
-      "photos/hasil-09.jpeg",
+      "photos/hasil-08.jpeg",
+      "photos/hasil-06.jpeg",
       "photos/hasil-05.jpeg"
     ],
     "condition": "Informasi kondisi bodi, lensa, layar, dan kelengkapan unit akan dicantumkan di sini.",
@@ -49,8 +49,9 @@
     "memory": "xD",
     "img": "product-fuji-float.png",
     "shots": [
-      "photos/hasil-04.jpeg",
-      "photos/hasil-10.jpeg"
+      "photos/hasil-22.jpeg",
+      "photos/hasil-11.jpeg",
+      "photos/hasil-21.jpeg"
     ],
     "condition": "Informasi kondisi unit tidak tersedia.",
     "color": "Silver"
@@ -67,9 +68,9 @@
     "memory": "SD",
     "img": "cameras/nikon-coolpix-silver.png",
     "shots": [
-      "photos/hasil-08.jpeg",
-      "photos/hasil-07.jpeg",
-      "photos/hasil-02.jpeg"
+      "photos/hasil-14.jpeg",
+      "photos/hasil-04.jpeg",
+      "photos/hasil-19.jpeg"
     ],
     "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini.",
     "color": "Silver"
@@ -87,8 +88,8 @@
     "img": "cameras/canon-powershot-s100-black.webp",
     "shots": [
       "photos/hasil-01.jpeg",
-      "photos/hasil-04.jpeg",
-      "photos/hasil-09.jpeg"
+      "photos/hasil-16.jpeg",
+      "photos/hasil-07.jpeg"
     ],
     "condition": "Informasi kondisi bodi, layar, lensa, dan fungsi kamera akan dicantumkan di sini.",
     "color": "Silver"
@@ -105,8 +106,8 @@
     "memory": "SD",
     "img": "cameras/sony-cybershot-violet.webp",
     "shots": [
-      "photos/hasil-06.jpeg",
-      "photos/hasil-03.jpeg",
+      "photos/hasil-18.jpeg",
+      "photos/hasil-13.jpeg",
       "photos/hasil-10.jpeg"
     ],
     "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini.",
@@ -124,9 +125,9 @@
     "memory": "xD",
     "img": "product-fuji-float.png",
     "shots": [
-      "photos/hasil-05.jpeg",
-      "photos/hasil-08.jpeg",
-      "photos/hasil-02.jpeg"
+      "photos/hasil-03.jpeg",
+      "photos/hasil-15.jpeg",
+      "photos/hasil-17.jpeg"
     ],
     "condition": "Informasi kondisi fisik dan fungsi kamera akan dicantumkan di sini.",
     "color": "Silver"
@@ -143,9 +144,9 @@
     "memory": "SD",
     "img": "cameras/nikon-coolpix-black.png",
     "shots": [
-      "photos/hasil-07.jpeg",
-      "photos/hasil-09.jpeg",
-      "photos/hasil-01.jpeg"
+      "photos/hasil-20.jpeg",
+      "photos/hasil-12.jpeg",
+      "photos/hasil-23.jpeg"
     ],
     "condition": "Informasi kondisi dan kelengkapan unit akan dicantumkan di sini.",
     "color": "Silver"

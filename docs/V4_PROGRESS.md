@@ -142,3 +142,7 @@ Lingkungan uji: `npm run dev` (Wrangler lokal, port 8790 karena 8787 terpakai), 
 ## Revisi: akhir rekomendasi → landing page (2026-10-30)
 - Setelah halaman rekomendasi, tombol utama kini "Continue to home": di beranda menutup kuis, dari halaman lain menuju `index.html` (tanpa membuka kuis lagi, `yr-quiz` ditandai). Katalog tetap ada lewat tautan "See all cameras". Sebelumnya tombol akhir menuju `shop.html`. Diuji lokal: katalog → kuis → 3 hasil → "Continue to home" → `/` tanpa kuis. `npm test` 77/77 (mock).
 - Nomor WhatsApp admin hanya berasal dari variabel `YUNGROLL_WA_NUMBER` (bukan tertulis di kode). Ganti lewat `.dev.vars` (lokal) dan `wrangler secret put YUNGROLL_WA_NUMBER` (online), format `62…` tanpa `+`/spasi.
+
+## Foto acak ke seluruh aset (2026-10-30, data uji)
+- 14 foto baru (`hasil-11..24`, dari dua zip WhatsApp, diperkecil ≤1280px, 63–207 KB) + 10 lama = 24. Dipasang dengan acak seed tetap: galeri (24, urutan acak), carousel beranda (5), pemilih kuis (10; tiap foto menunjuk satu unit pemiliknya), `shots` 8 unit seed (3 per unit). Label dan alt foto baru ditulis dari isi foto. `docs/update-demo-shots.sql` memperbarui unit yang sudah ada di DB (lokal sudah dijalankan; online dijalankan pemilik). Pemetaan foto→unit hanya contoh uji, bukan klaim kamera pemotret.
+- Uji: `npm run check` exit 0, `npm test` 77/77 (mock); 24 gambar galeri semua 200 di browser lokal; `/data.js` memuat `shots` baru. Belum di-commit.
