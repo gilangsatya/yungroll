@@ -120,7 +120,7 @@ const jpegSize = (buf) => {
 test('foto contoh hasil jepretan: galeri dan seed merujuk berkas yang ada, dimensi cocok, nama lolos validasi', () => {
   const js = readPublic('js/app.js');
   const list = [...js.matchAll(/\{f:'(photos\/[a-z0-9-]+\.jpeg)',w:(\d+),h:(\d+),label:'([^']+)',alt:'([^']+)'\}/g)];
-  assert.equal(list.length, 24, '24 foto di galeri');
+  assert.equal(list.length, 23, '23 foto di galeri');
   for (const [, file, w, h, label, alt] of list) {
     const size = jpegSize(readFileSync(new URL(`assets/${file}`, publicDir)));
     assert.deepEqual(size, [Number(w), Number(h)], `${file}: dimensi di app.js harus sama dengan berkas (agar tanpa layout shift)`);

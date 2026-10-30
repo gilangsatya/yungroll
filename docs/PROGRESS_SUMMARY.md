@@ -22,7 +22,7 @@ Brief: `docs/archive/BRIEF_REDESIGN_V4.md`. Baseline: 69/69 tes.
 - **Tahap 3:** katalog tanpa kartu di latar putih; foto absolut di kotak `aspect-ratio`; hover hanya kursor halus.
 - **Tahap 4 (opsional):** dilewati. **Tahap 5:** dokumen + `tests/v4-contract.test.js`.
 - **Email notifikasi** disesuaikan gaya V4 (tes email tetap lulus).
-- **Foto pemilik:** 24 `photos/hasil-*.jpeg` (≤1280px) dipasang acak dengan seed tetap ke galeri, carousel, kuis, dan `shots` unit seed; DB online butuh `docs/update-demo-shots.sql --remote`.
+- **Foto pemilik:** 23 `photos/hasil-*.jpeg` (hasil-01 dihapus belakangan atas permintaan pemilik) (≤1280px) dipasang acak dengan seed tetap ke galeri, carousel, kuis, dan `shots` unit seed; DB online butuh `docs/update-demo-shots.sql --remote`.
 - **Revisi besar 12 poin:** header (brand kiri, menu Inggris), pembuka kuis "Which result do you like?" menggantikan carousel `#intro`, filter merek + warna (field Warna baru di admin) menggantikan pil status, rental berkalender → formulir → tautan WhatsApp (tanpa booking/pembayaran otomatis), copy headline Inggris + sub Indonesia.
 - **Revisi visual lanjutan:** tanpa aksen kuning, tanpa latar titik, pita hitam sebagai pemisah antarbagian, judul serif Instrument Serif (isi Inter), hero satu CTA, galeri tepat setelah hero, foto masuk dari samping, tombol/CTA dipertegas, akhir rekomendasi kembali ke landing page, copy hero tanpa kata "bekas".
 - **Uji V4:** `npm run check` exit 0; `npm test` 76/76 → 77/77 (mock). Browser 1024/375: pembuka, filter (Canon → 2, Canon+Silver → 2, reset → 6), kalender + pesan WhatsApp.

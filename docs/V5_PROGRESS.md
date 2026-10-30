@@ -93,3 +93,9 @@ HP fisik (iOS Safari, Android), Firefox/Safari desktop, pembaca layar sungguhan;
 - Foto diisi `js/effects/hero-float.js` (menggantikan `hero-carousel.js`) lewat `buildHeroPhotos` di `js/hero-slides.js`: `shots` unit Ready (satu per unit dulu), kekurangan diisi foto bawaan. Kartu unit (kamera + harga) tidak lagi tampil di hero; unit tetap ada di katalog.
 - Terukur: 1440×900 panel 705×600, foto tengah 442×552, sisi 378×453; 390×844 panel tinggi 380px (≤56svh), `scrollWidth` 390. Gerak melayang tidak teramati visual (pane); hanya struktur dan keadaan akhir.
 - Tes: `tests/hero-slides.test.js` dan tes hero di `tests/v4-contract.test.js` ditulis ulang; `npm test` 92/92.
+
+## Foto dihapus atas permintaan pemilik
+- `photos/hasil-01.jpeg` (perempuan berjongkok di batu saat senja; foto paling kiri di hero) **tidak boleh dipakai** (izin orang di foto tidak ada). Berkas dihapus; rujukan dibuang dari galeri (`galleryPhotos`, kini 23 foto), seed (`seed-cameras.json`, `migrations/0002_demo_seed.sql`), `docs/update-demo-shots.sql` (unit `a620-silver-02` kini 2 foto contoh), pemilih kuis (`p1` → `hasil-16`, jumlah tetap 10), dan tes. Carousel galeri beranda kini memilih foto lewat nama berkas, bukan indeks array, supaya penghapusan tidak menggeser pilihan.
+- Dokumen sejarah (`docs/archive/V4_PROGRESS.md`, `docs/BRIEF_REDESIGN_V5.md`) masih menyebut `hasil-01` sebagai catatan masa lalu; tidak diubah.
+- DB lokal sudah diperbarui (`update-demo-shots.sql --local`). **DB online** masih menyimpan foto itu sampai `docs/update-demo-shots.sql --remote` dijalankan pemilik.
+- Berkas masih ada di **riwayat git** (commit sebelumnya, belum di-push). Menghapusnya dari riwayat butuh penulisan ulang riwayat; belum dilakukan, menunggu keputusan pemilik.

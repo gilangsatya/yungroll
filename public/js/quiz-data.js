@@ -5,7 +5,7 @@ export default {
   brands: ['Canon', 'Sony', 'Nikon', 'Fujifilm'],
   /* products = id unit yang menghasilkan foto itu (nilai 3), brand = merek yang sama (nilai 1). label hanya untuk admin, tidak tampil ke pengunjung. */
   photos: [
-    { id: 'p1', src: 'photos/hasil-01.jpeg', label: 'Contoh foto 1', brand: 'Canon', products: ['a620-silver-02'] },
+    { id: 'p1', src: 'photos/hasil-16.jpeg', label: 'Contoh foto 1', brand: 'Canon', products: ['a620-silver-02'] },
     { id: 'p2', src: 'photos/hasil-19.jpeg', label: 'Contoh foto 2', brand: 'Nikon', products: ['s200-silver-01'] },
     { id: 'p3', src: 'photos/hasil-10.jpeg', label: 'Contoh foto 3', brand: 'Sony', products: ['w810-black-02'] },
     { id: 'p4', src: 'photos/hasil-18.jpeg', label: 'Contoh foto 4', brand: 'Sony', products: ['w810-black-02'] },

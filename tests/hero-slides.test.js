@@ -4,12 +4,12 @@ import { buildHeroPhotos, FALLBACK_PHOTOS } from '../public/js/hero-slides.js';
 
 test('hero foto: dari shots unit Ready, satu per unit dulu, urutan [tengah, kiri, kanan]', () => {
   const products = [
-    { id: 'a', status: 'Ready', shots: ['photos/hasil-01.jpeg', 'photos/hasil-02.jpeg'] },
+    { id: 'a', status: 'Ready', shots: ['photos/hasil-11.jpeg', 'photos/hasil-02.jpeg'] },
     { id: 'b', status: 'Sold', shots: ['photos/hasil-03.jpeg'] },
     { id: 'c', status: 'On hold', shots: ['photos/hasil-04.jpeg'] },
     { id: 'd', status: 'Ready', shots: ['photos/hasil-05.jpeg'] },
   ];
-  assert.deepEqual(buildHeroPhotos(products), ['photos/hasil-01.jpeg', 'photos/hasil-05.jpeg', 'photos/hasil-02.jpeg']);
+  assert.deepEqual(buildHeroPhotos(products), ['photos/hasil-11.jpeg', 'photos/hasil-05.jpeg', 'photos/hasil-02.jpeg']);
 });
 
 test('hero foto: kekurangan diisi foto bawaan tanpa duplikat; tanpa data → semua bawaan', () => {

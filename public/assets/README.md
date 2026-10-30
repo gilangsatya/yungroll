@@ -3,7 +3,7 @@
 - `logo.svg`: wordmark monokrom YUNGROLL.
 - `fonts/`: font host sendiri (lihat `fonts/README.md`).
 - `cameras/*`: foto kamera demo (seed, rental, hero). Bukan stok nyata.
-- `photos/hasil-*.jpeg`: 24 contoh hasil foto (data uji) untuk galeri, carousel, kuis, dan `shots` unit seed.
+- `photos/hasil-*.jpeg`: 23 contoh hasil foto (hasil-01 dihapus atas permintaan pemilik; nomor tidak dipakai ulang) (data uji) untuk galeri, carousel, kuis, dan `shots` unit seed.
 - `product-*-float.png`: potongan kamera untuk cerita "From first look to first shot" (beranda) dan seed Fujifilm.
 - `photo-*.svg`: ilustrasi contoh foto lama. Masih dirujuk tes dan mungkin masih ada di `shots` DB online sampai `docs/update-demo-shots.sql --remote` dijalankan; hapus setelah itu.
 - `camera-fallback.svg`, `camera-angle-placeholder.svg`: placeholder bila foto unit/kondisi belum ada.

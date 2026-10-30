@@ -60,7 +60,6 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
     {f:'photos/hasil-05.jpeg',w:960,h:1280,label:'Tanaman di cahaya hangat',alt:'Pot tanaman berbentuk wajah di atas ubin putih dengan cahaya hangat di tirai'},
     {f:'photos/hasil-10.jpeg',w:1280,h:960,label:'Langit malam',alt:'Perempuan berbaju putih berdiri di pantai di bawah langit senja yang gelap'},
     {f:'photos/hasil-04.jpeg',w:1280,h:960,label:'Potret di celah karang',alt:'Potret dekat perempuan berbaju rajut biru muda di antara dinding karang'},
-    {f:'photos/hasil-01.jpeg',w:1280,h:960,label:'Senja di pantai',alt:'Perempuan berjongkok di atas batu berlumut saat matahari terbenam di pantai'},
     {f:'photos/hasil-13.jpeg',w:1280,h:960,label:'Siluet senja',alt:'Potret pria berbaju putih dengan wajah terang berlebih di depan langit senja yang gelap'},
     {f:'photos/hasil-18.jpeg',w:960,h:1280,label:'Pantai senja',alt:'Seseorang menoleh di pantai dengan langit senja dan ombak di belakangnya'},
     {f:'photos/hasil-09.jpeg',w:1280,h:960,label:'Cahaya dari celah',alt:'Perempuan menoleh ke samping di celah karang dengan cahaya terang di belakangnya'},
@@ -68,8 +67,8 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
     {f:'photos/hasil-02.jpeg',w:1280,h:960,label:'Batu berlumut',alt:'Perempuan duduk di batu berlumut di pantai dengan pondok beratap jerami di belakangnya'},
     {f:'photos/hasil-11.jpeg',w:1280,h:960,label:'Makan siang di kafe',alt:'Pria berambut ikal duduk di depan kafe menyantap pizza di atas piring'}
   ];
-  const carouselPick=[1,19,0,12,10];const homeRow=$('#homeGalleryRow');
-  if(homeRow)homeRow.innerHTML=carouselPick.map(i=>{const p=galleryPhotos[i];return `<li class="v3-cslide" data-label="${esc(p.label)}"><img src="${image(p.f)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"></li>`;}).join('');
+  const carouselPick=['photos/hasil-14.jpeg','photos/hasil-18.jpeg','photos/hasil-19.jpeg','photos/hasil-15.jpeg','photos/hasil-03.jpeg'];const homeRow=$('#homeGalleryRow');
+  if(homeRow)homeRow.innerHTML=carouselPick.map(f=>{const p=galleryPhotos.find(x=>x.f===f);return `<li class="v3-cslide" data-label="${esc(p.label)}"><img src="${image(p.f)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"></li>`;}).join('');
   // Rental availability is confirmed manually; do not render simulated calendar dates.
   const rentGrid=$('#rentalProducts');if(rentGrid){const search=$('#rentalSearch');const fb=pills($('#rentBrandPills'),uniq(rentals,'brand'),'All brands',()=>render());function render(){const r=rentals.filter(p=>fb.ok(p.brand)&&(p.brand+' '+p.model).toLowerCase().includes(search.value.toLowerCase()));rentGrid.innerHTML=r.map(p=>`<article class="rental-card"><div class="rental-card-img"><img src="${image(p.img)}" alt="Foto ${esc(p.brand)} ${esc(p.model)}"><span data-status="${esc(p.status)}">${esc(p.status)}</span></div><div class="rental-card-text"><small>RENTAL / UNIT TERPISAH</small><h3>${esc(p.brand)} ${esc(p.model)}</h3><p>${rupiah(p.rate)} <span>/ hari · harga contoh</span></p><a href="#rentalAvailability" class="outline-link">Info jadwal ↓</a></div></article>`).join('')||'<p>Tidak ada kamera rental yang cocok.</p>';}search?.addEventListener('input',render);render();}
   const wall=$('#galleryWall');if(wall)wall.innerHTML=galleryPhotos.map((p,i)=>`<figure class="gallery-cell"><img src="${image(p.f)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"><figcaption><span>${String(i+1).padStart(2,'0')} / ${esc(p.label)}</span><span>yungroll photo gallery</span></figcaption></figure>`).join('');
