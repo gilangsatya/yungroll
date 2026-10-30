@@ -70,11 +70,13 @@ html,body{background:var(--paper)}
 .admin-secondary:hover{background:var(--surface);border-color:var(--ink)}
 .search-field input,.filter-field select{border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .inventory-list{border-top:1px solid var(--line)}
-.item-img{background:var(--matte);border-radius:12px}
+.item-img-box{display:block;width:90px;height:90px;background:var(--matte);border-radius:12px;overflow:hidden}
+.item-img{width:100%;height:100%;object-fit:contain;background:none;border-radius:0;mix-blend-mode:multiply;display:block}
 .item-info h3{letter-spacing:-.025em}
 .stock-pill{border-radius:999px;padding:5px 9px;border-color:var(--line)}
-.stock-pill.ready{background:#eaf3ed;border-color:#eaf3ed;color:#1e6b3a}
-.stock-pill.hold{background:#f8f0e0;border-color:#f8f0e0;color:#8a5a00}
+.stock-pill.ready{background:#dff1e5;border-color:#9fd1ae;color:#17592f}
+.stock-pill.hold{background:#ffe9cf;border-color:#f0b877;color:#8f4a00}
+.stock-pill.draft{background:#fbe1dd;border-color:#eba49b;color:#a52319}
 .stock-pill.sold{background:var(--ink);border-color:var(--ink);color:#fff}
 .item-edit{border:1px solid var(--line);border-radius:999px;padding:9px 16px}
 .item-edit:hover{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -93,6 +95,7 @@ html,body{background:var(--paper)}
   .admin-hero h1{font-size:clamp(2.4rem,11vw,3.6rem)}
   .login-head h1{font-size:clamp(2.4rem,11vw,3.6rem)}
   .editor-dialog{border-radius:0}
+  .item-img-box{width:65px;height:80px}
   .hero-graphic{min-height:120px;border-radius:16px}
   .hero-graphic strong{font-size:3.6rem}
 }
