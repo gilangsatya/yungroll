@@ -9,7 +9,7 @@ Editorial sampai merge disetujui. Rollback: tag `pre-v3`. Progres dan
 bukti uji: `docs/V3_PROGRESS.md`.
 
 -   **Berkas:** `public/css/style.css` (token, dasar, komponen, halaman) dan
-    `public/js/effects.js` (modul per fitur, aman bila elemen tidak ada), dimuat
+    `public/js/effects/` (modul per fitur, aman bila elemen tidak ada), dimuat
     setelah `css/base.css` di 8 halaman publik. Body publik:
     `class="v3" data-theme="v3"`. Admin tidak memuat v3.
 -   **Token (solid, di `:root`):** `--bg #FFFFFF`, `--surface #F5F5F7`,

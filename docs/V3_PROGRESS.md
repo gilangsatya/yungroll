@@ -18,15 +18,15 @@ Branch kerja: `redesign-v3`. Titik awal: tag `pre-v3` (= `809b54c`, HEAD `redesi
 
 ## Tahap 1 — Token, dasar, navbar, footer (selesai)
 - Baru: `public/css/style.css` (token §3 brief + `--matte`, `--muted-strong`, `--ink-strong`, permukaan status; dasar; tipografi Inter/DM Mono; tombol `.v3-btn`/`.pill-dark`; tautan garis-bawah-tumbuh; field/pil/select; navbar; footer gelap; dialog cari; toast; reveal; view transition; reduced motion).
-- Baru: `public/js/effects.js` (satu rAF bersama, navbar menyusut 72→56px via transform, menu HP lembar penuh: kunci scroll + `inert` + fokus masuk/kembali, reveal IntersectionObserver dengan stagger 60ms).
+- Baru: `public/js/effects/` (satu rAF bersama, navbar menyusut 72→56px via transform, menu HP lembar penuh: kunci scroll + `inert` + fokus masuk/kembali, reveal IntersectionObserver dengan stagger 60ms).
 - 7 halaman publik: muat Google Fonts (Inter 400–700, DM Mono 400/500) + `css/style.css` setelah `css/base.css`; lepas `v2.css`, `motion.css`, `motion.js`; body `class="v3" data-theme="v3"` (tanpa `data-shared`); skrip `localStorage yr-design` di index dihapus; navbar dan footer baru (label navigasi Indonesia; ID/atribut kontrak tetap; tombol menu memakai ikon garis yang berubah jadi ×).
 - Tag `data.js` tetap. File `v2.css`, `motion.css`, `motion.js` belum dihapus (tahap 6).
-- Uji: `node --check public/js/effects.js` OK; `npm run check` exit 0; `npm test` 51/51. Browser 375px: menu buka/tutup, Esc, fokus kembali, tanpa scroll horizontal. Catatan: pane browser tersembunyi sehingga transisi CSS tidak berjalan saat diukur; nilai akhir diverifikasi lewat CSS terhitung.
+- Uji: `node --check public/js/effects/` OK; `npm run check` exit 0; `npm test` 51/51. Browser 375px: menu buka/tutup, Esc, fokus kembali, tanpa scroll horizontal. Catatan: pane browser tersembunyi sehingga transisi CSS tidak berjalan saat diukur; nilai akhir diverifikasi lewat CSS terhitung.
 
 ## Tahap 2 — Beranda (selesai)
 - `index.html` main ditulis ulang: hero 3D (label "DIGICAM PILIHAN", H1 "Foto dengan karakter.", sub dan CTA sesuai brief; tiga lapis: kamera utama cutout `fetchpriority="high"` + preload, kamera sekunder bermatte, kartu foto sampel; catatan "Ilustrasi · aset demo, bukan stok") → pernyataan 3 fakta (dari teks/fitur yang ada) → katalog ringkas (ID tetap) → cerita sticky 4 langkah di pita gelap (teks lama, tanpa klaim baru) → galeri carousel → rental teaser (`rental-manual-note`) → panduan.
 - `css/style.css`: panggung matte, kartu produk (status bertitik warna, hover garis ink + foto naik 6px, satu unit = kartu melebar 7/5, ≥3 unit = kartu pertama unggulan), hero, fakta, cerita sticky (≤640px dan reduced motion = daftar statis), carousel, split rental, daftar panduan. Reveal kini memakai properti `translate` agar tidak bentrok dengan tilt.
-- `js/effects.js`: `aria-pressed` pil filter; hero tilt kursor maks 10° (lerp di rAF bersama) / parallax scroll ringan tanpa kursor; tilt kartu dan `.detail-visual` maks 8° dengan foto `translateZ`; cerita aktif via IntersectionObserver; carousel (otomatis 6 dtk, jeda hover/fokus/tab tersembunyi/di luar layar, tombol Jeda/Putar, titik, swipe, panah keyboard, `aria-live` off saat berputar dan polite saat berhenti, mati saat reduced motion); penanganan promise view transition agar tidak ada `AbortError` di konsol.
+- `js/effects/`: `aria-pressed` pil filter; hero tilt kursor maks 10° (lerp di rAF bersama) / parallax scroll ringan tanpa kursor; tilt kartu dan `.detail-visual` maks 8° dengan foto `translateZ`; cerita aktif via IntersectionObserver; carousel (otomatis 6 dtk, jeda hover/fokus/tab tersembunyi/di luar layar, tombol Jeda/Putar, titik, swipe, panah keyboard, `aria-live` off saat berputar dan polite saat berhenti, mati saat reduced motion); penanganan promise view transition agar tidak ada `AbortError` di konsol.
 - Uji: check exit 0, tes 51/51; browser 1280 dan 375: tanpa scroll horizontal, carousel dot/next/prev/Arrow/Jeda terverifikasi lewat DOM; cerita aktif berganti saat scroll.
 
 ## Tahap 3 — Katalog dan detail kamera (selesai)
@@ -52,7 +52,7 @@ Branch kerja: `redesign-v3`. Titik awal: tag `pre-v3` (= `809b54c`, HEAD `redesi
 
 ## Tahap 6 — Bersihkan lapisan lama dan dokumen (selesai)
 - Dihapus: `public/v2.css`, `public/motion.css`, `public/motion.js` (tidak dirujuk halaman mana pun; admin tidak memakainya).
-- `css/base.css` dipangkas 62.537 → ±28.600 byte dengan skrip: 391 aturan dan 424 selektor dibuang karena memuat `[data-theme="flash"]` (tidak ada halaman ber-`data-theme` flash atau ber-`data-shared`) atau class yang tidak muncul sebagai kata di 8 halaman publik, `js/app.js`, maupun `js/effects.js` (prefiks dinamis seperti `gcell-${i}` diperhitungkan); 3 `@keyframes` tak dirujuk; `@import` Google Fonts lama (DM Sans, Space Grotesk, Playfair); 2 deklarasi `backdrop-filter`. Token font lama di `:root` diarahkan ke Inter.
+- `css/base.css` dipangkas 62.537 → ±28.600 byte dengan skrip: 391 aturan dan 424 selektor dibuang karena memuat `[data-theme="flash"]` (tidak ada halaman ber-`data-theme` flash atau ber-`data-shared`) atau class yang tidak muncul sebagai kata di 8 halaman publik, `js/app.js`, maupun `js/effects/` (prefiks dinamis seperti `gcell-${i}` diperhitungkan); 3 `@keyframes` tak dirujuk; `@import` Google Fonts lama (DM Sans, Space Grotesk, Playfair); 2 deklarasi `backdrop-filter`. Token font lama di `:root` diarahkan ke Inter.
 - **Bukti tidak mengubah tampilan:** sidik gaya terhitung (26 properti + `::before/::after`, semua elemen) diambil sebelum dan sesudah dalam kondisi identik (`git stash` → ukur → `stash pop` → ukur). 375px/DPR 2: 7 halaman identik. 1280px/DPR 1: identik kecuali `backdrop-filter` navbar `blur(12px)` → `none` (nilai yang memang dimaksud v3; dulu ditimpa `css/style.css`).
 - Bug ditemukan saat pembuktian dan diperbaiki: kotak `aspect-ratio` pada `.item-art`, `.detail-visual`, `.rental-card-img` membesar mengikuti tinggi intrinsik foto setelah gambar lazy termuat (beranda 1280px +41px). Foto kini diposisikan absolut di dalam `--art-pad`, sehingga foto unggahan admin berproporsi apa pun tidak merusak rasio.
 - `css/style.css`: override `backdrop-filter:none` dihapus (tidak perlu lagi).
@@ -81,7 +81,7 @@ Lingkungan: `npm run dev` (Wrangler lokal, port 8788), browser pane Chromium di 
 - `hero-canon-cutout.png` (532 KB) belum dioptimalkan.
 
 ## Tahap 7 dan 8 (permintaan pemilik setelah tinjauan)
-- **Tahap 7, halaman detail:** bar beli menempel (nama, status, harga, tombol "Beli unit ini") muncul saat tombol beli asli keluar dari layar; strip "Unit lain" dari `window.YR_PRODUCTS` (hanya status Ready, maks 6). Tautan checkout disalin dari tombol asli; alur checkout tidak berubah. Dibuat di `js/effects.js`, `css/style.css`, `camera.html` (bukan `js/app.js`).
+- **Tahap 7, halaman detail:** bar beli menempel (nama, status, harga, tombol "Beli unit ini") muncul saat tombol beli asli keluar dari layar; strip "Unit lain" dari `window.YR_PRODUCTS` (hanya status Ready, maks 6). Tautan checkout disalin dari tombol asli; alur checkout tidak berubah. Dibuat di `js/effects/`, `css/style.css`, `camera.html` (bukan `js/app.js`).
 - **Tahap 8, layar pembuka beranda:** carousel coverflow 11 panel 3D (tengah paling depan, sisi makin ke belakang; panah, keyboard, geser, klik panel; headline "Menyediakan kurasi digicam terbaik, with every details filled up."), tombol hitam berpanah menggeser ke beranda. Tampil sekali per sesi tab (`sessionStorage` `yr-intro`, dipasang lewat skrip inline kecil di `<head>`); tanpa JS atau dengan hash di URL tidak tampil; tombol "Lewati" dan Esc tersedia; saat tampil, header/main/footer `inert`. Reduced motion: tanpa geser. Pola titik latar memakai SVG data-URI, bukan gradient.
 - **Aset:** memakai PNG/JPG yang sudah ada sebagai placeholder, diberi label "Ilustrasi · aset demo, bukan stok". Ganti dengan foto pemilik saat siap (urutan di `index.html`, `--i` dari -5 sampai 5).
 - **Tes:** `npm run check` exit 0; `npm test` 56/56 (+2 kontrak). Uji browser lokal (Chromium, pane tersembunyi): layar pembuka tampil, klik tombol menghapusnya, fokus ke judul hero, `yr-intro` tersimpan, muat ulang tidak menampilkannya; bar beli muncul setelah scroll; 375px tanpa overflow (5 panel).
@@ -89,7 +89,13 @@ Lingkungan: `npm run dev` (Wrangler lokal, port 8788), browser pane Chromium di 
 - **Catatan keputusan:** pemilik meminta tampilan "persis Apple". Yang dipakai adalah bahasa desainnya (tipografi, ruang kosong, bar beli); logo, teks, dan aset Apple tidak disalin.
 
 ## Penamaan ulang file (2026-10-30, permintaan pemilik untuk presentasi)
-- `designs.css` → `css/base.css`, `v3.css` → `css/style.css`, `site.js` → `js/app.js`, `v3.js` → `js/effects.js`. `/data.js` (rute dinamis worker) tidak berubah. File admin tidak diubah.
+- `designs.css` → `css/base.css`, `v3.css` → `css/style.css`, `site.js` → `js/app.js`, `v3.js` → `js/effects/`. `/data.js` (rute dinamis worker) tidak berubah. File admin tidak diubah.
 - Brief lama dan semua changelog dipindah ke `docs/archive/`. Peta fitur → file ada di `docs/CODE_MAP.md`.
 - Tes kontrak disesuaikan ke jalur baru dan tetap memindai seluruh `css/` (tidak dilemahkan). `package.json` hanya berubah di skrip `check` (jalur `public/js/app.js`).
 - Dokumen di `docs/archive/` masih menyebut nama lama; itu catatan sejarah.
+
+## Pecah effects.js (2026-10-30)
+- `js/effects.js` dipecah jadi 13 file di `js/effects/` (satu file satu fitur + `core.js` + `main.js`), dimuat dengan satu tag `<script type="module" src="js/effects/main.js">`. Isi kode dipindah apa adanya; tidak ada perubahan perilaku yang disengaja.
+- Tes kontrak: urutan skrip diperbarui, tes baru memastikan `main.js` mengimpor setiap file dan semua import lokal ada. `npm test` 57/57.
+- Browser lokal: 12 modul termuat (200); layar pembuka, pil filter, cerita sticky, titik carousel, dan reveal terbukti jalan. Bar beli di detail kamera tidak sempat dikonfirmasi ulang setelah pemecahan karena scroll di pane tersembunyi tidak berjalan (sebelum pemecahan sudah terbukti).
+- Catatan: modul ES tidak jalan lewat `file://`; situs memang harus dijalankan lewat worker (`npm run dev`).

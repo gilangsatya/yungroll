@@ -12,7 +12,7 @@ test('halaman publik v3 tetap memuat data.js dinamis dan aset v3 dengan urutan b
     assert.match(html, /<body class="v3"[^>]*data-theme="v3"/, `${name}: body harus v3`);
     assert.doesNotMatch(html, /data-shared/, `${name}: data-shared mengaktifkan tema lama`);
     // /data.js dibuat worker (run_worker_first); tanpa tag ini katalog, detail, dan checkout kosong.
-    assert.match(html, /<script src="data\.js"><\/script><script src="js\/app\.js"><\/script><script src="js\/effects\.js"><\/script>/, `${name}: urutan skrip data.js → js/app.js → js/effects.js`);
+    assert.match(html, /<script src="data\.js"><\/script><script src="js\/app\.js"><\/script><script src="js\/effects\/main\.js" type="module"><\/script>/, `${name}: urutan skrip data.js → js/app.js → js/effects/main.js`);
     assert.ok(html.indexOf('href="css/base.css"') < html.indexOf('href="css/style.css"'), `${name}: style.css dimuat setelah base.css`);
     assert.doesNotMatch(html, /v2\.css|motion\.css|motion\.js/, `${name}: lapisan lama tidak dimuat`);
   }
@@ -30,7 +30,7 @@ test('CSS dan HTML publik tanpa gradient, blur, atau backdrop-filter', () => {
 test('halaman admin tidak memuat lapisan tampilan publik', () => {
   for (const name of ['admin.html', 'admin-login.html']) {
     const html = readPublic(name);
-    assert.doesNotMatch(html, /css\/style\.css|css\/base\.css|js\/effects\.js|js\/app\.js/, `${name}: admin memakai admin-panel.css saja`);
+    assert.doesNotMatch(html, /css\/style\.css|css\/base\.css|js\/effects\/|js\/app\.js/, `${name}: admin memakai admin-panel.css saja`);
   }
 });
 
@@ -47,7 +47,16 @@ test('layar pembuka beranda: tampil hanya dengan JS, bisa dilewati, dan diingat 
 
 test('detail kamera: bar beli dan unit lain tersedia tanpa mengubah tautan checkout', () => {
   assert.match(readPublic('camera.html'), /id="moreUnits"/);
-  const js = readPublic('js/effects.js');
+  const js = readPublic('js/effects/buy-bar.js');
   assert.match(js, /buy-bar/);
   assert.match(js, /cta\.getAttribute\('href'\)/, 'tautan checkout disalin dari tombol asli');
+});
+
+test('efek tampilan: main.js mengimpor setiap file fitur di js/effects/ dan semua import lokal ada', () => {
+  const files = readdirSync(new URL('js/effects/', publicDir)).filter((f) => f.endsWith('.js'));
+  const main = readPublic('js/effects/main.js');
+  for (const f of files.filter((n) => n !== 'main.js')) assert.ok(main.includes(`'./${f}'`), `${f}: belum diimpor main.js`);
+  for (const f of files) {
+    for (const m of readPublic(`js/effects/${f}`).matchAll(/from '\.\/([\w-]+\.js)'/g)) assert.ok(files.includes(m[1]), `${f}: import ${m[1]} tidak ada`);
+  }
 });
