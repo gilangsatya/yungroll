@@ -145,3 +145,4 @@ HP fisik (iOS Safari, Android), Firefox/Safari desktop, pembaca layar sungguhan;
 - **Katalog:** di bawah 520px kembali **2 kolom** (3 kolom terlalu kecil untuk dibaca); teks 12,5px/12px, tombol 32px tersejajar di dasar kartu (`margin-top:auto`), badge status dikecilkan (17px tinggi, 9px font).
 - **Seksi cerita:** ilustrasi SVG kartun langkah 3 diganti foto asli (`hasil-18`), `photo-street.svg` dihapus; jarak antar langkah dirapatkan di HP. **Rental teaser:** kolom teks 7/12 agar kartu catatan tidak sempit.
 - **Tinjauan penuh beranda** (375px, atas ke bawah: hero, katalog, galeri, cerita, fakta, rental, panduan, footer) plus katalog, detail unit, dan galeri: tersusun tanpa luapan; tinggi beranda 4.610px. Belum dideploy. `npm test` 94/94.
+- **Deploy (revisi HP + skala desktop + transisi lambat):** dideploy dan diverifikasi online (blok CSS 8d ada, foto cerita baru, `photo-street.svg` 404).
