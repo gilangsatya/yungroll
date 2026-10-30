@@ -75,3 +75,18 @@ test('email test tidak aktif di domain produksi walaupun login sah',async()=>{
  const r=await worker.fetch(request('/api/admin/email/test',{email:'penerima@example.com',confirmEmail:'penerima@example.com'},s,domain),e,ctx);
  assert.equal(r.status,403);
 });
+
+test('email receipt dan uji mengikuti gaya V4: putih polos, tanpa gradient/blur/bayangan, tanpa warna lama, penanda tetap ada',()=>{
+ const receipt=receiptHTML({buyer_name:'Santi',product_name:'Canon A620',order_id:'YR-SBX-01',amount:350000},'6281234567890',true);
+ const test=testEmailHTML('6281234567890');
+ for(const html of [receipt,test]){
+  assert.match(html,/yungroll<span[^>]*>✳<\/span>/,'wordmark huruf kecil bertanda aksen');
+  assert.doesNotMatch(html,/>yungroll\.</,'wordmark lama "yungroll." (dengan titik) hilang');
+  assert.doesNotMatch(html,/gradient|blur\(|box-shadow|backdrop-filter/i);
+  assert.doesNotMatch(html,/#9e2821|#b52822|#f5f2ed|#f3f1ec|DIGICAM ARCHIVE/i,'warna dan label gaya lama hilang');
+  assert.match(html,/background:#ffffff/);assert.match(html,/#D2D2D7/);
+  assert.match(html,/https:\/\/wa\.me\/6281234567890\?text=/);
+ }
+ assert.match(receipt,/SANDBOX/);assert.match(receipt,/YR-SBX-01/);assert.match(receipt,/Rp\s?350\.000/);
+ assert.match(test,/bukan receipt/i);assert.match(test,/TEST MODE · NO PAYMENT/);assert.match(test,/TIDAK ADA TRANSAKSI/);
+});
