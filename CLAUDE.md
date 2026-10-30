@@ -65,4 +65,4 @@ Bahasa Indonesia ringkas. Pisahkan fakta, asumsi, saran, dan keputusan yang suda
 - Terverifikasi 2026-10-29 setelah penggabungan v10.4.3: `npm run check` exit 0, `npm test` lulus 51/51 (mock, bukan layanan live). Pesan "endpoint failed ... 403" di output tes berasal dari tes penolakan yang memang diharapkan.
 - Kesiapan Production belum diverifikasi.
 - Redesign v3 (2026-10-30, branch `redesign-v3`, tag awal `pre-v3`): `npm run check` exit 0, `npm test` 54/54 (51 lama + 3 kontrak v3; mock). Hasil uji browser lokal dan hal yang belum diuji: `docs/V3_PROGRESS.md`. Belum di-merge ke `master`.
-- V4 (2026-10-30, branch `redesign-v4`, tag awal `pre-v4`): `npm run check` exit 0, `npm test` 72/72 (69 lama + 3 kontrak V4; mock). Uji browser lokal (Chromium, pane tersembunyi) dan batasannya: `docs/V4_PROGRESS.md`. Belum di-merge.
+- V4 (2026-10-30, branch `redesign-v4`, tag awal `pre-v4`): `npm run check` exit 0, `npm test` 73/73 (mock). Uji browser lokal (Chromium, pane tersembunyi) dan batasannya: `docs/V4_PROGRESS.md`. Belum di-merge.

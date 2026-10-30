@@ -181,14 +181,13 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
                     blur.                                      dilepas saat
                                                                terbuka.
 
-  D-025             Hero beranda: satu    Diterapkan; rasa     Tali aset
-                    kamera di latar       gerak menunggu       tergeletak, jadi
-                    putih, ayunan         penilaian pemilik    terbaca goyangan,
-                    `rotate` ±1,5°                             bukan bandul
-                    periode 6 s; kartu                         tergantung. Matikan
-                    foto dan kamera kedua                      dengan hapus satu
-                    dihapus.                                   deklarasi
-                                                               `animation`.
+  D-025             Hero beranda: tiga    Confirmed pemilik    Menggantikan versi
+                    panel kamera          (revisi 2026-10-30)  satu kamera bandul
+                    bersusunan carousel,                       (kamera cutout dinilai
+                    tanpa geser,                               jadul). Aset sama dengan
+                    mengambang `translate`                     carousel: foto berlatar
+                    ±6px, periode 7 s.                         putih, panel berbingkai
+                                                               agar rapi di latar putih.
 
   D-026             Katalog dan rental    Arah: Confirmed      Foto produk perlu
                     tanpa kartu di latar  pemilik. Hapus       latar

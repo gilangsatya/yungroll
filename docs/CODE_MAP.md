@@ -37,7 +37,7 @@ Urutan skrip di setiap halaman: `data.js` (dibuat worker, berisi data produk) â†
 | Checkout, ongkir, Midtrans Sandbox | `js/app.js` | `checkoutForm`, `/api/midtrans`, `/api/shipping/rates` |
 | Kuis pemilihan kamera | `js/quiz.js` (tampilan), `js/quiz-logic.js` (skor), `js/quiz-data.js` (contoh); admin: `admin-quiz.js`, API `/api/admin/quiz` di `src/worker.js`, validasi `validateQuiz` di `src/core.js` | `recommend`, `YR_QUIZ` |
 | Layar pembuka (carousel 3D) | markup `public/index.html` (`id="intro"`), perilaku `js/effects/`, gaya `style.css` (bagian 7m/7n) | "Layar pembuka" |
-| Hero beranda (satu kamera, ayunan bandul, tilt) | `index.html`, `style.css` bagian 7c, `js/effects/hero-3d.js` | `v3-swing`, "Hero 3D" |
+| Hero beranda (3 panel kamera mengambang, tilt) | `index.html`, `style.css` bagian 7c, `js/effects/hero-3d.js` | `v3-float`, `v3-hero-panel` |
 | Animasi muncul saat scroll | `js/effects/`, `style.css` bagian 8 | "Reveal saat scroll" |
 | Carousel galeri beranda | `js/effects/` | "Galeri carousel beranda" |
 | Panduan: daftar isi aktif | `js/effects/` | "Panduan: tandai" |
@@ -58,7 +58,7 @@ Urutan skrip di setiap halaman: `data.js` (dibuat worker, berisi data produk) â†
 | `navbar.js` | Navbar menyusut dan menu HP |
 | `scroll-reveal.js` | Muncul saat scroll |
 | `filter-pills.js` | Pil filter (aria-pressed) |
-| `hero-3d.js` | Hero beranda: jeda ayunan bandul (di luar layar/tab tersembunyi), tilt kursor, parallax HP |
+| `hero-3d.js` | Hero beranda: jeda animasi mengambang (di luar layar/tab tersembunyi) dan tilt kursor |
 | `card-tilt.js` | Tilt kartu produk |
 | `story.js` | Cerita sticky |
 | `home-carousel.js` | Carousel galeri beranda |

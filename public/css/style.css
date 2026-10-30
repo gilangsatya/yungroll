@@ -265,30 +265,29 @@ html.v3-menu-open{overflow:hidden}
 .v3 .v3-hero .v3-btn-ghost{border-color:var(--muted-strong)}
 .v3 .v3-hero .v3-btn-ghost:hover{border-color:var(--ink)}
 .v3 .v3-hero-stage{position:relative;width:min(1120px,100% - 2*var(--pad));margin:clamp(32px,5vw,56px) auto 0;perspective:1400px;perspective-origin:50% 40%}
-.v3 .v3-hero-scene{position:relative;aspect-ratio:2/1;transform-style:preserve-3d}
-.v3 .v3-hero-layer{position:absolute;display:block;margin:0;translate:0 calc(var(--py,0px) * var(--rate,0))}
-.v3 .v3-hero-main{left:6%;bottom:2%;width:88%;height:auto;transform:translateZ(70px);--rate:-.04;filter:drop-shadow(0 24px 20px rgba(29,29,31,.18));filter:drop-shadow(0 24px 20px color-mix(in srgb,var(--dark) 18%,transparent))}
-/* Ayunan bandul: rotate ±1,5°, satu periode 6 s (3 s tiap arah, ease-in-out), berporos di pengait tali
-   (kiri atas bodi, ±32% / 21% gambar). Properti rotate terpisah dari transform tilt dan translate parallax.
-   Delay negatif setengah durasi: mulai dari 0° agar tidak meloncat. Dijeda lewat .is-paused (hero-3d.js). */
-.v3 .v3-hero-main{transform-origin:32% 21%;animation:v3-swing 3s ease-in-out -1.5s infinite alternate both}
-.v3 .v3-hero.is-paused .v3-hero-main{animation-play-state:paused}
-@keyframes v3-swing{from{rotate:-1.5deg}to{rotate:1.5deg}}
+.v3 .v3-hero-scene{position:relative;aspect-ratio:1.6/1;transform-style:preserve-3d}
+/* Tiga panel yang sama dengan carousel layar pembuka (tengah paling depan, sisi miring ke belakang), tanpa geser: hanya mengambang pelan.
+   Mengambang memakai properti translate (terpisah dari transform tata letak dan tilt kursor pada scene). */
+.v3 .v3-hero-panel{--d:0;--ad:0;--gap:98%;position:absolute;top:50%;left:50%;width:33%;aspect-ratio:3/4;margin:0;border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden;transform:translate(-50%,-50%) translateX(calc(var(--d) * var(--gap))) translateZ(calc(var(--ad) * -120px)) rotateY(calc(var(--d) * -26deg));z-index:calc(20 - var(--ad));animation:v3-float 3.5s ease-in-out infinite alternate both}
+.v3 .v3-hero-panel img{display:block;width:100%;height:100%;padding:12px;object-fit:contain}
+.v3 .v3-hero-panel.is-left{--d:-1;--ad:1;animation-delay:-1.7s}
+.v3 .v3-hero-panel.is-right{--d:1;--ad:1;animation-delay:-3.3s}
+.v3 .v3-hero.is-paused .v3-hero-panel{animation-play-state:paused}
+@keyframes v3-float{from{translate:0 -6px}to{translate:0 6px}}
 @media (min-width:640px){
-  .v3 .v3-hero-scene{aspect-ratio:2.4/1}
-  .v3 .v3-hero-main{left:12%;bottom:0;width:76%}
+  .v3 .v3-hero-scene{aspect-ratio:2.6/1}
+  .v3 .v3-hero-panel{--gap:104%;width:26%}
 }
-/* Desktop: panggung naik di bawah tombol sehingga kamera mendekati lipatan layar. */
+/* Desktop: panggung tepat di bawah tombol; tinggi panggung mengikuti tinggi jendela agar hero muat satu layar. */
 @media (min-width:960px){
   .v3 .v3-hero{padding-top:clamp(40px,4.5vw,64px)}
   .v3 .v3-hero-copy{position:relative;z-index:2}
-  .v3 .v3-hero-stage{z-index:1;margin-top:-100px}
-  .v3 .v3-hero-scene{aspect-ratio:2.2/1}
-  .v3 .v3-hero-main{left:19%;width:62%}
-  /* Hero muat satu layar: judul dan panggung kamera ikut mengecil menurut tinggi jendela. */
-  .v3 .v3-hero{padding-bottom:32px}
+  .v3 .v3-hero-stage{z-index:1;margin-top:16px}
+  .v3 .v3-hero-note{margin-top:8px}
+  /* Hero muat satu layar: judul dan panggung ikut mengecil menurut tinggi jendela. */
+  .v3 .v3-hero{padding-bottom:16px}
   .v3 .v3-hero h1{font-size:clamp(44px,min(8vw,10.5vh),112px)}
-  .v3 .v3-hero-stage{width:min(1120px,100% - 2*var(--pad),max(640px,calc((100svh - 490px) * 2.2)))}
+  .v3 .v3-hero-stage{width:min(1120px,100% - 2*var(--pad),max(460px,calc((100svh - 600px) * 2.6)))}
 }
 .v3 .v3-hero-note{margin-top:16px;text-align:center;font:500 11px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted-strong)}
 .v3 .v3-enter{animation:v3-enter 560ms var(--ease) both}
@@ -695,8 +694,7 @@ html.v3-menu-open{overflow:hidden}
   html{scroll-behavior:auto}
   .v3 *,.v3 *::before,.v3 *::after{animation:none!important;transition:none!important}
   .v3-js .v3 [data-reveal].is-pending{opacity:1;translate:none}
-  .v3 .v3-hero-layer{translate:none}
-  .v3 .v3-hero-main{animation:none;rotate:none}
+  .v3 .v3-hero-panel{animation:none;translate:none}
   .v3 .v3-story-body{display:block}
   .v3 .v3-story-visual{display:none}
   .v3 .v3-story-step,.v3 .v3-story-step:first-child{min-height:0;padding:32px 0;border-top:1px solid var(--line-dark)}

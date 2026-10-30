@@ -1,7 +1,7 @@
-/* Hero beranda: ayunan bandul kamera (jeda di luar layar), tilt 3D mengikuti kursor, atau parallax scroll. */
+/* Hero beranda: tiga panel kamera mengambang (jeda di luar layar) dan tilt 3D halus mengikuti kursor. */
 import { $, finePointer, motionOk, schedule, lerp, clamp } from './core.js';
 
-/* ---------- Ayunan bandul (animasi CSS v3-swing): dijeda saat hero keluar layar atau tab tersembunyi ---------- */
+/* ---------- Mengambang (animasi CSS v3-float): dijeda saat hero keluar layar atau tab tersembunyi ---------- */
 const hero = $('[data-hero]');
 if (hero && motionOk()) {
   let onScreen = true;
@@ -10,7 +10,7 @@ if (hero && motionOk()) {
   document.addEventListener('visibilitychange', sync);
 }
 
-/* ---------- Hero 3D: tilt mengikuti kursor (maks 5°/3°) atau parallax scroll ringan ---------- */
+/* ---------- Hero 3D: tilt mengikuti kursor (maks 5°/3°); layar sentuh tanpa tilt ---------- */
 const heroStage = $('[data-hero-stage]');
 const heroScene = $('[data-hero-scene]');
 if (heroStage && heroScene && motionOk()) {
@@ -32,9 +32,5 @@ if (heroStage && heroScene && motionOk()) {
       schedule(render);
     });
     tiltArea.addEventListener('pointerleave', () => { s.tx = 0; s.ty = 0; schedule(render); });
-  } else {
-    // Tanpa kursor: lapisan bergeser dengan laju berbeda saat scroll, hanya di sekitar hero.
-    const render = () => { heroScene.style.setProperty('--py', `${Math.round(Math.min(window.scrollY, innerHeight))}px`); return false; };
-    addEventListener('scroll', () => { if (window.scrollY < innerHeight * 1.2) schedule(render); }, { passive: true });
   }
 }
