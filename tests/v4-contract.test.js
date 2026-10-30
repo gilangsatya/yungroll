@@ -77,7 +77,8 @@ test('urutan beranda: hero → katalog → galeri → cerita; tanpa keterangan/c
   const gallery = readPublic('gallery.html');
   assert.doesNotMatch(gallery, /lightbox-caption|data-gl-caption/, 'lightbox galeri tanpa caption');
   assert.doesNotMatch(readPublic('js/effects/gallery-lightbox.js'), /contoh foto`|boxCaption/);
-  for (const sel of ['v3-hero-note', 'v3-carousel-caption', 'v3-carousel-note', 'lightbox-caption', 'gallery-cell figcaption']) assert.ok(!readPublic('css/style.css').includes(sel), `CSS ${sel} dihapus`);
+  assert.doesNotMatch(html, /v3-stage-tag/, 'foto kamera rental tanpa label teks');
+  for (const sel of ['v3-hero-note', 'v3-carousel-caption', 'v3-carousel-note', 'lightbox-caption', 'gallery-cell figcaption', 'v3-stage-tag']) assert.ok(!readPublic('css/style.css').includes(sel), `CSS ${sel} dihapus`);
 });
 
 test('galeri beranda: pita hitam dipadatkan, tiga foto tanpa panah/titik, tombol berkotak ke gallery.html', () => {
@@ -117,7 +118,7 @@ test('kartu produk: foto kotak seragam (contain), badge status Inggris, satu tau
   assert.match(css, /\.v3 \.state-label\[data-status="On hold"\]\{background:var\(--hold\)\}/);
   assert.match(css, /\.v3 \.state-label\[data-status="Sold"\]\{background:var\(--muted-strong\)\}/);
   assert.match(css, /\.v3 \.card-data \.card-cta\{[^}]*min-height:34px[^}]*font-size:13px\}/, 'tombol kecil');
-  assert.match(css, /\.v3 \.card-data \.card-cta::after\{content:"";position:absolute;inset:-7px -5px\}/, 'area sentuh 44px (34px + 2×7px − border) lewat ::after');
+  assert.match(css, /\.v3 \.card-data \.card-cta::after\{content:"";position:absolute;inset:-9px -5px\}/, 'area sentuh 44px (30–34px + 2×9px − border) lewat ::after');
   for (const [page, re] of [['index.html', /class="v3-section" id="homeCatalog"/], ['shop.html', /class="v3-section v3-catalog page-catalog"/]]) assert.match(readPublic(page), re, `${page}: seksi katalog berlatar putih`);
 });
 
@@ -191,17 +192,25 @@ test('efek tampilan: tidak ada $( tunggal yang dipanggil seperti daftar (bug $$ 
   }
 });
 
-test('responsif V5: tanpa luapan horizontal, katalog 1/2/3 kolom, input 16px, target ≥44px, svh, safe-area', () => {
+test('responsif V5: komposisi web di HP (360–959px) dengan ukuran fluid, tanpa luapan, katalog 2/3 kolom, input 16px, svh, safe-area', () => {
   const css = readPublic('css/style.css');
   assert.match(css, /^html\{[^}]*overflow-x:clip\}/m, 'html juga clip: slide-in yang belum masuk tidak melebarkan layout viewport HP');
-  assert.match(css, /@media \(min-width:480px\)\{\n {2}\.v3 \.home-catalog-grid\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/, '2 kolom mulai 480px');
-  assert.match(css, /@media \(min-width:960px\)\{\n {2}\.v3 \.home-catalog-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/, '3 kolom mulai 960px');
-  assert.match(css, /\.v3 \.home-catalog-grid\{display:grid;grid-template-columns:minmax\(0,1fr\)/, '1 kolom di bawah 480px');
-  assert.doesNotMatch(css, /\.v3 \.home-catalog-grid\{grid-template-columns:repeat\(2[^}]*gap:28px 12px\}/, 'blok HP tidak lagi memaksa 2 kolom');
+  assert.match(css, /\.v3 \.home-catalog-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);/, '2 kolom di bawah 360px');
+  assert.match(css, /@media \(min-width:360px\)\{\n {2}\.v3 \.home-catalog-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/, '3 kolom mulai 360px (komposisi web)');
+  for (const first of ['.v3 .v3-hero-grid{grid-template-columns:minmax(0,5fr)', '.v3 .v3-story-body{display:grid', '.v3 .detail-shell{grid-template-columns:repeat(12', '.v3 .v3-facts-section .content-wrap{display:grid', '.v3 .gallery-wall{columns:3}', '.v3 .footer-top{grid-template-columns:repeat(12']) {
+    assert.ok(css.includes('@media (min-width:360px){\n  ' + first), `${first}: komposisi web mulai 360px`);
+  }
+  const fluid = css.match(/@media \(min-width:360px\) and \(max-width:959\.98px\)\{([^]*?)\n\}\n/)?.[1] || '';
+  assert.ok(fluid.length > 2000, 'blok ukuran fluid 360–959px ada');
+  for (const sel of ['.v3 .v3-hero h1{font-size:clamp(', '.v3 .card-data h3{font-size:clamp(', '.v3 .v3-story-step h3{font-size:clamp(', '.v3 .detail-info h1{margin-bottom:clamp(8px,2vw,20px);font-size:clamp(']) assert.ok(fluid.includes(sel), `${sel}… fluid`);
+  const hero = fluid.match(/\.v3 \.v3-hero-float\{height:min\(clamp\(200px,54vw,440px\),56svh\)/);
+  assert.ok(hero, 'tinggi hero mengikuti lebar layar');
   assert.match(css, /\.v3 \.home-sort select\{[^}]*font:500 16px/, 'select urut 16px (cegah zoom iOS)');
   assert.match(css, /\.v3 \.nav-main a\{[^}]*min-width:44px;min-height:44px/, 'tautan navbar ≥44×44');
+  assert.match(css, /@media \(max-width:959\.98px\)\{\n {2}\.v3-menu-open/, 'navbar tetap hamburger di bawah 960px');
   assert.doesNotMatch(css, /\d(\.\d+)?vh\b/, 'style.css memakai svh/dvh, bukan vh');
   assert.match(css, /\.v3 \.quiz-bar\{[^}]*env\(safe-area-inset-bottom\)/);
   assert.match(css, /\.v3 \.buy-bar\{[^}]*env\(safe-area-inset-bottom\)/);
+  assert.doesNotMatch(css, /@media \(min-width:360px\)\{\n {2}\.v3 \.(checkout-layout|form-grid|rent-request|v3-guide-layout|quiz-photos)/, 'form, kuis, dan panduan padat teks tetap vertikal');
   assert.match(readPublic('admin-panel.css'), /\.admin-app input:not\(\[type=file\]\)[^{]*\{font-size:16px\}/, 'input admin 16px');
 });
