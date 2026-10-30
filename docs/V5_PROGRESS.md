@@ -128,3 +128,8 @@ HP fisik (iOS Safari, Android), Firefox/Safari desktop, pembaca layar sungguhan;
 - **Belum dideploy:** perubahan ini hanya lokal sejak deploy `f3b4b7e4`.
 
 - **Deploy ke-2 (hero baru):** Version `b42f0c33-76c4-499c-8f22-ff4ab8334a13`, `check` ok, `npm test` 94/94; diverifikasi online: headline baru, `hero-float.js`/`hero-slides.js` terlayani, CSP ada.
+
+## Transisi slide antar halaman (permintaan pemilik)
+- `@view-transition` (CSS bagian 9): halaman lama bergeser ke kiri + memudar (380 ms), halaman baru masuk dari kanan (520 ms); hanya transform + opacity. Hanya browser Chromium/Safari 18+ yang mendukung; browser lain tetap pindah halaman biasa. Mati pada reduced motion.
+- Pembuka kuis → beranda: lembar kuis meluncur ke atas (450 ms) lalu dilepas (`.quiz.is-leaving`, `quiz.js`).
+- Belum teramati bergerak (pane menghentikan animasi); `npm test` 94/94. Belum dideploy.
