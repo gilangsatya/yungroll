@@ -72,21 +72,35 @@ test('galeri beranda: pita hitam dipadatkan, tiga foto tanpa panah/titik, tombol
   assert.doesNotMatch(readPublic('js/effects/slide-in.js'), /\.v3-carousel/, 'slide-in tidak bentrok dengan translate carousel');
 });
 
-test('katalog tanpa kartu: tautan, aria-label, dan label status tetap; tanpa kotak; foto absolut di kotak aspect-ratio', () => {
+test('kartu produk: foto kotak seragam (contain), badge status Inggris, satu tautan "View details" per unit untuk pembaca layar', () => {
   const js = readPublic('js/app.js');
   const card = js.match(/const productCard=p=>`([^`]*)`/)?.[1];
   assert.ok(card, 'template productCard ada');
-  assert.equal((card.match(/href="camera\.html\?id=\$\{encodeURIComponent\(p\.id\)\}"/g) || []).length, 2, 'foto dan nama menaut ke camera.html?id=...');
-  assert.match(card, /class="item-art"[^>]*aria-label="Lihat detail \$\{esc\(p\.brand\)\} \$\{esc\(p\.model\)\}"/);
-  assert.match(card, /<span class="state-label" data-status="\$\{esc\(p\.status\)\}">\$\{p\.status==='Ready'\?'TERSEDIA':p\.status==='Sold'\?'TERJUAL':'ON HOLD'\}<\/span>/, 'label status TERSEDIA/TERJUAL/ON HOLD');
+  assert.equal((card.match(/href="camera\.html\?id=\$\{encodeURIComponent\(p\.id\)\}"/g) || []).length, 2, 'foto dan tombol menaut ke camera.html?id=...');
+  assert.match(card, /<a class="item-art" href="[^"]+" tabindex="-1" aria-hidden="true"><img [^>]*alt=""><\/a>/, 'tautan foto disembunyikan dari pembaca layar dan urutan tab');
+  assert.match(card, /<span class="state-label" data-status="\$\{esc\(p\.status\)\}">\$\{p\.status==='Ready'\?'Ready':p\.status==='Sold'\?'Sold':'On hold'\}<\/span>/, 'status Ready / On hold / Sold, data-status tetap');
+  assert.match(card, /<a class="v3-box-btn card-cta" href="[^"]+">View details<span class="visually-hidden"> \$\{esc\(p\.brand\)\} \$\{esc\(p\.model\)\}<\/span><\/a>/, 'tombol berkotak dengan nama unit untuk pembaca layar');
+  assert.doesNotMatch(card, /<a [^>]*><h3>/, 'judul bukan tautan kedua');
   assert.match(js, /mountProducts\(node,arr\)\{if\(node\)node\.innerHTML=arr\.map\(productCard\)/);
   const css = readPublic('css/style.css');
-  assert.match(css, /\.v3 \.item-card\{[^}]*border:0;[^}]*background:transparent/, 'kartu tanpa border/latar');
-  assert.match(css, /\.v3 \.item-art\{[^}]*aspect-ratio:4\/3;[^}]*border:0;[^}]*background:transparent/, 'kotak foto tanpa latar abu');
-  assert.match(css, /\.v3 \.item-art img\{position:absolute;/, 'foto absolut agar proporsi unggahan tidak menggeser tata letak');
-  assert.match(css, /@media \(hover:hover\) and \(pointer:fine\)\{\.v3 \.item-card:hover \.item-art img\{--lift:-3px\}\}/, 'hover hanya untuk kursor halus, naik ≤ 3px');
-  assert.match(css, /\.v3 \.state-label\{position:static;[^}]*border:0;[^}]*background:none/, 'status berupa teks, bukan kotak');
+  assert.match(css, /\.v3 \.item-art\{[^}]*aspect-ratio:4\/3;[^}]*border:1px solid var\(--line\)/, 'kotak foto seragam');
+  assert.match(css, /\.v3 \.item-art img\{position:absolute;[^}]*object-fit:contain;object-position:50% 50%/, 'foto contain rata tengah');
+  assert.match(css, /\.v3 \.state-label\{position:absolute;[^}]*background:var\(--ok\);color:#fff;font:700/, 'badge tegas');
+  assert.match(css, /\.v3 \.state-label\[data-status="On hold"\]\{background:var\(--hold\)\}/);
+  assert.match(css, /\.v3 \.state-label\[data-status="Sold"\]\{background:var\(--muted-strong\)\}/);
+  assert.match(css, /\.v3 \.card-data \.card-cta\{min-height:44px/, 'target sentuh ≥44px');
   for (const [page, re] of [['index.html', /class="v3-section" id="homeCatalog"/], ['shop.html', /class="v3-section v3-catalog page-catalog"/]]) assert.match(readPublic(page), re, `${page}: seksi katalog berlatar putih`);
+});
+
+// Kontras WCAG: teks putih di atas warna badge status.
+test('badge status: kontras teks putih ≥ 4,5:1', () => {
+  const css = readPublic('css/style.css');
+  const lum = (hex) => { const c = hex.match(/\w\w/g).map((h) => { const v = parseInt(h, 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  for (const name of ['ok', 'hold', 'muted-strong']) {
+    const hex = css.match(new RegExp(`--${name}:#([0-9A-Fa-f]{6})`))[1];
+    const ratio = 1.05 / (lum(hex) + 0.05);
+    assert.ok(ratio >= 4.5, `--${name} #${hex}: kontras ${ratio.toFixed(2)}`);
+  }
 });
 
 // Dimensi JPEG dibaca dari segmen SOF.

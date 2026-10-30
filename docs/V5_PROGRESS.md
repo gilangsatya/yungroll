@@ -21,3 +21,8 @@ Acuan: `docs/BRIEF_V5_RINGAN.md`. Semua uji = mock/unit + browser lokal (Chromiu
 - Panah, titik, penghitung, dan lencana dihapus (markup, CSS, JS). Tombol **Jeda/Putar** dipertahankan karena gerak otomatis >5 dtk butuh kontrol jeda (WCAG 2.2.2) — bukan panah/titik. Juga dijeda saat hover mouse, di luar layar, tab tersembunyi; statis pada reduced motion.
 - Tombol berkotak `.v3-box-btn` "Explore more gallery →" ke `gallery.html` (dipakai ulang di kartu produk).
 - `slide-in.js` tidak lagi menyentuh `.v3-carousel` (properti translate bentrok).
+
+### 1.3 Kartu produk
+- `productCard`: foto di kotak seragam 4:3 (garis 1px `--line`, `contain`, rata tengah); badge status **Ready / On hold / Sold** di pojok foto, teks putih di latar `--ok`/`--hold`/`--muted-strong` (kontras dihitung tes ≥4,5:1), `data-status` tetap.
+- Satu tautan per unit untuk pembaca layar/keyboard: tautan foto `tabindex="-1"` + `aria-hidden`, judul bukan tautan, tombol berkotak "View details" (+ nama unit `visually-hidden`) ke `camera.html?id=`. Terukur: 1 tautan tabbable per kartu; tombol 48px.
+- `tests/v4-contract.test.js`: tes katalog ditulis ulang + tes kontras badge.
