@@ -1,11 +1,12 @@
 # Assets
 
-- `logo.svg`: monochrome YUNGROLL wordmark.
-- `hero-canon-cutout.png`: camera cutout cropped from the visual reference supplied for this prototype.
-- `panel-sale-camera.jpg` and `panel-rental-camera.jpg`: cropped camera imagery from the supplied design reference, used in the two home-page pathways.
-- `product-*-reference.jpg`: source crops from the supplied reference screenshot.
-- `product-*-float.png`: rounded camera cutouts derived from those source crops for product cards.
-- `photo-*.svg`: illustrative sample-shot placeholders, not real results from a YUNGROLL camera.
-- `camera-fallback.svg`, `camera-angle-placeholder.svg`, and `shot-fallback.svg`: local placeholder artwork for unavailable product or condition images.
+- `logo.svg`: wordmark monokrom YUNGROLL.
+- `fonts/`: font host sendiri (lihat `fonts/README.md`).
+- `cameras/*`: foto kamera demo (seed, rental, hero). Bukan stok nyata.
+- `photos/hasil-*.jpeg`: 24 contoh hasil foto (data uji) untuk galeri, carousel, kuis, dan `shots` unit seed.
+- `product-*-float.png`: potongan kamera untuk cerita "From first look to first shot" (beranda) dan seed Fujifilm.
+- `photo-*.svg`: ilustrasi contoh foto lama. Masih dirujuk tes dan mungkin masih ada di `shots` DB online sampai `docs/update-demo-shots.sql --remote` dijalankan; hapus setelah itu.
+- `camera-fallback.svg`, `camera-angle-placeholder.svg`: placeholder bila foto unit/kondisi belum ada.
 
-Replace all reference crops and illustrative images with verified YUNGROLL unit photos before launch.
+Dihapus di V5 (tidak dirujuk HTML/JS/CSS/seed/SQL/tes): `hero-canon-cutout.png`, `panel-*-camera.jpg`, `product-*-reference.jpg`, `shot-fallback.svg`.
+Ganti semua aset demo dengan foto unit YUNGROLL yang terverifikasi sebelum peluncuran.
