@@ -79,7 +79,7 @@ Metode: emulasi viewport di pane (lebar CSS persis), skrip ukur sementara (dihap
 ## Ringkasan angka V5
 | Ukuran | Sebelum | Sesudah |
 |---|---|---|
-| `public/css` (base + style) | 111 574 B | 83 405 B (−25,2%) |
+| `public/css` (base + style) | 111 574 B | 83 678 B (−25,0%; 83 405 setelah Tahap 3, +273 B aturan responsif Tahap 4) |
 | Beranda 1440×900 | 8 907 px | 6 776 px |
 | Beranda 390×844 | 6 839 px | 7 962 px (katalog 1 kolom) |
 | `public/assets` | 6,6 MB | 5,9 MB |

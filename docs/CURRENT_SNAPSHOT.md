@@ -27,7 +27,7 @@
 -   Keamanan: header + CSP di semua respons, font host sendiri, body
     JSON wajib `application/json` ≤64 KiB, rate limit tambahan,
     `robots.txt`; `tests/security.test.js`.
--   CSS publik 111.574 → 83405 byte (−25%); aset tak terpakai dihapus.
+-   CSS publik 111.574 → 83.678 byte (−25%); aset tak terpakai dihapus.
 -   Rincian, angka, dan batasan: `docs/V5_PROGRESS.md`. Hasil
     `npm run check`/`npm test` terakhir dicatat di sana (mock, bukan
     layanan live; belum di-deploy).
