@@ -31,3 +31,23 @@ Acuan: `docs/BRIEF_V5_RINGAN.md`. Semua uji = mock/unit + browser lokal (Chromiu
 - `--section`: `clamp(72px,10vw,140px)` → `clamp(56px,5vw,64px)` (desktop), HP 48 → 40px. Ikut dipadatkan: kepala seksi, fakta, cerita sticky (langkah 62vh → 40svh), split rental, tautan panduan, footer, kepala halaman dalam, `inner-intro`, kebijakan rental. Tanpa membuang konten.
 - Tinggi beranda (`scrollHeight`): **1440×900: 8907 → 6774px (−24%)**; **390×844: 6839 → 6426px (−6%)**. HP turun lebih sedikit karena kartu kini punya tombol "View details" dan hero bertumpuk (751px).
 - Per seksi @1440 sebelum → sesudah: hero 901→707, galeri 1069→822, katalog 1375→1319, cerita 2754→1788, fakta 769→545, rental 778→626, panduan 782→546.
+
+## Tahap 2 — Keamanan (tanpa plugin)
+### Temuan audit (sebelum)
+- Halaman HTML statis **tanpa header keamanan sama sekali**: aset dilayani langsung oleh Static Assets, `security()` hanya kena pada rute Worker (`/api/*`, `/data.js`, `/admin.html`, unggahan). Tidak ada CSP publik, HSTS, atau COOP di mana pun.
+- CSP `admin.html` memakai `style-src 'unsafe-inline'`; skrip inline di `<head>` beranda; atribut `style=` di `admin.html` dan template `admin-panel.js`; font dari Google (2 domain luar).
+- `readJSON` tidak mewajibkan `application/json`, batas dihitung per karakter (bukan byte).
+- Tanpa rate limit: `/api/catalog/products`, webhook `/api/midtrans/notification` (signature tetap diverifikasi).
+- Sudah baik: semua rute admin non-GET setelah login lewat satu penjaga `requireAdmin(req,env,req.method!=='GET')` (sesi + CSRF + same-origin); login `requireSameOrigin` + 6/15 menit; cookie `HttpOnly; SameSite=Strict; Secure` + prefiks `__Host-` (online); unggahan hanya JPG/PNG/WebP + magic bytes + 4 MiB; `.gitignore` sudah memuat `.dev.vars`, `.env`, `.wrangler/`.
+
+### Perubahan
+- 2a: font Inter/DM Mono/Instrument Serif (woff2 latin, OFL, 98 KB total) di `public/assets/fonts`, `@font-face` di `style.css`; tautan Google Fonts dihapus dari 8 halaman. Skrip inline beranda → `js/intro-flag.js`. `style=` admin → kelas di `admin-panel.css`.
+- 2b: `security(res,csp,robots)` menambah HSTS, COOP, Permissions-Policy, CSP di **semua** respons Worker (termasuk 404/405/galat). `public/_headers` memberi header yang sama untuk aset statis (CSP = `PAGE_CSP`, dijaga tes). `/checkout` dan `/checkout.html` lewat Worker dengan `CHECKOUT_CSP` (hanya tambahan Midtrans Sandbox + Turnstile; `style-src 'unsafe-inline'` hanya di sini untuk Snap; skrip inline tetap dilarang). `PAGE_CSP` tanpa `unsafe-inline`/`unsafe-eval`/domain luar.
+- `readJSON`: wajib `application/json` (415), batas byte, plafon 64 KiB. Rate limit baru: katalog 60/mnt, webhook 60/mnt. `X-Robots-Tag: noindex, nofollow` untuk `/api/*` dan `/admin*`; `public/robots.txt`.
+- `tests/security.test.js` (9 tes): header di 12 jenis respons, kesamaan CSP `_headers`↔Worker, tanpa inline di semua HTML/JS, 11 rute tulis admin (401 tanpa sesi, 403 tanpa CSRF, 403 lintas origin), cookie, JSON 415/413, unggahan SVG/HTML ditolak (tipe dan isi) + 413, login 429, robots/.gitignore.
+
+### Bukti lokal (wrangler dev, Chromium)
+- `fetch` ke `/`, `/shop`, CSS, font, `/robots.txt`, 404: CSP + HSTS + COOP hadir (dari `_headers`); `/api/health`, `/data.js`: CSP `default-src 'none'`; `/checkout`: `CHECKOUT_CSP` + COOP `same-origin-allow-popups`; `/admin-login`, `/admin.html`: `X-Robots-Tag`. `/_headers` tidak tersaji (404).
+- Beranda di bawah CSP baru: 3 font termuat, carousel/kartu/galeri dirender oleh JS. Pemindaian statis tanpa pola pelanggar CSP. Konsol pane tidak mencatat pelanggaran CSP, jadi bukti pelanggaran dinamis terbatas.
+- **Belum terbukti**: Midtrans Snap di bawah `CHECKOUT_CSP` (butuh kunci Sandbox + klik bayar), Turnstile, panel admin setelah login (password di `.dev.vars` tidak dibaca), perilaku `_headers` di Cloudflare online.
+- `npm audit`: 3 temuan (2 moderate, 1 high) di `undici` lewat `miniflare`/`wrangler` (alat dev, bukan kode yang dideploy). Perbaikan butuh `wrangler@4.156.0` di luar rentang — tidak diubah, keputusan pemilik.

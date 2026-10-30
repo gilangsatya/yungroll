@@ -2,13 +2,18 @@ import {validateBuyer,validateProduct,validateQuiz,escapeHTML,paymentState,recei
 import {rentals} from './rentals.js';
 
 const JSON_HEADERS={'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer'};
+// CSP: halaman publik/admin tanpa 'unsafe-inline'; checkout hanya dilonggarkan untuk Midtrans Snap Sandbox + Turnstile. PAGE_CSP disalin ke public/_headers (dijaga tests/security.test.js).
+const PAGE_CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+const CHECKOUT_CSP="default-src 'self'; script-src 'self' https://app.sandbox.midtrans.com https://api.sandbox.midtrans.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://app.sandbox.midtrans.com; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://app.sandbox.midtrans.com https://api.sandbox.midtrans.com; frame-src https://app.sandbox.midtrans.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+const API_CSP="default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+const MAX_JSON=64*1024;
 const now=()=>new Date().toISOString(), epoch=()=>Date.now();
 const id=(prefix='')=>prefix+crypto.randomUUID();
 const err=(message,status=400)=>fail(message,status);
 function json(value,status=200,headers={}){return new Response(JSON.stringify(value),{status,headers:{...JSON_HEADERS,...headers}});}
 function safeError(e){return json({success:false,error:e.status&&e.status<500?e.message:'Layanan sementara bermasalah. Silakan coba lagi.'},e.status||500);}
-async function readJSON(req,max=16000){if(Number(req.headers.get('content-length')||0)>max)throw err('Formulir terlalu besar.',413);const raw=await req.text();if(raw.length>max)throw err('Formulir terlalu besar.',413);try{return JSON.parse(raw||'{}');}catch{throw err('Data JSON tidak valid.');}}
-function security(res){const h=new Headers(res.headers);h.set('X-Content-Type-Options','nosniff');h.set('Referrer-Policy','strict-origin-when-cross-origin');h.set('X-Frame-Options','DENY');h.set('Permissions-Policy','camera=(), microphone=(), geolocation=()');return new Response(res.body,{status:res.status,statusText:res.statusText,headers:h});}
+async function readJSON(req,max=16000){if(!/^application\/json\s*(;|$)/i.test(req.headers.get('content-type')||''))throw err('Kirim data sebagai application/json.',415);max=Math.min(max,MAX_JSON);if(Number(req.headers.get('content-length')||0)>max)throw err('Formulir terlalu besar.',413);const buf=await req.arrayBuffer();if(buf.byteLength>max)throw err('Formulir terlalu besar.',413);try{return JSON.parse(new TextDecoder().decode(buf)||'{}');}catch{throw err('Data JSON tidak valid.');}}
+function security(res,csp=API_CSP,robots=false){const h=new Headers(res.headers);h.set('X-Content-Type-Options','nosniff');h.set('Referrer-Policy','strict-origin-when-cross-origin');h.set('X-Frame-Options','DENY');h.set('Permissions-Policy','camera=(), microphone=(), geolocation=(), usb=()');h.set('Strict-Transport-Security','max-age=31536000; includeSubDomains');h.set('Cross-Origin-Opener-Policy',csp===CHECKOUT_CSP?'same-origin-allow-popups':'same-origin');h.set('Content-Security-Policy',csp);if(robots)h.set('X-Robots-Tag','noindex, nofollow');return new Response(res.body,{status:res.status,statusText:res.statusText,headers:h});}
 function requireSameOrigin(req){if(req.headers.get('sec-fetch-site')==='cross-site')throw err('Permintaan lintas situs ditolak.',403);const origin=req.headers.get('origin');if(origin&&new URL(origin).origin!==new URL(req.url).origin)throw err('Origin permintaan tidak dikenal.',403);}
 function host(req){return new URL(req.url).hostname;}
 const isLocal=req=>['127.0.0.1','localhost'].includes(host(req));
@@ -189,7 +194,7 @@ async function api(req,env,ctx,path,url){
  if(path.startsWith('/api/admin/'))return adminRoutes(req,env,path);
  if(path==='/api/security/config'&&req.method==='GET')return json({turnstileEnabled:Boolean(env.TURNSTILE_SITE_KEY&&env.TURNSTILE_SECRET_KEY),siteKey:env.TURNSTILE_SITE_KEY||null});
  if(path==='/api/health'&&req.method==='GET')return json({ok:true,version:'YUNGROLL v10.4 Cloudflare TEST',mode:'SANDBOX ONLY',db:'D1',photos:'R2',midtransSandboxConfigured:midtransConfigured(env),biteshipConfigured:Boolean(env.BITESHIP_API_KEY&&!env.BITESHIP_API_KEY.startsWith('ISI_')),resendConfigured:emailConfig(env).missing.indexOf('RESEND_API_KEY')===-1,emailEnabled:env.ENABLE_SANDBOX_EMAIL==='true',emailReady:emailConfig(env).ready});
- if(path==='/api/catalog/products'&&req.method==='GET')return json({success:true,products:await listProducts(env)});
+ if(path==='/api/catalog/products'&&req.method==='GET'){await limit(req,env,'catalog',60);return json({success:true,products:await listProducts(env)});}
  if(path==='/api/midtrans/config'&&req.method==='GET')return json({success:true,sandbox:true,configured:midtransConfigured(env),clientKey:midtransConfigured(env)?env.MIDTRANS_CLIENT_KEY:null,snapScript:'https://app.sandbox.midtrans.com/snap/snap.js'});
  if(path==='/api/biteship/check'&&req.method==='GET'){await limit(req,env,'biteship-check',8);const d=await biteship(env,'/v1/couriers');const a=Array.isArray(d.couriers)?d.couriers:[];return json({success:true,message:'Biteship merespons.',availableServiceCount:a.length,sampleServices:a.slice(0,5).map(x=>({courierName:x.courier_name,courierCode:x.courier_code,serviceName:x.courier_service_name}))});}
  if(path==='/api/areas'&&req.method==='GET'){
@@ -229,7 +234,7 @@ async function api(req,env,ctx,path,url){
   return json({success:true,orderId,amount,...snap},201);
  }
  if(path==='/api/midtrans/notification'&&req.method==='POST'){
-  const b=await readJSON(req,15000);if(!midtransConfigured(env))throw err('Midtrans Sandbox belum terkonfigurasi.',503);
+  await limit(req,env,'midtrans-notify',60);const b=await readJSON(req,15000);if(!midtransConfigured(env))throw err('Midtrans Sandbox belum terkonfigurasi.',503);
   if(!b.order_id||!b.status_code||!b.gross_amount||!/^[0-9a-f]{128}$/i.test(String(b.signature_key||'')))throw err('Format webhook Midtrans tidak valid.',403);
   const expected=await sha512(String(b.order_id)+String(b.status_code)+String(b.gross_amount)+env.MIDTRANS_SERVER_KEY);let diff=0;for(let i=0;i<128;i++)diff|=expected.charCodeAt(i)^String(b.signature_key).toLowerCase().charCodeAt(i);if(diff)throw err('Signature webhook tidak cocok.',403);
   const order=await env.DB.prepare('SELECT * FROM orders WHERE order_id=?').bind(String(b.order_id)).first();if(!order||Number(b.gross_amount)!==order.amount)throw err('Order webhook tidak dikenal/nominal tidak cocok.',404);
@@ -253,16 +258,17 @@ export default {
  async fetch(req,env,ctx){
   try{
    const url=new URL(req.url),path=url.pathname;
-   if(path.startsWith('/api/')){return security(await api(req,env,ctx,path,url));}
+   if(path.startsWith('/api/')){return security(await api(req,env,ctx,path,url),API_CSP,true);}
    if(path==='/data.js'){
     const p=(await listProducts(env)).map(({createdAt,updatedAt,published,...x})=>x);
     const data='window.YR_PRODUCTS = '+JSON.stringify(p).replace(/</g,'\\u003c')+';\nwindow.YR_RENTALS = '+JSON.stringify(rentals).replace(/</g,'\\u003c')+';\n'+'window.YR_WA = '+JSON.stringify(validWANumber(env.YUNGROLL_WA_NUMBER)?String(env.YUNGROLL_WA_NUMBER):'')+';\n'+await quizDataJs(env);
     return security(new Response(data,{headers:{'content-type':'text/javascript; charset=utf-8','cache-control':'no-store'}}));
    }
    if(path==='/admin.html'){
-    if(!await adminSession(req,env))return Response.redirect(url.origin+'/admin-login.html',302);
-    const page=security(await env.ASSETS.fetch(req));page.headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");return page;
+    if(!await adminSession(req,env))return security(Response.redirect(url.origin+'/admin-login.html',302),PAGE_CSP,true);
+    return security(await env.ASSETS.fetch(req),PAGE_CSP,true);
    }
+   if(path==='/checkout'||path==='/checkout.html')return security(await env.ASSETS.fetch(req),CHECKOUT_CSP);
    if(path.startsWith('/assets/uploads/')){
     if(req.method!=='GET'&&req.method!=='HEAD')throw err('Metode tidak didukung.',405);
     const key=path.slice('/assets/'.length);if(!/^uploads\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(key))throw err('Foto tidak ditemukan.',404);
@@ -270,7 +276,7 @@ export default {
     return security(new Response(req.method==='HEAD'?null:object.body,{headers:{'content-type':object.httpMetadata?.contentType||'application/octet-stream','cache-control':'public, max-age=3600'}}));
    }
    if(req.method!=='GET'&&req.method!=='HEAD')throw err('Metode tidak didukung.',405);
-   return security(await env.ASSETS.fetch(req));
-  }catch(e){console.error('YUNGROLL endpoint failed',new URL(req.url).pathname,e.status||500);return security(safeError(e));}
+   return security(await env.ASSETS.fetch(req),PAGE_CSP,path.startsWith('/admin'));
+  }catch(e){console.error('YUNGROLL endpoint failed',new URL(req.url).pathname,e.status||500);return security(safeError(e),API_CSP,true);}
  }
 };
