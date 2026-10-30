@@ -740,7 +740,8 @@ html.v3-menu-open{overflow:hidden}
 .v3 .intro-stage-wrap{position:relative;flex:1;min-height:0;width:100%;perspective:1400px;perspective-origin:50% 45%;touch-action:pan-y}
 .v3 .intro-stage{position:absolute;inset:0;transform-style:preserve-3d;cursor:grab}
 .v3 .intro-stage.is-drag{cursor:grabbing}
-.v3 .intro-panel{--d:0;--ad:0;position:absolute;top:50%;left:50%;width:clamp(150px,24vw,320px);height:min(100%,clamp(210px,44vh,400px));margin:0;border-radius:14px;background:var(--matte);overflow:hidden;user-select:none;transform:translate(-50%,-50%) translateX(calc(var(--d) * clamp(90px,15vw,210px))) translateZ(calc(var(--ad) * -170px)) rotateY(calc(var(--d) * -26deg));z-index:calc(20 - var(--ad));transition:transform .6s var(--ease),opacity .6s var(--ease)}
+.v3 .intro-panel{--d:0;--ad:0;position:absolute;top:50%;left:50%;width:clamp(140px,19vw,270px);height:min(100%,clamp(210px,44vh,400px));margin:0;border-radius:14px;background:var(--matte);overflow:hidden;user-select:none;transform:translate(-50%,-50%) translateX(calc(var(--d) * clamp(150px,22vw,300px))) translateZ(calc(var(--ad) * -170px)) rotateY(calc(var(--d) * -26deg));z-index:calc(20 - var(--ad));transition:transform .6s var(--ease),opacity .6s var(--ease)}
+.v3 .intro-panel[data-layer="3"]{opacity:.35}
 .v3 .intro-panel[data-hide]{opacity:0;pointer-events:none}
 .v3 .intro-panel img{width:100%;height:100%;object-fit:contain;display:block;padding:12px;pointer-events:none}
 .v3 .intro-panel[data-cover] img{object-fit:cover;padding:0}
@@ -749,7 +750,7 @@ html.v3-menu-open{overflow:hidden}
 .v3 .intro-arrow-prev{left:clamp(12px,3vw,40px)}
 .v3 .intro-arrow-next{right:clamp(12px,3vw,40px)}
 @media (max-width:720px){
-  .v3 .intro-panel{width:58vw;transform:translate(-50%,-50%) translateX(calc(var(--d) * 34vw)) translateZ(calc(var(--ad) * -150px)) rotateY(calc(var(--d) * -24deg))}
+  .v3 .intro-panel{width:52vw;transform:translate(-50%,-50%) translateX(calc(var(--d) * 40vw)) translateZ(calc(var(--ad) * -150px)) rotateY(calc(var(--d) * -24deg))}
   .v3 .intro-arrow{display:none}
 }
 @media (prefers-reduced-motion:reduce){.v3 .intro-panel{transition:none}}

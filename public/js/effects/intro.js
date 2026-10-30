@@ -47,9 +47,21 @@ if (intro) {
       if (d > n / 2) d -= n; else if (d < -n / 2) d += n;
       p.style.setProperty('--d', d);
       p.style.setProperty('--ad', Math.abs(d));
+      p.dataset.layer = Math.abs(d);
       p.toggleAttribute('data-hide', Math.abs(d) > 3);
     });
     const go = (delta) => { active = (active + delta + n) % n; paint(); };
+    // Scroll roda mouse / trackpad (vertikal atau horizontal) menggeser satu panel, dengan jeda agar tidak melompat.
+    let wheelLock = 0;
+    stage.addEventListener('wheel', (e) => {
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(dx) < 8) return;
+      e.preventDefault();
+      const now = performance.now();
+      if (now - wheelLock < 380) return;
+      wheelLock = now;
+      go(dx > 0 ? 1 : -1);
+    }, { passive: false });
     paint();
     $('[data-intro-prev]', intro).addEventListener('click', () => go(-1));
     $('[data-intro-next]', intro).addEventListener('click', () => go(1));
