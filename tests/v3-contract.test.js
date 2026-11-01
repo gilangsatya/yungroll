@@ -66,10 +66,10 @@ test('efek tampilan: main.js mengimpor setiap file fitur di js/effects/ dan semu
   }
 });
 
-test('kuis: dimuat sebagai modul di beranda dan katalog, tanpa request jaringan, dibuka dari tombol rekomendasi di katalog', () => {
+test('kuis: dimuat sebagai modul di beranda dan katalog, tanpa request jaringan, dibuka dari tombol rekomendasi di hero dan katalog', () => {
   const html = readPublic('index.html');
   assert.match(html, /<script src="js\/quiz\.js" type="module"><\/script>/);
-  assert.doesNotMatch(html, /data-quiz-open/, 'hero hanya satu CTA; tombol rekomendasi pindah ke katalog');
+  assert.match(html, /class="v3-btn v3-btn-ghost" data-quiz-open=""[^>]*>Get a recommendation</, 'hero: tombol rekomendasi sebagai CTA kedua (garis, bukan merah)');
   const shop = readPublic('shop.html');
   assert.match(shop, /<script src="js\/quiz\.js" type="module"><\/script>/);
   assert.match(shop, /data-quiz-open[^>]*>Get a recommendation</);

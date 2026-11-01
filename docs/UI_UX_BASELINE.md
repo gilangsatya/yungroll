@@ -1,5 +1,34 @@
 # UI/UX BASELINE --- YUNGROLL
 
+## Usulan "Flash Diary" (branch `redesign-claude`, belum disetujui)
+
+Dibuat atas permintaan pemilik (2026-11-01) sebagai versi alternatif; branch
+`redesign-v4` tidak berubah. Rollback: `git switch redesign-v4` (tag
+`pre-ui-claude`), atau tag `pre-redesign-claude` untuk versi dengan perbaikan
+UX kecil saja. Bila disetujui, aturan di bawah menggantikan bagian V3/V4.
+
+-   **Mobile-first sungguhan:** aturan dasar untuk HP (bertumpuk), layar lebar
+    lewat `min-width` 640/720/960px. Komposisi desktop yang dikecilkan di HP
+    (V5, huruf sampai 10px) dihapus; huruf minimal 12px, area sentuh 44px,
+    kolom form 16px/52px.
+-   **Token:** latar `--bg #FFFFFF`, `--paper #F7F6F2` (seksi selang-seling),
+    `--stage #F1F1F1` (panggung foto produk, `mix-blend-mode:multiply`),
+    `--ink #141414`, `--muted #66645D`, aksen oranye "flash" `--accent #C2410C`
+    (teks putih 5,2:1), `--flash #FF8A3D` hanya dekoratif di latar gelap.
+-   **Motif:** titik REC oranye pada `.eyebrow` dan wordmark, label DM Mono
+    ala cap tanggal digicam, judul Instrument Serif besar.
+-   **Navigasi:** bilah putih menempel (bukan kapsul melayang), garis bawah
+    muncul setelah scroll; menu HP lembar penuh dengan tautan serif besar.
+-   **Kartu produk:** seluruh kartu bisa diklik (tautan "View details" diberi
+    `::after` penuh), status berupa pil putih bertitik warna.
+-   **Pita gelap dikurangi:** kepala halaman dalam terang; gelap hanya untuk
+    galeri beranda, kartu rental, dan footer.
+-   **Filter HP:** cari + urut/filter sebaris, pil merek dan warna masing-masing
+    satu baris yang bisa digeser.
+-   Tetap dilarang: gradient, blur, bayangan. `base.css` kini reset minimal.
+-   Bukti uji: `npm run check` exit 0, `npm test` 94/94 (mock); kontrak CSS di
+    `tests/v4-contract.test.js` diperbarui ke desain ini.
+
 ## Arah visual v3: Apple-clean (branch `redesign-v3`)
 
 Atas keputusan pemilik (brief `docs/archive/BRIEF_REDESIGN_V3_2.md`), arah

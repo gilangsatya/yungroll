@@ -2,11 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
+// Kontrak tampilan publik. Sejak redesign "Flash Diary" (branch redesign-claude) bagian CSS mengikuti desain baru:
+// bilah navigasi menempel, mobile-first (HP bertumpuk, bukan komposisi desktop yang dikecilkan), kartu bisa diklik penuh.
+// Kontrak markup, JS efek, aksesibilitas, dan data tetap sama dengan V4/V5.
 const publicDir = new URL('../public/', import.meta.url);
 const readPublic = (name) => readFileSync(new URL(name, publicDir), 'utf8');
 const pages = ['index.html', 'shop.html', 'camera.html', 'checkout.html', 'rent.html', 'gallery.html', 'guide.html'];
 
-test('navbar kapsul: atribut aksesibilitas wajib dan urutan DOM = urutan visual (menu, wordmark, cari)', () => {
+test('navbar: atribut aksesibilitas wajib, urutan DOM = urutan visual, bilah menempel dan menu HP lembar penuh', () => {
   for (const name of pages) {
     const html = readPublic(name);
     const nav = html.match(/<header class="navbar" id="siteTop">([^]*?)<\/header>/)?.[1];
@@ -22,17 +25,19 @@ test('navbar kapsul: atribut aksesibilitas wajib dan urutan DOM = urutan visual 
     assert.match(html, /<dialog aria-label="Cari kamera" class="search-modal" id="site-search">/, `${name}: dialog cari`);
   }
   const css = readPublic('css/style.css');
-  assert.match(css, /\.v3 \.nav-inner\{[^}]*width:min\(100%,760px\)[^}]*border:1px solid var\(--line\)[^}]*border-radius:999px[^}]*background:var\(--bg\)/, 'kapsul: lebar maks 760px, border 1px --line, latar --bg');
-  assert.match(css, /\.v3-menu-open \.v3 \.nav-inner\{transform:none;transition:none\}/, 'menu HP: transform kapsul dilepas agar lembar fixed menutup layar');
+  assert.match(css, /\.v3 \.navbar\{position:sticky;top:0;[^}]*background:var\(--bg\)/, 'bilah menempel berlatar solid (tanpa blur)');
+  assert.match(css, /\.v3 \.navbar\.is-compact\{border-bottom-color:var\(--line\)\}/, 'garis bawah muncul setelah scroll');
+  assert.match(css, /@media \(max-width:959\.98px\)\{\n {2}\.v3 \.nav-main\{position:fixed;inset:0;/, 'menu HP: lembar penuh layar');
 });
 
-test('hero dua panel: copy rata kiri + satu CTA berpanah; kanan lima foto melayang berputar otomatis, tanpa kotak/keterangan, tak interaktif, dijeda di luar layar', () => {
+test('hero: copy rata kiri, CTA utama + rekomendasi, poin keunggulan; kanan lima foto melayang otomatis, tanpa kotak/keterangan, tak interaktif', () => {
   const html = readPublic('index.html');
   const hero = html.match(/<section aria-labelledby="heroTitle"[^]*?<\/section>/)?.[0] || '';
   assert.match(hero, /<h1 class="v3-display v3-enter" id="heroTitle">Find Your Own Vibes<\/h1>/);
-  assert.match(hero, /<p class="v3-hero-sub v3-enter">Menyediakan kurasi digicam terbaik berdasarkan preferensi mu\.<\/p>/);
-  assert.match(hero, /<a class="v3-btn v3-btn-primary" href="shop\.html">Browse collection <span aria-hidden="true" class="v3-arrow">→<\/span><\/a>/, 'satu CTA dengan panah');
-  assert.doesNotMatch(hero, /v3-hero-usp|v3-hero-panel|v3-hero-reel|v3-reel|figcaption|v3-hero-note/, 'baris keunggulan, kamera lama, kartu bersampul, keterangan, dan catatan dihapus');
+  assert.match(hero, /<p class="v3-hero-sub v3-enter">Kurasi digicam terbaik sesuai preferensimu, lengkap dengan foto kondisi tiap unit\.<\/p>/);
+  assert.match(hero, /<a class="v3-btn v3-btn-primary" href="shop\.html">Browse collection <span aria-hidden="true" class="v3-arrow">→<\/span><\/a><button class="v3-btn v3-btn-ghost" data-quiz-open="" type="button">Get a recommendation<\/button>/, 'CTA utama berpanah + CTA kedua membuka kuis');
+  assert.match(hero, /<ul aria-label="Yang kamu dapat" class="v3-hero-points v3-enter"><li>4 foto kondisi per unit<\/li><li>Ongkir dihitung otomatis<\/li><li>Rental khusus Jogja<\/li><\/ul>/, 'poin keunggulan faktual (tanpa klaim stok/rating)');
+  assert.doesNotMatch(hero, /v3-hero-panel|v3-hero-reel|v3-reel|figcaption|v3-hero-note/, 'kamera lama, kartu bersampul, keterangan, dan catatan tetap dihapus');
   const float = hero.match(/<div aria-hidden="true" class="v3-hero-float" data-hero-float="" inert="">[^]*?<\/figure><\/div>/)?.[0];
   assert.ok(float, 'panel aria-hidden + inert');
   const cards = float.match(/<figure class="v3-float-card" data-pos="(center|next|prev|off)"/g) || [];
@@ -42,7 +47,7 @@ test('hero dua panel: copy rata kiri + satu CTA berpanah; kanan lima foto melaya
   assert.doesNotMatch(float, /\ssrc=/, 'tanpa foto bawaan: diisi acak oleh JS (tidak berkedip foto tetap)');
   const css = readPublic('css/style.css');
   assert.match(css, /\.v3 \.v3-hero-copy\{[^}]*align-items:flex-start;text-align:left/, 'copy rata kiri');
-  assert.match(css, /\.v3 \.v3-hero-cta \.v3-btn\{min-height:(5[6-9]|[6-9]\d)px;[^}]*font:700/, 'CTA ≥56px dan tebal');
+  assert.match(css, /\.v3 \.v3-hero-cta \.v3-btn\{[^}]*min-height:(5[6-9]|[6-9]\d)px;[^}]*font:700/, 'CTA hero ≥56px dan tebal');
   const card = css.match(/\.v3 \.v3-float-card\{[^}]*\}/)[0];
   assert.doesNotMatch(card, /border:|box-shadow/, 'foto tanpa bingkai dan bayangan');
   assert.match(card, /transition:transform [\d]+ms [^,]*,opacity /, 'pergeseran hanya transform + opacity');
@@ -55,7 +60,7 @@ test('hero dua panel: copy rata kiri + satu CTA berpanah; kanan lima foto melaya
   assert.match(css, /\.v3 \.v3-hero\.is-paused \.v3-float-bob\{animation-play-state:paused\}/);
   assert.match(css, /\.v3-js \.v3 \.v3-hero-float:not\(\.is-ready\) \.v3-float-card\{opacity:0\}/, 'slide-in: keadaan awal hanya bila JS aktif');
   for (const pos of ['center', 'prev', 'next']) assert.match(css, new RegExp(`\\.v3-hero-float:not\\(\\.is-ready\\) \\.v3-float-card\\[data-pos="${pos}"\\]\\{transform:`), `slide-in posisi awal ${pos}`);
-  assert.ok(Number(css.match(/\.v3 \.v3-hero-float\{[^}]*height:min\((\d+)svh/)[1]) <= 56, 'HP ≤56svh');
+  assert.match(css, /\.v3 \.v3-hero-float\{position:relative;height:min\(\d+vw,\d+px\)/, 'HP: tinggi foto mengikuti lebar layar dan dibatasi');
   assert.match(css, /prefers-reduced-motion:reduce\)\{[^]*?\.v3 \*,\.v3 \*::before,\.v3 \*::after\{animation:none!important;transition:none!important/, 'reduced motion mematikan animasi dan transisi');
   const js = readPublic('js/effects/hero-float.js');
   assert.match(js, /pickHeroPhotos\(\)/, 'foto diacak per kategori tiap muat halaman');
@@ -68,14 +73,15 @@ test('hero dua panel: copy rata kiri + satu CTA berpanah; kanan lima foto melaya
   assert.doesNotMatch(js, /innerHTML/, 'tanpa innerHTML');
 });
 
-test('urutan beranda: hero → katalog → galeri → cerita; tanpa keterangan/catatan tertulis di gambar mana pun', () => {
+test('urutan beranda: hero → katalog → galeri → cerita; hanya galeri berpita gelap; tanpa keterangan tertulis di gambar', () => {
   const html = readPublic('index.html');
   const order = ['aria-labelledby="heroTitle"', 'id="homeCatalog"', 'aria-labelledby="galleryTitle"', 'aria-labelledby="storyHeading"'].map((m) => html.indexOf(m));
   assert.ok(order.every((n) => n > 0), 'semua seksi ada');
   assert.deepEqual([...order].sort((x, y) => x - y), order, 'urutan hero, katalog, galeri, cerita');
   const gal = html.match(/<section aria-labelledby="galleryTitle"[^]*?<\/section>/)[0];
   assert.doesNotMatch(gal, /carousel-caption|carousel-note|data-label|ASET DEMO/, 'galeri beranda tanpa caption/catatan');
-  assert.match(readPublic('css/style.css'), /\.v3 \.v3-home-gallery\+\.v3-story\{border-top:1px solid var\(--line-dark\)\}/, 'dua pita hitam berurutan diberi garis pemisah');
+  const main = html.match(/<main>([^]*)<\/main>/)[1];
+  assert.equal((main.match(/<section[^>]*v3-band-dark/g) || []).length, 1, 'satu pita gelap di beranda (galeri); cerita dan rental terang/kartu');
   const app = readPublic('js/app.js');
   const wall = app.match(/const wall=[^\n]*/)[0];
   assert.doesNotMatch(wall, /figcaption/, 'tembok galeri tanpa figcaption');
@@ -87,7 +93,7 @@ test('urutan beranda: hero → katalog → galeri → cerita; tanpa keterangan/c
   for (const sel of ['v3-hero-note', 'v3-carousel-caption', 'v3-carousel-note', 'lightbox-caption', 'gallery-cell figcaption', 'v3-stage-tag']) assert.ok(!readPublic('css/style.css').includes(sel), `CSS ${sel} dihapus`);
 });
 
-test('galeri beranda: pita hitam dipadatkan, tiga foto tanpa panah/titik, tombol berkotak ke gallery.html', () => {
+test('galeri beranda: pita gelap, tiga foto tanpa panah/titik, tombol bergaris ke gallery.html, tombol Jeda', () => {
   const html = readPublic('index.html');
   const gal = html.match(/<section aria-labelledby="galleryTitle"[^]*?<\/section>/)?.[0] || '';
   assert.match(gal, /class="v3-section v3-band-dark v3-home-gallery"/);
@@ -95,10 +101,9 @@ test('galeri beranda: pita hitam dipadatkan, tiga foto tanpa panah/titik, tombol
   assert.match(gal, /<a class="v3-box-btn" href="gallery\.html">Explore more gallery <span aria-hidden="true" class="v3-arrow">→<\/span><\/a>/);
   assert.match(gal, /<button aria-pressed="false" class="v3-carousel-toggle" data-carousel-toggle="" hidden="" type="button">Jeda<\/button>/, 'tombol jeda tetap ada (WCAG 2.2.2)');
   const css = readPublic('css/style.css');
-  const pad = css.match(/\.v3 \.v3-home-gallery\{padding-block:clamp\((\d+)px,[^,]+,(\d+)px\)\}/);
-  assert.ok(pad && Number(pad[1]) <= 40 && Number(pad[2]) <= 56, 'padding pita ≤56px desktop / 40px HP');
+  assert.match(css, /\.v3 \.v3-home-gallery\{padding-block:clamp\(/);
   assert.match(css, /\.v3 \.v3-cslide\[data-pos="prev"\],\.v3 \.v3-cslide\[data-pos="next"\]\{opacity:\.\d+;scale:\.\d+\}/, 'samping kecil dan pudar');
-  assert.match(css, /\.v3 \.v3-box-btn\{[^}]*border:2px solid currentColor;border-radius:6px/, 'tombol berkotak tegas');
+  assert.match(css, /\.v3 \.v3-box-btn\{[^}]*min-height:48px;[^}]*border:1\.5px solid currentColor;border-radius:999px/, 'tombol bergaris berbentuk pil, ≥48px');
   const js = readPublic('js/effects/home-carousel.js');
   assert.match(js, /4000/, 'ganti tiap 4 detik');
   assert.match(js, /motionOk\(\)/);
@@ -107,32 +112,32 @@ test('galeri beranda: pita hitam dipadatkan, tiga foto tanpa panah/titik, tombol
   assert.doesNotMatch(readPublic('js/effects/slide-in.js'), /\.v3-carousel/, 'slide-in tidak bentrok dengan translate carousel');
 });
 
-test('kartu produk: foto kotak seragam (contain), badge status Inggris, satu tautan "View details" per unit untuk pembaca layar', () => {
+test('kartu produk: panggung foto seragam (contain), badge status Inggris bertitik warna, satu tautan "View details" yang membuat seluruh kartu bisa diklik', () => {
   const js = readPublic('js/app.js');
   const card = js.match(/const productCard=p=>`([^`]*)`/)?.[1];
   assert.ok(card, 'template productCard ada');
   assert.equal((card.match(/href="camera\.html\?id=\$\{encodeURIComponent\(p\.id\)\}"/g) || []).length, 2, 'foto dan tombol menaut ke camera.html?id=...');
   assert.match(card, /<a class="item-art" href="[^"]+" tabindex="-1" aria-hidden="true"><img [^>]*alt=""><\/a>/, 'tautan foto disembunyikan dari pembaca layar dan urutan tab');
   assert.match(card, /<span class="state-label" data-status="\$\{esc\(p\.status\)\}">\$\{p\.status==='Ready'\?'Ready':p\.status==='Sold'\?'Sold':'On hold'\}<\/span>/, 'status Ready / On hold / Sold, data-status tetap');
-  assert.match(card, /<a class="v3-box-btn card-cta" href="[^"]+">View details<span class="visually-hidden"> \$\{esc\(p\.brand\)\} \$\{esc\(p\.model\)\}<\/span><\/a>/, 'tombol berkotak dengan nama unit untuk pembaca layar');
+  assert.match(card, /<a class="v3-box-btn card-cta" href="[^"]+">View details<span class="visually-hidden"> \$\{esc\(p\.brand\)\} \$\{esc\(p\.model\)\}<\/span><\/a>/, 'tautan dengan nama unit untuk pembaca layar');
   assert.doesNotMatch(card, /<a [^>]*><h3>/, 'judul bukan tautan kedua');
   assert.match(js, /mountProducts\(node,arr\)\{if\(node\)node\.innerHTML=arr\.map\(productCard\)/);
   const css = readPublic('css/style.css');
-  assert.match(css, /\.v3 \.item-art\{[^}]*aspect-ratio:4\/3;[^}]*border:1px solid var\(--line\)/, 'kotak foto seragam');
+  assert.match(css, /\.v3 \.item-card\{position:relative;/, 'kartu menjadi acuan tautan penuh');
+  assert.match(css, /\.v3 \.item-art\{[^}]*aspect-ratio:1\/1;[^}]*background:var\(--stage\)/, 'panggung foto seragam');
   assert.match(css, /\.v3 \.item-art img\{position:absolute;[^}]*object-fit:contain;object-position:50% 50%/, 'foto contain rata tengah');
-  assert.match(css, /\.v3 \.state-label\{position:absolute;[^}]*background:var\(--ok\);color:#fff;font:700/, 'badge tegas');
-  assert.match(css, /\.v3 \.state-label\[data-status="On hold"\]\{background:var\(--hold\)\}/);
-  assert.match(css, /\.v3 \.state-label\[data-status="Sold"\]\{background:var\(--muted-strong\)\}/);
-  assert.match(css, /\.v3 \.card-data \.card-cta\{[^}]*min-height:34px[^}]*font-size:13px\}/, 'tombol kecil');
-  assert.match(css, /\.v3 \.card-data \.card-cta::after\{content:"";position:absolute;inset:-9px -5px\}/, 'area sentuh 44px (30–34px + 2×9px − border) lewat ::after');
+  assert.match(css, /\.v3 \.card-data \.card-cta::after\{content:"";position:absolute;inset:0;/, 'seluruh kartu bisa diklik (area sentuh besar di HP)');
+  assert.match(css, /\.v3 \.item-card:has\(\.card-cta:focus-visible\)\{outline:/, 'fokus keyboard terlihat di seluruh kartu');
+  assert.match(css, /\.v3 \.state-label\{position:absolute;[^}]*pointer-events:none\}/, 'badge tidak menghalangi klik');
+  for (const [status, token] of [['On hold', 'hold'], ['Sold', 'sold']]) assert.match(css, new RegExp(`\\.v3 \\.state-label\\[data-status="${status}"\\]::before\\{background:var\\(--${token}\\)\\}`));
   for (const [page, re] of [['index.html', /class="v3-section" id="homeCatalog"/], ['shop.html', /class="v3-section v3-catalog page-catalog"/]]) assert.match(readPublic(page), re, `${page}: seksi katalog berlatar putih`);
 });
 
-// Kontras WCAG: teks putih di atas warna badge status.
-test('badge status: kontras teks putih ≥ 4,5:1', () => {
+// Kontras WCAG: teks putih di atas warna status/aksen, dan teks abu-abu di atas putih.
+test('kontras token: ≥ 4,5:1 untuk teks putih di atas aksen/status dan teks abu-abu di atas putih', () => {
   const css = readPublic('css/style.css');
   const lum = (hex) => { const c = hex.match(/\w\w/g).map((h) => { const v = parseInt(h, 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
-  for (const name of ['ok', 'hold', 'muted-strong']) {
+  for (const name of ['ok', 'hold', 'muted-strong', 'muted', 'accent', 'accent-strong']) {
     const hex = css.match(new RegExp(`--${name}:#([0-9A-Fa-f]{6})`))[1];
     const ratio = 1.05 / (lum(hex) + 0.05);
     assert.ok(ratio >= 4.5, `--${name} #${hex}: kontras ${ratio.toFixed(2)}`);
@@ -171,7 +176,7 @@ test('foto contoh hasil jepretan: galeri dan seed merujuk berkas yang ada, dimen
   assert.doesNotMatch(sql, /photo-(coast|sunset|street|flower|portrait)\.svg/, 'seed SQL tidak lagi memakai SVG demo untuk contoh foto');
 });
 
-test('revisi 2026-10-30: filter merek/warna tanpa pil status, rental berkalender + pengajuan WhatsApp, pita hitam sebagai pemisah, tanpa aksen kuning', () => {
+test('filter merek/warna tanpa pil status, rental berkalender + pengajuan WhatsApp, kepala halaman terang, font judul serif', () => {
   for (const [page, ids] of [['shop.html', ['shopBrandPills', 'shopColorPills']], ['index.html', ['homeBrandPills', 'homeColorPills']], ['rent.html', ['rentBrandPills']]]) {
     const html = readPublic(page);
     for (const id of ids) assert.ok(html.includes(`id="${id}"`), `${page}: ${id}`);
@@ -184,11 +189,11 @@ test('revisi 2026-10-30: filter merek/warna tanpa pil status, rental berkalender
   assert.match(js, /wa\.me/, 'pengajuan lewat tautan WhatsApp');
   assert.doesNotMatch(js, /fetch\(|XMLHttpRequest|sendBeacon/, 'rental tetap informatif: tanpa kirim ke server');
   const css = readPublic('css/style.css');
-  assert.doesNotMatch(css, /yellow/, 'tanpa aksen kuning (keputusan pemilik)');
-  assert.doesNotMatch(css, /\.v3::before\{content:""[^}]*position:fixed/, 'tanpa latar titik (keputusan pemilik)');
-  assert.match(css, /\.v3 \.v3-page-head\{[^}]*background:var\(--dark\)/, 'judul halaman dalam = pita hitam');
+  assert.doesNotMatch(css, /yellow/, 'tanpa aksen kuning');
+  assert.doesNotMatch(css, /\.v3::before\{content:""[^}]*position:fixed/, 'tanpa latar titik');
+  assert.match(css, /\.v3 \.v3-page-head\{[^}]*background:var\(--bg\)/, 'judul halaman dalam terang');
   assert.match(css, /--display-font:'Instrument Serif'/, 'font judul serif');
-  assert.ok(!/\.v3 \.home-catalog-grid>\.item-card:first-child:nth-last-child/.test(css), 'kartu unggulan dihapus: semua kartu sama besar');
+  assert.ok(!/\.v3 \.home-catalog-grid>\.item-card:first-child:nth-last-child/.test(css), 'tanpa kartu unggulan: semua kartu sama besar');
 });
 
 test('efek tampilan: tidak ada $( tunggal yang dipanggil seperti daftar (bug $$ → $ yang mematikan seluruh efek)', () => {
@@ -198,25 +203,34 @@ test('efek tampilan: tidak ada $( tunggal yang dipanggil seperti daftar (bug $$ 
   }
 });
 
-test('responsif V5: komposisi web di HP (360–959px) dengan ukuran fluid, tanpa luapan, katalog 2/3 kolom, input 16px, svh, safe-area', () => {
+test('responsif mobile-first: HP bertumpuk (bukan desktop dikecilkan), huruf ≥12px, area sentuh 44px, input 16px, svh, safe-area', () => {
   const css = readPublic('css/style.css');
+  const base = readPublic('css/base.css');
   assert.match(css, /^html\{[^}]*overflow-x:clip\}/m, 'html juga clip: slide-in yang belum masuk tidak melebarkan layout viewport HP');
-  assert.match(css, /\.v3 \.home-catalog-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);/, '2 kolom di bawah 360px');
-  assert.match(css, /@media \(min-width:520px\)\{\n {2}\.v3 \.home-catalog-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)\}/, '3 kolom mulai 520px, 2 kolom di bawahnya');
-  for (const first of ['.v3 .v3-hero-grid{grid-template-columns:minmax(0,5fr)', '.v3 .v3-story-body{display:grid', '.v3 .detail-shell{grid-template-columns:repeat(12', '.v3 .v3-facts-section .content-wrap{display:grid', '.v3 .gallery-wall{columns:3}', '.v3 .footer-top{grid-template-columns:repeat(12']) {
-    assert.ok(css.includes('@media (min-width:360px){\n  ' + first), `${first}: komposisi web mulai 360px`);
+  assert.doesNotMatch(css, /@media \(min-width:360px\)/, 'tanpa komposisi desktop yang dipaksakan mulai 360px');
+  assert.doesNotMatch(css, /@media \(max-width:\d+(\.\d+)?px\)\{\n {2}\.v3 \.v3-hero/, 'aturan dasar = HP; layar lebar lewat min-width');
+  assert.match(css, /\.v3 \.home-catalog-grid\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\);/, 'katalog 2 kolom di HP');
+  assert.match(css, /@media \(min-width:720px\)\{\n {2}\.v3 \.home-catalog-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/, '3 kolom mulai 720px');
+  for (const sel of ['.v3 .v3-hero-grid{', '.v3 .detail-shell{', '.v3 .checkout-layout{', '.v3 .v3-guide-layout{', '.v3 .rent-request{']) {
+    const start = css.indexOf(sel);
+    const cols = css.slice(start, css.indexOf('}', start)).match(/grid-template-columns:([^;}]*)/)?.[1];
+    assert.ok(!cols || cols === 'minmax(0,1fr)', `${sel} satu kolom di HP, didapat ${cols}`);
   }
-  const fluid = css.match(/@media \(min-width:360px\) and \(max-width:959\.98px\)\{([^]*?)\n\}\n/)?.[1] || '';
-  assert.ok(fluid.length > 2000, 'blok ukuran fluid 360–959px ada');
-  for (const sel of ['.v3 .v3-hero h1{font-size:clamp(', '.v3 .card-data h3{font-size:clamp(', '.v3 .v3-story-step h3{font-size:clamp(', '.v3 .detail-info h1{margin-bottom:clamp(8px,2vw,20px);font-size:clamp(']) assert.ok(fluid.includes(sel), `${sel}… fluid`);
-  const hero = fluid.match(/\.v3 \.v3-hero-float\{height:min\(clamp\(200px,54vw,440px\),56svh\)/);
-  assert.ok(hero, 'tinggi hero mengikuti lebar layar');
+  assert.match(css, /@media \(min-width:960px\)\{[^]*?\.v3 \.v3-hero-grid\{grid-template-columns:minmax\(0,5fr\) minmax\(0,7fr\)/, 'hero dua kolom mulai 960px');
+  for (const m of css.matchAll(/font(?:-size)?:\s*(?:\d{3}\s+)?(-?\d+(?:\.\d+)?)px/g)) {
+    const px = Number(m[1]);
+    assert.ok(px === 0 || px >= 12, `ukuran huruf ${px}px terlalu kecil: ${m[0]}`);
+  }
+  for (const m of css.matchAll(/font(?:-size)?:[^;}]*clamp\((\d+(?:\.\d+)?)px/g)) assert.ok(Number(m[1]) >= 12, `clamp huruf minimal ${m[1]}px`);
+  assert.match(css, /\.v3 \.pill,\.v3 \.filter-more\{[^}]*min-height:40px/);
+  assert.match(css, /\.v3 \.pill::after,\.v3 \.filter-more::after\{content:"";position:absolute;inset:-2px 0\}/, 'pil 40px + 2×2px = area sentuh 44px');
   assert.match(css, /\.v3 \.home-sort select\{[^}]*font:500 16px/, 'select urut 16px (cegah zoom iOS)');
-  assert.match(css, /\.v3 \.nav-main a\{[^}]*min-width:44px;min-height:44px/, 'tautan navbar ≥44×44');
-  assert.match(css, /@media \(max-width:959\.98px\)\{\n {2}\.v3-menu-open/, 'navbar tetap hamburger di bawah 960px');
+  assert.match(css, /\.v3 \.checkout-panel input:not\(\[type=radio\]\):not\(\[type=checkbox\]\),[^{]*\{[^}]*min-height:52px;[^}]*font:400 16px/, 'kolom form 16px, tinggi 52px');
+  assert.match(css, /\.v3 \.nav-main a\{[^}]*min-width:44px;min-height:44px/, 'tautan navbar desktop ≥44×44');
+  assert.match(css, /\.v3 \.filter-pills\{display:flex;flex-wrap:nowrap;[^}]*overflow-x:auto/, 'pil filter HP satu baris yang bisa digeser');
   assert.doesNotMatch(css, /\d(\.\d+)?vh\b/, 'style.css memakai svh/dvh, bukan vh');
   assert.match(css, /\.v3 \.quiz-bar\{[^}]*env\(safe-area-inset-bottom\)/);
   assert.match(css, /\.v3 \.buy-bar\{[^}]*env\(safe-area-inset-bottom\)/);
-  assert.doesNotMatch(css, /@media \(min-width:360px\)\{\n {2}\.v3 \.(checkout-layout|form-grid|rent-request|v3-guide-layout|quiz-photos)/, 'form, kuis, dan panduan padat teks tetap vertikal');
+  assert.doesNotMatch(base, /@media\s*\(max-width/, 'base.css tanpa aturan HP lama yang bocor');
   assert.match(readPublic('admin-panel.css'), /\.admin-app input:not\(\[type=file\]\)[^{]*\{font-size:16px\}/, 'input admin 16px');
 });
