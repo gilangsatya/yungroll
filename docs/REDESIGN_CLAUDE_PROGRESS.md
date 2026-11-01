@@ -40,7 +40,9 @@ Detail aturan visual: `docs/UI_UX_BASELINE.md` (bagian "Usulan Flash Diary").
 - Komentar header ditambah di `core.js`, `rentals.js`, `admin-panel.js`, `admin-login.js`.
 - Dokumen baru `docs/PANDUAN_PENJELASAN_KODE.md` (alur per fitur, alasan desain, tanya-jawab, keterbatasan, demo 5 menit); `docs/CODE_MAP.md` ditulis ulang; `CLAUDE.md` diperbarui (struktur, gaya, aturan ketergantungan modul).
 - **Sengaja tidak dilakukan:** memformat ulang baris padat (tes keamanan memeriksa teksnya) dan memecah `app.js` (satu IIFE yang berbagi variabel, dijaga tes teks). Keduanya butuh tes yang tidak bergantung format; usulan lanjutan.
-- **Belum di-deploy:** perapian ini hanya lokal (worker online masih Version `927de81d`).
+- **Deploy (atas permintaan pemilik):** `wrangler deploy` → `https://yungroll-test.yungroll-gilang.workers.dev`, **Version `7a7c475c-23e3-4d10-9587-9304d2cadba0`** (sebelumnya `927de81d`). `npm run check` exit 0, `npm test` 95/95 sebelum deploy. Diverifikasi dari luar: semua halaman publik 200, header keamanan ada, `/admin.html` tanpa sesi 302, tulis admin tanpa sesi 401, `create-checkout` dengan `price` ditolak, `app.js` online memuat penanda bagian baru dan tanpa blok admin demo, `intro-flag.js` 404.
+- **Temuan online:** `GET /api/admin/session` → `"configured": false`. Password admin di secret online kurang dari 14 karakter (minimum online), jadi login admin online ditolak (503). Logika tidak berubah; ini konfigurasi. Perbaikan oleh pemilik: `npx wrangler secret put ADMIN_PASSWORD` dengan password ≥14 karakter (nilai tidak boleh ditaruh di dokumen atau chat).
+- **Rollback online:** `npx wrangler rollback 927de81d-06ec-4d34-8cd2-75d00833f507` (desain Flash Diary sebelum perapian) atau `982ca84f-634d-4eeb-810c-8ed0b999255c` (V5).
 
 ## Belum selesai / belum terverifikasi
 - Reservasi atomik unit (dua pembeli berbeda masih bisa membayar unit yang sama); dicatat di SRS §5.3.
