@@ -30,14 +30,13 @@ test('navbar: atribut aksesibilitas wajib, urutan DOM = urutan visual, bilah men
   assert.match(css, /@media \(max-width:959\.98px\)\{\n {2}\.v3 \.nav-main\{position:fixed;inset:0;/, 'menu HP: lembar penuh layar');
 });
 
-test('hero: copy rata kiri, CTA utama + rekomendasi, poin keunggulan; kanan lima foto melayang otomatis, tanpa kotak/keterangan, tak interaktif', () => {
+test('hero: copy rata kiri, CTA utama + rekomendasi; kanan lima foto melayang otomatis, tanpa kotak/keterangan, tak interaktif', () => {
   const html = readPublic('index.html');
   const hero = html.match(/<section aria-labelledby="heroTitle"[^]*?<\/section>/)?.[0] || '';
   assert.match(hero, /<h1 class="v3-display v3-enter" id="heroTitle">Find Your Own Vibes<\/h1>/);
   assert.match(hero, /<p class="v3-hero-sub v3-enter">Kurasi digicam terbaik sesuai preferensimu, lengkap dengan foto kondisi tiap unit\.<\/p>/);
   assert.match(hero, /<a class="v3-btn v3-btn-primary" href="shop\.html">Browse collection <span aria-hidden="true" class="v3-arrow">→<\/span><\/a><button class="v3-btn v3-btn-ghost" data-quiz-open="" type="button">Get a recommendation<\/button>/, 'CTA utama berpanah + CTA kedua membuka kuis');
-  assert.match(hero, /<ul aria-label="Yang kamu dapat" class="v3-hero-points v3-enter"><li>4 foto kondisi per unit<\/li><li>Ongkir dihitung otomatis<\/li><li>Rental khusus Jogja<\/li><\/ul>/, 'poin keunggulan faktual (tanpa klaim stok/rating)');
-  assert.doesNotMatch(hero, /v3-hero-panel|v3-hero-reel|v3-reel|figcaption|v3-hero-note/, 'kamera lama, kartu bersampul, keterangan, dan catatan tetap dihapus');
+  assert.doesNotMatch(hero, /v3-hero-points|v3-hero-usp|v3-hero-panel|v3-hero-reel|v3-reel|figcaption|v3-hero-note/, 'tanpa daftar poin (keputusan pemilik 2026-11-01), kamera lama, kartu bersampul, keterangan, dan catatan');
   const float = hero.match(/<div aria-hidden="true" class="v3-hero-float" data-hero-float="" inert="">[^]*?<\/figure><\/div>/)?.[0];
   assert.ok(float, 'panel aria-hidden + inert');
   const cards = float.match(/<figure class="v3-float-card" data-pos="(center|next|prev|off)"/g) || [];

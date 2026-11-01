@@ -1,6 +1,6 @@
-/* Layar pembuka + pemilih kamera "Which result do you like?" (ES module, tanpa dependency).
-   Alur: foto hasil jepretan tanpa keterangan (pilih satu atau lebih) → rekomendasi unit. Tampil otomatis sekali per sesi di beranda;
-   tombol "Find my camera" membukanya lagi. Data dari window.YR_QUIZ (admin) atau contoh di quiz-data.js; skor di quiz-logic.js.
+/* Pemilih kamera "Which result do you like?" (ES module, tanpa dependency).
+   Alur: foto hasil jepretan tanpa keterangan (pilih satu atau lebih) → rekomendasi unit. Hanya terbuka dari tombol
+   [data-quiz-open] ("Get a recommendation"); tidak tampil otomatis. Data dari window.YR_QUIZ (admin) atau contoh di quiz-data.js; skor di quiz-logic.js.
    Jawaban hanya hidup di halaman ini; tidak dikirim ke server. Keterangan foto (label) hanya untuk admin, tidak ditampilkan. */
 import defaults from './quiz-data.js';
 import { recommend } from './quiz-logic.js';
@@ -11,8 +11,6 @@ const products = window.YR_PRODUCTS || [];
 const rupiah = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
 const assetUrl = (name) => 'assets/' + encodeURIComponent(name).replace(/%2F/gi, '/');
 const shell = () => [...document.querySelectorAll('body > header, body > main, body > footer')];
-const markSeen = () => { try { sessionStorage.setItem('yr-quiz', '1'); } catch (_) { /* tanpa penyimpanan: tampil lagi */ } };
-const wasSeen = () => { try { return Boolean(sessionStorage.getItem('yr-quiz')); } catch (_) { return true; } };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const MAX_PICK = 3;
 
@@ -34,12 +32,11 @@ let opener = null;
 
 function close() {
   if (!root) return;
-  markSeen();
   const leaving = root;
   root = null;
   // Lembar meluncur ke atas dulu (CSS .is-leaving), lalu dilepas; reduced motion: langsung.
   if (matchMedia('(prefers-reduced-motion: no-preference)').matches) { leaving.classList.add('is-leaving'); setTimeout(() => leaving.remove(), 850); } else leaving.remove();
-  document.documentElement.classList.remove('quiz-open', 'intro-on');
+  document.documentElement.classList.remove('quiz-open');
   shell().forEach((n) => n.removeAttribute('inert'));
   (opener || document.querySelector('#heroTitle'))?.focus?.({ preventScroll: true });
 }
@@ -54,7 +51,7 @@ function open(from) {
   root.setAttribute('aria-modal', 'true');
   root.setAttribute('aria-labelledby', 'quizTitle');
   const top = el('div', 'quiz-top');
-  top.append(el('span', 'quiz-mark', 'yungroll'), el('span'), button('quiz-skip', 'Skip to home', close));
+  top.append(el('span', 'quiz-mark', 'yungroll'), el('span'), button('quiz-skip', 'Close', close));
   const body = el('div', 'quiz-body');
   const hint = el('p', 'quiz-bar-hint');
   const back = button('quiz-back', 'Change picks', () => {});
@@ -152,13 +149,11 @@ function open(from) {
       body.append(list);
     }
     if (cfg.demo) body.append(el('p', 'quiz-note', 'Pemetaan foto ke kamera masih contoh, belum klaim karakter kamera sebenarnya.'));
-    /* Setelah rekomendasi, lanjut ke landing page (beranda); di beranda cukup menutup kuis. Katalog tetap tersedia lewat tautan. */
-    const onHome = document.body.dataset.page === 'home';
+    /* Setelah rekomendasi cukup menutup kuis: pengunjung tetap di halaman tempat ia membukanya. Katalog tersedia lewat tautan. */
     const all = el('a', 'quiz-all v3-link', 'See all cameras');
     all.href = 'shop.html';
-    all.addEventListener('click', markSeen);
     body.append(all);
-    setBar({ label: 'Continue to home', onBack: stepPick, onNext: () => { if (onHome) close(); else { markSeen(); location.href = 'index.html'; } } });
+    setBar({ label: 'Done', onBack: stepPick, onNext: close });
     h.focus({ preventScroll: true });
   }
 
@@ -170,6 +165,3 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-quiz-open]');
   if (t) { e.preventDefault(); open(t); }
 });
-/* Beranda: tampil otomatis sekali per sesi (kelas intro-on dipasang dari head agar tidak berkedip). */
-if (document.body.dataset.page === 'home' && (cfg.photos || []).length && !wasSeen() && !location.hash) open();
-else document.documentElement.classList.remove('intro-on');

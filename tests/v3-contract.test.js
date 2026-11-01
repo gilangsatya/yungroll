@@ -34,15 +34,18 @@ test('halaman admin tidak memuat lapisan tampilan publik', () => {
   }
 });
 
-test('pembuka beranda "Which result do you like?": tanpa kotak intro lama, tampil hanya dengan JS, bisa dilewati, diingat per sesi', () => {
+test('kuis "Which result do you like?": tidak tampil otomatis, hanya dibuka dari tombol rekomendasi, bisa ditutup, tetap di halaman yang sama', () => {
   const html = readPublic('index.html');
   assert.doesNotMatch(html, /id="intro"/, 'carousel berkotak lama dihapus');
-  assert.match(html, /<head>[^]*<script src="js\/intro-flag\.js"><\/script>[^]*<\/head>/, 'kelas intro-on dipasang dari head (berkas sendiri, tanpa skrip inline)');
-  assert.match(readPublic('js/intro-flag.js'), /if \(!sessionStorage\.getItem\('yr-quiz'\) && !location\.hash\)/, 'hanya bila belum pernah dilihat');
+  assert.doesNotMatch(html, /intro-flag\.js/, 'tanpa skrip pembuka di head');
+  assert.ok(!readdirSync(new URL('js/', publicDir)).includes('intro-flag.js'), 'intro-flag.js dihapus');
   const js = readPublic('js/quiz.js');
-  assert.match(js, /Skip to home/, 'tombol lewati ke halaman utama');
-  assert.match(js, /label: 'Continue to home'[^]*location\.href = 'index\.html'/, 'setelah rekomendasi (di halaman mana pun) lanjut ke landing page, bukan katalog');
-  assert.match(js, /yr-quiz/, 'diingat per sesi');
+  assert.doesNotMatch(js, /\bopen\(\);|sessionStorage|intro-on/, 'tanpa buka otomatis atau penanda sesi');
+  assert.match(js, /closest\('\[data-quiz-open\]'\)[^]*open\(t\)/, 'hanya dibuka dari [data-quiz-open]');
+  assert.match(js, /button\('quiz-skip', 'Close', close\)/, 'tombol tutup');
+  assert.match(js, /setBar\(\{ label: 'Done', onBack: stepPick, onNext: close \}\)/, 'setelah rekomendasi cukup menutup kuis, tanpa pindah halaman');
+  assert.doesNotMatch(js, /location\.href/, 'kuis tidak memindahkan halaman');
+  assert.doesNotMatch(readPublic('css/style.css'), /intro-on|yr-unhide/, 'CSS penyembunyi beranda saat pembuka dihapus');
   assert.doesNotMatch(js, /.label[^;]*textContent|quiz-photo-label/, 'keterangan foto tidak ditampilkan ke pengunjung');
   const css = readPublic('css/style.css');
   assert.match(css, /.v3 .quiz-photo.is-sliding{animation:quiz-in/, 'foto masuk dari kiri/kanan');
