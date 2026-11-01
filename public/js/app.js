@@ -27,7 +27,7 @@
   searchModal?.addEventListener('click',e=>{if(e.target===searchModal)searchModal.close();});
   $('#global-search-input')?.addEventListener('input',e=>{
     const q=e.target.value.trim().toLowerCase();const matches=q?products.filter(p=>(p.brand+' '+p.model).toLowerCase().includes(q)).slice(0,5):[];
-    $('#global-suggestions').innerHTML=matches.map(p=>`<a href="camera.html?id=${encodeURIComponent(p.id)}"><img src="${image(p.img)}" alt=""><span>${esc(p.brand)} ${esc(p.model)}</span><b>↗</b></a>`).join('')||'<p>Masukkan nama merek atau model untuk melihat saran kamera.</p>';
+    $('#global-suggestions').innerHTML=matches.map(p=>`<a href="camera.html?id=${encodeURIComponent(p.id)}"><img src="${image(p.img)}" alt=""><span>${esc(p.brand)} ${esc(p.model)}</span><b>→</b></a>`).join('')||'<p>Masukkan nama merek atau model untuk melihat saran kamera.</p>';
   });
   // Kartu tanpa kotak: foto di atas putih, lalu label unit, nama, harga, dan status sebagai teks kecil bertitik warna.
   const uniq=(arr,k)=>[...new Set(arr.map(p=>p[k]).filter(Boolean))].sort((x,y)=>String(x).localeCompare(String(y)));
@@ -74,9 +74,9 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
   const wall=$('#galleryWall');if(wall)wall.innerHTML=galleryPhotos.map((p,i)=>`<figure class="gallery-cell" data-label="${esc(p.label)}"><img src="${image(p.f)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"></figure>`).join('');
   // Detailed unit gallery and lightbox (arrow keys + swipe for mobile).
   let lightboxImages=[],lightboxAt=0;const lightbox=$('#lightbox');
-  const queryId=params.get('id');if($('#productDetail')){const p=products.find(v=>v.id===queryId),mount=$('#productDetail');if(!p){mount.innerHTML='<div class="not-found"><h1>Kamera tidak ditemukan.</h1><a href="shop.html">Kembali ke katalog ↗</a></div>';$$('.detail-gallery-section').forEach(e=>e.hidden=true);}
-    else{mount.innerHTML=`<div class="detail-visual"><img src="${image(p.img)}" alt="Foto ${esc(p.brand)} ${esc(p.model)}"></div><div class="detail-info"><p class="eyebrow">YUNGROLL / UNIT ${esc(p.id)}</p><h1>${esc(p.brand)}<br>${esc(p.model)}</h1><span class="status-detail" data-status="${esc(p.status)}">${p.status==='Ready'?'Tersedia':p.status==='Sold'?'Terjual':esc(p.status)}</span><p class="detail-price">${rupiah(p.price)}</p><h2 class="condition-heading">Deskripsi kondisi</h2><p class="detail-condition">${esc(p.condition||'Deskripsi kondisi belum ditambahkan.')}</p>${p.status==='Ready'?`<a class="pill-dark full-cta" href="checkout.html?product=${encodeURIComponent(p.id)}">Beli Sekarang ↗</a>`:'<span class="disabled-cta">Unit tidak tersedia untuk checkout</span>'}</div>`;
-    const conditionNames=['Bodi depan','Bodi atas','Bodi belakang','Layar dan tes fungsi'];const conditionImgs=[0,1,2,3].map(i=>p.conditionPhotos?.[i]||'camera-angle-placeholder.svg');$('#conditionGrid').innerHTML=conditionNames.map((n,i)=>`<button type="button" class="condition-photo photo-open" data-photo-src="${image(conditionImgs[i])}" aria-label="Perbesar slot ${n}"><img src="${image(conditionImgs[i])}" alt="Slot foto ${n} belum diisi"></button>`).join('');$('#sampleGrid').innerHTML=p.shots.map((name,i)=>`<button class="sample-photo photo-open" type="button" data-photo-src="${image(name)}" aria-label="Perbesar hasil foto ${i+1}"><img src="${image(name)}" alt="Contoh hasil foto ${i+1}"></button>`).join('');lightboxImages=[...$$('.photo-open')].map(e=>e.dataset.photoSrc);$$('.photo-open').forEach((e,i)=>e.addEventListener('click',()=>{lightboxAt=i;showLightbox();lightbox?.showModal();}));}}
+  const queryId=params.get('id');if($('#productDetail')){const p=products.find(v=>v.id===queryId),mount=$('#productDetail');if(!p){mount.innerHTML='<div class="not-found"><h1>Kamera tidak ditemukan.</h1><a href="shop.html">← Kembali ke katalog</a></div>';$$('.detail-gallery-section').forEach(e=>e.hidden=true);}
+    else{mount.innerHTML=`<div class="detail-visual"><img src="${image(p.img)}" alt="Foto ${esc(p.brand)} ${esc(p.model)}"></div><div class="detail-info"><p class="eyebrow">YUNGROLL / UNIT ${esc(p.id)}</p><h1>${esc(p.brand)}<br>${esc(p.model)}</h1><span class="status-detail" data-status="${esc(p.status)}">${p.status==='Ready'?'Tersedia':p.status==='Sold'?'Terjual':esc(p.status)}</span><p class="detail-price">${rupiah(p.price)}</p><h2 class="condition-heading">Deskripsi kondisi</h2><p class="detail-condition">${esc(p.condition||'Deskripsi kondisi belum ditambahkan.')}</p>${p.status==='Ready'?`<a class="pill-dark full-cta" href="checkout.html?product=${encodeURIComponent(p.id)}">Beli unit ini →</a>`:'<span class="disabled-cta">Unit tidak tersedia untuk checkout</span>'}</div>`;
+    const conditionNames=['Bodi depan','Bodi atas','Bodi belakang','Layar dan tes fungsi'];const conditionImgs=[0,1,2,3].map(i=>p.conditionPhotos?.[i]||'camera-angle-placeholder.svg');$('#conditionGrid').innerHTML=conditionNames.map((n,i)=>`<button type="button" class="condition-photo photo-open" data-photo-src="${image(conditionImgs[i])}" aria-label="${p.conditionPhotos?.[i]?'Perbesar foto':'Perbesar slot'} ${n}"><img src="${image(conditionImgs[i])}" alt="${p.conditionPhotos?.[i]?`Foto kondisi ${n}`:`Slot foto ${n} belum diisi`}"><span class="condition-caption">${n}</span></button>`).join('');$('#sampleGrid').innerHTML=p.shots.map((name,i)=>`<button class="sample-photo photo-open" type="button" data-photo-src="${image(name)}" aria-label="Perbesar hasil foto ${i+1}"><img src="${image(name)}" alt="Contoh hasil foto ${i+1}"></button>`).join('');lightboxImages=[...$$('.photo-open')].map(e=>e.dataset.photoSrc);$$('.photo-open').forEach((e,i)=>e.addEventListener('click',()=>{lightboxAt=i;showLightbox();lightbox?.showModal();}));}}
   function showLightbox(){const img=$('#lightboxImage');if(!img)return;img.src=lightboxImages[lightboxAt];$('#lightboxCount').textContent=`${lightboxAt+1} / ${lightboxImages.length}`;}function advance(delta){if(!lightboxImages.length)return;lightboxAt=(lightboxAt+delta+lightboxImages.length)%lightboxImages.length;showLightbox();}$$('[data-lightbox-close]').forEach(b=>b.addEventListener('click',()=>lightbox?.close()));$('[data-lightbox-next]')?.addEventListener('click',()=>advance(1));$('[data-lightbox-prev]')?.addEventListener('click',()=>advance(-1));document.addEventListener('keydown',e=>{if(!lightbox?.open)return;if(e.key==='ArrowRight')advance(1);if(e.key==='ArrowLeft')advance(-1);});let touchX=0;lightbox?.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].screenX;},{passive:true});lightbox?.addEventListener('touchend',e=>{const d=e.changedTouches[0].screenX-touchX;if(Math.abs(d)>40)advance(d>0?-1:1);},{passive:true});
   // Checkout / Midtrans SANDBOX ONLY. Client callbacks never prove payment success.
   const checkoutForm=$('#checkoutForm');
@@ -95,7 +95,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
       card.innerHTML='<p>Unit tidak ditemukan atau tidak tersedia. Silakan pilih unit Ready dari katalog jual.</p>';
       getRates.disabled=true;checkoutForm.querySelectorAll('input, textarea').forEach(x=>x.disabled=true);
     } else {
-      card.innerHTML=`<div class="checkout-product"><img src="${image(p.img)}" alt="Unit kamera"><div><strong>${esc(p.brand)} ${esc(p.model)}</strong><span>1 UNIT KAMERA</span><a href="shop.html">Ganti kamera ↗</a></div></div>`;
+      card.innerHTML=`<div class="checkout-product"><img src="${image(p.img)}" alt="Unit kamera"><div><strong>${esc(p.brand)} ${esc(p.model)}</strong><span>1 UNIT KAMERA</span><a href="shop.html">Ganti kamera</a></div></div>`;
       subtotal.textContent=total.textContent=rupiah(p.price);
     }
     async function apiJson(response){
@@ -103,7 +103,17 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
       if(!contentType.includes('application/json'))throw Error('Server YUNGROLL tidak memberikan respons JSON. Buka website lewat server Wrangler/Cloudflare, jangan file://.');
       const data=await response.json();if(!response.ok||data.success===false){const err=new Error(data.error||`Kesalahan server HTTP ${response.status}`);err.reason=data.reason||'';err.retryAfterSec=Number(data.retryAfterSec)||0;err.providerCode=data.code||'';throw err;}return data;
     }
-    const updateButtons=()=>{const cooling=Date.now()<cooldownUntil;payBtn.disabled=working||cooling||!sandboxReady||!p||p.status!=='Ready'||!selectedArea||!selectedRate;};
+    // Petunjuk di bawah tombol bayar menyebut langkah yang masih kurang, bukan kalimat statis.
+    const payHint=$('#payHint');
+    const buyerReady=()=>{const f=n=>checkoutForm.elements.namedItem(n);return ['name','phone','email','emailConfirm','address'].every(n=>f(n)?.validity.valid)&&f('email').value.trim().toLowerCase()===f('emailConfirm').value.trim().toLowerCase();};
+    const payHintText=()=>{
+      if(!p||p.status!=='Ready')return 'Unit ini tidak bisa dibeli. Pilih unit Ready dari katalog.';
+      const missing=[];if(!buyerReady())missing.push('data pembeli');if(!selectedArea)missing.push('wilayah tujuan');if(!selectedRate)missing.push('layanan pengiriman (tekan Cek ongkir)');
+      if(missing.length)return `Belum lengkap: ${missing.join(' · ')}.`;
+      return sandboxReady?'Semua siap. Periksa ringkasan pesanan, lalu bayar.':'Data lengkap. Menunggu koneksi Midtrans Sandbox…';
+    };
+    const updateButtons=()=>{const cooling=Date.now()<cooldownUntil;payBtn.disabled=working||cooling||!sandboxReady||!p||p.status!=='Ready'||!selectedArea||!selectedRate;if(payHint&&!working&&!cooling)payHint.textContent=payHintText();};
+    checkoutForm.addEventListener('input',updateButtons);updateButtons();
     function setCooldown(seconds){
       cooldownUntil=Date.now()+Math.min(3600,Math.max(1,Math.ceil(seconds)))*1000;
       if(cooldownTimer)clearInterval(cooldownTimer);
@@ -161,7 +171,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
         resultBox.innerHTML=`<p class="rate-source">${prices.length} PILIHAN PENGIRIMAN</p>`+prices.map((r,i)=>`<label class="shipping-option"><input type="radio" name="shipping" value="${i}" ${i===0?'checked':''}><span><strong>${esc(r.courierName)} ${esc(r.serviceName)}</strong><small>${esc(r.duration||'Estimasi belum tersedia')}</small></span><b>${rupiah(r.price)}</b></label>`).join('')+'<p class="checkout-hint">Quote berlaku 3 menit. Periksa kembali jika kedaluwarsa.</p>';
         const setRate=i=>{selectedRate=prices[i];shipping.textContent=rupiah(selectedRate.price);total.textContent=rupiah(p.price+selectedRate.price);updateButtons();};
         setRate(0);$$('[name="shipping"]',resultBox).forEach(b=>b.addEventListener('change',()=>setRate(Number(b.value))));
-      }catch(e){resultBox.innerHTML=`<p class="error-message">${esc(e.message)}</p>`;}finally{getRates.disabled=false;getRates.textContent='Segarkan ongkir ↗';}
+      }catch(e){resultBox.innerHTML=`<p class="error-message">${esc(e.message)}</p>`;}finally{getRates.disabled=false;getRates.textContent='Segarkan ongkir';}
     });
     function show(text,style=''){message.className='payment-status '+style;message.textContent=text;}
     async function checkStatus(orderId){
