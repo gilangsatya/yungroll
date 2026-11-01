@@ -1,0 +1,34 @@
+# Progres redesign "Flash Diary" (branch `redesign-claude`)
+
+Dikerjakan 2026-11-01 atas permintaan pemilik. Versi usulan; `redesign-v4` tidak diubah.
+Detail aturan visual: `docs/UI_UX_BASELINE.md` (bagian "Usulan Flash Diary").
+
+## Titik kembali (rollback)
+| Tujuan | Cara |
+|---|---|
+| Versi V4/V5 asli | `git switch redesign-v4` (tag `pre-ui-claude`) |
+| V4 + perbaikan UX kecil saja | `git switch ui-claude` |
+| Sebelum rombakan penuh | tag `pre-redesign-claude` |
+| Salinan folder penuh (tanpa rahasia) | `C:\Users\gilan\Documents\YUNGROLL\YUNGROLL_backup_2026-11-01` |
+| Worker online sebelum deploy ini | Version `982ca84f-634d-4eeb-810c-8ed0b999255c` (lihat `docs/V5_PROGRESS.md`) |
+
+## Yang selesai
+- **Publik:** `style.css` ditulis ulang mobile-first (HP bertumpuk, huruf ≥12px, area sentuh ≥44px, input 16px); `base.css` reset minimal; navbar bilah menempel; kartu produk bisa diklik penuh; filter HP satu baris yang bisa digeser; token oranye "flash" + titik REC.
+- **Hero:** CTA kedua "Get a recommendation"; daftar poin keunggulan dihapus (permintaan pemilik); salah ketik "preferensi mu" diperbaiki.
+- **Kuis:** tidak tampil otomatis; hanya dari tombol rekomendasi (hero dan katalog); "Skip to home" → "Close", setelah rekomendasi "Done" menutup tanpa pindah halaman; `intro-flag.js` dihapus.
+- **Perbaikan UX:** panah ↗ hanya untuk tautan keluar; label foto kondisi + alt benar; petunjuk dinamis di bawah tombol bayar.
+- **Email:** receipt dan email uji bergaya Flash Diary (tabel presentasi, titik REC, judul serif, tombol oranye); receipt merinci harga kamera + ongkir bila valid.
+- **Admin:** `admin-panel.css` ditulis ulang (token dan font host sendiri; impor Google Fonts yang diblokir CSP dihapus); login dan backstage mobile-first.
+- **SRS:** `docs/SRS_YUNGROLL_Draf_v0_3_Cloudflare_1Nov2026.docx` (41 tracked changes; v0.2 tidak diubah).
+- **Bukti:** `npm run check` exit 0, `npm test` 95/95 (mock).
+
+## Keputusan pemilik di sesi ini
+- Fitur kelola foto dekoratif situs dari admin: **tidak dibangun** (di luar scope SRS).
+- Foto dekoratif tetap aset tetap di kode (`hero-slides.js`, `app.js`, `index.html`, `src/rentals.js`).
+
+## Belum selesai / belum terverifikasi
+- Reservasi atomik unit (dua pembeli berbeda masih bisa membayar unit yang sama); dicatat di SRS §5.3.
+- Email asli di Gmail/Outlook belum diuji; dashboard admin dalam keadaan login belum dilihat.
+- Menyatukan isi SRS v0.3 ke dokumen Google Docs 40 halaman milik pemilik (template dosen): menunggu konektor Drive tersambung ke akun yang benar.
+- Foto katalog: saran pemotretan latar putih/karton dan hapus latar massal (rembg, Photoroom) belum dikerjakan.
+- Tidak ada migrasi baru; skema D1 tetap 0001–0003.

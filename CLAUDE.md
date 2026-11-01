@@ -67,4 +67,5 @@ Bahasa Indonesia ringkas. Pisahkan fakta, asumsi, saran, dan keputusan yang suda
 - Kesiapan Production belum diverifikasi.
 - Redesign v3 (2026-10-30, branch `redesign-v3`, tag awal `pre-v3`): `npm run check` exit 0, `npm test` 54/54 (51 lama + 3 kontrak v3; mock). Ringkasan uji: `docs/PROGRESS_SUMMARY.md`. Belum di-merge ke `master`.
 - V4 (2026-10-30, branch `redesign-v4`, tag awal `pre-v4`): `npm run check` exit 0, `npm test` 75/75 (mock). Ringkasan: `docs/PROGRESS_SUMMARY.md`. Belum di-merge.
+- Redesign "Flash Diary" (2026-11-01, branch `redesign-claude`, tag awal `pre-redesign-claude`): `npm run check` exit 0, `npm test` 95/95 (mock). Ringkasan, rollback, dan daftar belum selesai: `docs/REDESIGN_CLAUDE_PROGRESS.md`.
 - V5 (2026-10-30, branch `redesign-v4`): hero dua panel, kartu sama rata, keamanan (header/CSP semua respons, font host sendiri), CSS −25%. Hasil `npm run check`/`npm test` dan batasan: `docs/V5_PROGRESS.md`. Lokal, belum di-deploy.
