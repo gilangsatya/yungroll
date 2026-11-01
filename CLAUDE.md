@@ -11,6 +11,7 @@ Baca hanya yang relevan dengan tugas, lalu periksa file sumber sebenarnya sebelu
 - `docs/WEBSITE_CODE_HANDOFF.md`: setup, integrasi, alur receipt, catatan production
 - `docs/UI_UX_BASELINE.md`: aturan UI
 - `docs/CODE_MAP.md`: peta "fitur → file" (untuk presentasi)
+- `docs/PANDUAN_PENJELASAN_KODE.md`: alur per fitur, alasan desain, dan tanya-jawab untuk menjelaskan kode ke dosen
 - `docs/PROGRESS_SUMMARY.md`: ringkasan V3+V4; `docs/V5_PROGRESS.md`: progres V5 (brief `docs/BRIEF_V5_RINGAN.md`)
 
 Semua sudah ada di `docs/`, bersama `TESTING_CHECKLIST.md` dan draf SRS (`.docx`). Changelog v10.2–v10.4.3, progres V3/V4, dan brief lama ada di `docs/archive/`.
@@ -18,11 +19,11 @@ Semua sudah ada di `docs/`, bersama `TESTING_CHECKLIST.md` dan draf SRS (`.docx`
 ## Struktur Folder
 ```
 YUNGROLL/
-├── src/            # worker.js (API, admin, integrasi), core.js (template email), rentals.js, seed-cameras.json
+├── src/            # worker.js (titik masuk), routes/ (api.js publik, admin.js), lib/ (http.js, auth.js), integrations/ (midtrans, biteship, email), data/store.js, core.js (validasi + template email), rentals.js, seed-cameras.json
 ├── public/         # halaman toko + admin (index, shop, camera, checkout, rent, gallery, guide, admin*), css/ (base.css, style.css), js/ (app.js = logika, effects/ = efek tampilan), assets/ (fonts/ = font host sendiri), _headers (header keamanan aset statis), _redirects (/flash → /), robots.txt
 ├── tests/          # 13 file *.test.js (node:test, memakai mock; v3/v4-contract menjaga kontrak tampilan, security.test.js menjaga header/CSP/admin/unggahan)
-├── migrations/     # 0001_schema.sql, 0002_demo_seed.sql (D1)
-├── scripts/        # local-config.mjs (config:init, config:check)
+├── migrations/     # 0001_schema.sql, 0002_demo_seed.sql, 0003_quiz.sql (D1)
+├── scripts/        # check-syntax.mjs (npm run check), local-config.mjs (config:init, config:check)
 ├── docs/           # handoff, snapshot, decision log, changelog, SRS
 ├── package.json, wrangler.jsonc, .dev.vars.example
 └── 01/02/03_*.cmd  # setup, jalankan, uji kode (Windows)
@@ -32,7 +33,9 @@ Jalankan `npm install` bila `node_modules` belum ada (diperlukan untuk `npm run 
 ## Teknologi
 - HTML/CSS/JS vanilla, Cloudflare Workers + Static Assets, D1 (`env.DB`), R2 (`env.PHOTOS`)
 - Integrasi: Biteship, Midtrans Sandbox, Resend, tautan WhatsApp
-- `worker.js` ditulis padat (satu baris per fungsi). Ikuti gaya itu, jangan memformat ulang file.
+- Backend (`src/`) dipecah per tanggung jawab, tetapi barisnya **tetap padat** (satu baris per fungsi/rute) karena `tests/security.test.js` memeriksa teksnya. Ikuti gaya itu, jangan memformat ulang. Setiap modul dan fungsi memakai komentar penjelas bahasa Indonesia; tambahkan komentar yang sama untuk fungsi baru.
+- Ketergantungan modul searah: `worker.js` → `routes/api.js` → `routes/admin.js` → `integrations/*`, `data/store.js` → `lib/*` → `core.js`. Jangan membuat impor yang berputar.
+- `public/js/app.js` satu IIFE dengan 9 bagian bernomor `=====`; tambah fitur baru di bagian yang sesuai.
 
 ## Wajib Dipatuhi
 1. Jangan membaca, mencetak, menyalin, atau merangkum isi `.dev.vars`, `.env`, atau `.wrangler/state`. Jangan meminta rahasia. Sebut nama variabel environment saja.
@@ -53,7 +56,7 @@ Jalankan `npm install` bila `node_modules` belum ada (diperlukan untuk `npm run 
 - Error ke pengguna lewat `err(...)`/`safeError`, bahasa Indonesia, tanpa detail internal untuk status 5xx.
 - Editor produk: brand, model/unit, harga IDR, status, deskripsi kondisi, foto; maks 4 MiB/file; JPG/JPEG/PNG/WebP.
 - Komentar dan teks tampilan memakai bahasa Indonesia.
-- Setelah mengubah JS: `node --check <file>`, lalu `node --test tests/`. Perubahan email/receipt perlu tes baru dan catatan di `docs/`.
+- Setelah mengubah JS: `npm run check` (memeriksa semua berkas JS), lalu `npm test`. Perubahan email/receipt perlu tes baru dan catatan di `docs/`.
 
 ## Cara Menjalankan (setelah `package.json` tersedia)
 - Setup sekali: `setup.cmd` (di terminal: `.\setup`). Jalankan: `run.cmd` (`.\run`) atau `npm run dev` (bukan `npm dev`). Uji: `test.cmd` (`.\test`).

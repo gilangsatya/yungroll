@@ -1,3 +1,7 @@
+/* Dashboard admin ("Backstage"): daftar kamera, editor produk (dialog), unggah foto, uji email, dan pemantauan order Sandbox.
+   Alur: cek sesi → ambil token CSRF → semua aksi tulis mengirim header x-admin-csrf ke /api/admin/* (lihat src/routes/admin.js).
+   Endpoint yang dipakai: products (daftar/simpan/arsip), upload (foto ke R2), email/config dan email/test, orders (verifikasi Midtrans dan kirim ulang receipt), logout.
+   Editor kuis ada di admin-quiz.js. */
 'use strict';
 (()=>{
  const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],list=$('#productList'),form=$('#productForm'),modal=$('#editor');

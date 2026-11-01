@@ -1,26 +1,26 @@
 // YUNGROLL — LOGIKA TOKO (katalog, detail, rental, pencarian, checkout Midtrans Sandbox). Efek tampilan ada di js/effects.js; peta lengkap di docs/CODE_MAP.md.
+// Berkas ini satu fungsi besar (IIFE) yang dibagi menjadi 9 bagian bernomor "=====". Cari nomor bagiannya untuk menemukan fitur.
 (() => {
   'use strict';
+  // ===== 1. ALAT KECIL: pemilih elemen $ dan $$, format rupiah, esc() pengaman teks, alamat gambar =====
   const $=(q,root=document)=>root.querySelector(q), $$=(q,root=document)=>[...root.querySelectorAll(q)];
   const products=window.YR_PRODUCTS||[],rentals=window.YR_RENTALS||[];
   const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n);
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const image=name=>'assets/'+encodeURIComponent(name).replace(/%2F/ig,'/');
   const params=new URLSearchParams(location.search);
-  const isShared=Boolean(document.body.dataset.shared);
-  const designs=['archive','daydream','flash','pop','bold'];
-  if(isShared){document.body.dataset.theme='flash';}
-  const theme=document.body.dataset.theme||'archive';
   const goHome='index.html';
   $$('.wordmark').forEach(a=>{if(a.closest('.footer'))return;a.href=goHome;});
   // In each design, keep navigation consistent with the selected homepage.
   $$('.nav-main a').forEach(a=>{if(a.classList.contains('active'))a.setAttribute('aria-current','page');});
+  // ===== 2. NAVBAR: menu HP (buka/tutup, tombol Esc) dan toast (pemberitahuan singkat) =====
   const mobile=$('[data-mobile-toggle]'),mainNav=$('#mainNav');
   const closeMobileMenu=()=>{mobile?.setAttribute('aria-expanded','false');mainNav?.classList.remove('is-open');};
   mobile?.addEventListener('click',()=>{const open=mobile.getAttribute('aria-expanded')==='true';mobile.setAttribute('aria-expanded',String(!open));mainNav?.classList.toggle('is-open',!open);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileMenu();});
   document.addEventListener('click',e=>{if(mainNav?.classList.contains('is-open')&&!e.target.closest('.navbar'))closeMobileMenu();});
   function toast(message){const el=$('#toast');if(!el)return;el.textContent=message;el.classList.add('is-visible');clearTimeout(window._yrToast);window._yrToast=setTimeout(()=>el.classList.remove('is-visible'),3600);}
+  // ===== 3. PENCARIAN GLOBAL: kotak cari di navbar menyaring window.YR_PRODUCTS (data dari /data.js) =====
   const searchModal=$('#site-search');
   $$('[data-search-open]').forEach(el=>el.addEventListener('click',()=>{if(!searchModal)return;searchModal.showModal();$('#global-search-input')?.focus();}));
   $('[data-close-modal]')?.addEventListener('click',()=>searchModal?.close());
@@ -29,6 +29,7 @@
     const q=e.target.value.trim().toLowerCase();const matches=q?products.filter(p=>(p.brand+' '+p.model).toLowerCase().includes(q)).slice(0,5):[];
     $('#global-suggestions').innerHTML=matches.map(p=>`<a href="camera.html?id=${encodeURIComponent(p.id)}"><img src="${image(p.img)}" alt=""><span>${esc(p.brand)} ${esc(p.model)}</span><b>→</b></a>`).join('')||'<p>Masukkan nama merek atau model untuk melihat saran kamera.</p>';
   });
+  // ===== 4. KATALOG: pil filter, kartu produk, pencarian dan urutan (beranda dan halaman katalog) =====
   // Kartu tanpa kotak: foto di atas putih, lalu label unit, nama, harga, dan status sebagai teks kecil bertitik warna.
   const uniq=(arr,k)=>[...new Set(arr.map(p=>p[k]).filter(Boolean))].sort((x,y)=>String(x).localeCompare(String(y)));
 /* Pil filter dinamis (merek/warna) dari data unit; satu pilihan aktif, 'all' = semua. */
@@ -41,6 +42,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
   const shop=$('#shopProducts');if(shop){const search=$('#shopSearch'),price=$('#shopPrice'),sort=$('#shopSort');const fb=pills($('#shopBrandPills'),uniq(products,'brand'),'All brands',()=>render()),fc=pills($('#shopColorPills'),uniq(products,'color'),'All colors',()=>render());const filters=$('#advancedFilters');$('#moreFilters')?.addEventListener('click',()=>{filters.hidden=!filters.hidden;$('#moreFilters').setAttribute('aria-expanded',String(!filters.hidden));});const query=params.get('search');if(query)search.value=query;
     function render(){let arr=products.filter(p=>{const text=(p.brand+' '+p.model).toLowerCase(),q=search.value.trim().toLowerCase();return(!q||text.includes(q))&&fb.ok(p.brand)&&fc.ok(p.color)&&(price.value==='all'||(price.value==='low'&&p.price<1700000)||(price.value==='mid'&&p.price>=1700000&&p.price<=2000000)||(price.value==='high'&&p.price>2000000));});if(sort.value==='low')arr.sort((a,b)=>a.price-b.price);if(sort.value==='high')arr.sort((a,b)=>b.price-a.price);mountProducts(shop,arr);$('#shopCount').textContent=`${arr.length} UNIT`;$('#shopEmpty').hidden=!!arr.length;}
     [search,price,sort].forEach(n=>n.addEventListener('input',render));$('#resetShop')?.addEventListener('click',()=>{search.value='';price.value='all';sort.value='default';fb.reset();fc.reset();render();});render();}
+  // ===== 5. GALERI: daftar foto contoh, carousel beranda, tembok galeri =====
   // Foto contoh hasil jepretan digicam (assets/photos/). Dimensi dipakai agar tembok galeri tidak bergeser saat gambar termuat.
   const galleryPhotos=[
     {f:'photos/hasil-19.jpeg',w:1280,h:960,label:'Di antara tanaman',alt:'Perempuan berbaju putih berdiri di halaman dengan semak hijau'},
@@ -69,15 +71,18 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
   ];
   const carouselPick=['photos/hasil-14.jpeg','photos/hasil-18.jpeg','photos/hasil-19.jpeg','photos/hasil-15.jpeg','photos/hasil-03.jpeg'];const homeRow=$('#homeGalleryRow');
   if(homeRow)homeRow.innerHTML=carouselPick.map(f=>{const p=galleryPhotos.find(x=>x.f===f);return `<li class="v3-cslide"><img src="${image(p.f)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"></li>`;}).join('');
+  // ===== 6. RENTAL: daftar unit rental, informatif saja (pengajuan lewat WhatsApp ada di js/rent-request.js) =====
   // Rental availability is confirmed manually; do not render simulated calendar dates.
   const rentGrid=$('#rentalProducts');if(rentGrid){const search=$('#rentalSearch');const fb=pills($('#rentBrandPills'),uniq(rentals,'brand'),'All brands',()=>render());function render(){const r=rentals.filter(p=>fb.ok(p.brand)&&(p.brand+' '+p.model).toLowerCase().includes(search.value.toLowerCase()));rentGrid.innerHTML=r.map(p=>`<article class="rental-card"><div class="rental-card-img"><img src="${image(p.img)}" alt="Foto ${esc(p.brand)} ${esc(p.model)}"><span data-status="${esc(p.status)}">${esc(p.status)}</span></div><div class="rental-card-text"><small>RENTAL / UNIT TERPISAH</small><h3>${esc(p.brand)} ${esc(p.model)}</h3><p>${rupiah(p.rate)} <span>/ hari · harga contoh</span></p><a href="#rentalAvailability" class="outline-link">Info jadwal ↓</a></div></article>`).join('')||'<p>Tidak ada kamera rental yang cocok.</p>';}search?.addEventListener('input',render);render();}
   const wall=$('#galleryWall');if(wall)wall.innerHTML=galleryPhotos.map((p,i)=>`<figure class="gallery-cell" data-label="${esc(p.label)}"><img src="${image(p.f)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"></figure>`).join('');
+  // ===== 7. DETAIL KAMERA: info unit, foto kondisi, hasil jepretan, lightbox =====
   // Detailed unit gallery and lightbox (arrow keys + swipe for mobile).
   let lightboxImages=[],lightboxAt=0;const lightbox=$('#lightbox');
   const queryId=params.get('id');if($('#productDetail')){const p=products.find(v=>v.id===queryId),mount=$('#productDetail');if(!p){mount.innerHTML='<div class="not-found"><h1>Kamera tidak ditemukan.</h1><a href="shop.html">← Kembali ke katalog</a></div>';$$('.detail-gallery-section').forEach(e=>e.hidden=true);}
     else{mount.innerHTML=`<div class="detail-visual"><img src="${image(p.img)}" alt="Foto ${esc(p.brand)} ${esc(p.model)}"></div><div class="detail-info"><p class="eyebrow">YUNGROLL / UNIT ${esc(p.id)}</p><h1>${esc(p.brand)}<br>${esc(p.model)}</h1><span class="status-detail" data-status="${esc(p.status)}">${p.status==='Ready'?'Tersedia':p.status==='Sold'?'Terjual':esc(p.status)}</span><p class="detail-price">${rupiah(p.price)}</p><h2 class="condition-heading">Deskripsi kondisi</h2><p class="detail-condition">${esc(p.condition||'Deskripsi kondisi belum ditambahkan.')}</p>${p.status==='Ready'?`<a class="pill-dark full-cta" href="checkout.html?product=${encodeURIComponent(p.id)}">Beli unit ini →</a>`:'<span class="disabled-cta">Unit tidak tersedia untuk checkout</span>'}</div>`;
     const conditionNames=['Bodi depan','Bodi atas','Bodi belakang','Layar dan tes fungsi'];const conditionImgs=[0,1,2,3].map(i=>p.conditionPhotos?.[i]||'camera-angle-placeholder.svg');$('#conditionGrid').innerHTML=conditionNames.map((n,i)=>`<button type="button" class="condition-photo photo-open" data-photo-src="${image(conditionImgs[i])}" aria-label="${p.conditionPhotos?.[i]?'Perbesar foto':'Perbesar slot'} ${n}"><img src="${image(conditionImgs[i])}" alt="${p.conditionPhotos?.[i]?`Foto kondisi ${n}`:`Slot foto ${n} belum diisi`}"><span class="condition-caption">${n}</span></button>`).join('');$('#sampleGrid').innerHTML=p.shots.map((name,i)=>`<button class="sample-photo photo-open" type="button" data-photo-src="${image(name)}" aria-label="Perbesar hasil foto ${i+1}"><img src="${image(name)}" alt="Contoh hasil foto ${i+1}"></button>`).join('');lightboxImages=[...$$('.photo-open')].map(e=>e.dataset.photoSrc);$$('.photo-open').forEach((e,i)=>e.addEventListener('click',()=>{lightboxAt=i;showLightbox();lightbox?.showModal();}));}}
   function showLightbox(){const img=$('#lightboxImage');if(!img)return;img.src=lightboxImages[lightboxAt];$('#lightboxCount').textContent=`${lightboxAt+1} / ${lightboxImages.length}`;}function advance(delta){if(!lightboxImages.length)return;lightboxAt=(lightboxAt+delta+lightboxImages.length)%lightboxImages.length;showLightbox();}$$('[data-lightbox-close]').forEach(b=>b.addEventListener('click',()=>lightbox?.close()));$('[data-lightbox-next]')?.addEventListener('click',()=>advance(1));$('[data-lightbox-prev]')?.addEventListener('click',()=>advance(-1));document.addEventListener('keydown',e=>{if(!lightbox?.open)return;if(e.key==='ArrowRight')advance(1);if(e.key==='ArrowLeft')advance(-1);});let touchX=0;lightbox?.addEventListener('touchstart',e=>{touchX=e.changedTouches[0].screenX;},{passive:true});lightbox?.addEventListener('touchend',e=>{const d=e.changedTouches[0].screenX-touchX;if(Math.abs(d)>40)advance(d>0?-1:1);},{passive:true});
+  // ===== 8. CHECKOUT (Midtrans Sandbox). Urutan: (a) cari wilayah → (b) hitung ongkir → (c) bayar → (d) cek status. Harga, ongkir, dan status lunas SELALU dari server; browser hanya mengirim id produk dan id quote ongkir =====
   // Checkout / Midtrans SANDBOX ONLY. Client callbacks never prove payment success.
   const checkoutForm=$('#checkoutForm');
   if(checkoutForm){
@@ -98,6 +103,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
       card.innerHTML=`<div class="checkout-product"><img src="${image(p.img)}" alt="Unit kamera"><div><strong>${esc(p.brand)} ${esc(p.model)}</strong><span>1 UNIT KAMERA</span><a href="shop.html">Ganti kamera</a></div></div>`;
       subtotal.textContent=total.textContent=rupiah(p.price);
     }
+    // (pembantu) Membaca balasan JSON server; error server diubah menjadi pesan yang bisa ditampilkan
     async function apiJson(response){
       const contentType=response.headers.get('content-type')||'';
       if(!contentType.includes('application/json'))throw Error('Server YUNGROLL tidak memberikan respons JSON. Buka website lewat server Wrangler/Cloudflare, jangan file://.');
@@ -122,6 +128,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
     }
     const resetRateOnly=()=>{selectedRate=null;shipping.textContent='Belum dipilih';if(p)total.textContent=rupiah(p.price);updateButtons();};
     const reset=()=>{rateSeq++;selectedArea=null;results.hidden=true;resetRateOnly();resultBox.innerHTML='<p>Ongkir perlu dihitung ulang setelah wilayah tujuan berubah.</p>';};
+    // (pembantu) Memuat Snap.js Midtrans (popup bayar), hanya dari alamat Sandbox yang diizinkan
     async function loadSnap(clientKey,url){
       if(window.snap?.pay)return;
       if(!/^https:\/\/app\.sandbox\.midtrans\.com\/snap\/snap\.js$/.test(url))throw Error('URL Snap Sandbox tidak sesuai.');
@@ -138,6 +145,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
       configMessage.textContent=popupAvailable?'Konfigurasi Sandbox terbaca. Key baru akan diuji oleh Midtrans saat tombol pembayaran ditekan.':'Konfigurasi Sandbox terbaca, tetapi popup Snap.js tidak dapat dimuat. Jika token berhasil dibuat, gunakan tautan pembayaran alternatif.';
       updateButtons();
     }).catch(e=>{configMessage.textContent=e.message;});
+    // (a) Cari wilayah: ketik minimal 3 huruf → GET /api/areas (Biteship) → pengguna memilih satu hasil
     area?.addEventListener('input',()=>{
       const q=area.value.trim();reset();clearTimeout(searchTimer);const seq=++searchSeq;
       if(q.length<3){areaStatus.textContent='Ketik minimal 3 karakter.';return;}
@@ -158,6 +166,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
         }catch(e){if(seq===searchSeq){results.hidden=false;results.textContent=e.message;areaStatus.textContent='Gagal mencari area.';}}
       },360);
     });
+    // (b) Hitung ongkir: POST /api/shipping/rates hanya mengirim id produk + id wilayah; server membuat quote ongkir berlaku 3 menit
     getRates?.addEventListener('click',async()=>{
       if(!p)return;
       if(!selectedArea){toast('Pilih wilayah dari hasil autocomplete terlebih dahulu.');area.focus();return;}
@@ -173,6 +182,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
         setRate(0);$$('[name="shipping"]',resultBox).forEach(b=>b.addEventListener('change',()=>setRate(Number(b.value))));
       }catch(e){resultBox.innerHTML=`<p class="error-message">${esc(e.message)}</p>`;}finally{getRates.disabled=false;getRates.textContent='Segarkan ongkir';}
     });
+    // (d) Status pembayaran: tampilkan pesan, lalu tanya server yang menanyakan ke Midtrans (browser tidak dipercaya)
     function show(text,style=''){message.className='payment-status '+style;message.textContent=text;}
     async function checkStatus(orderId){
       show('Memeriksa status langsung dari Midtrans Sandbox…');
@@ -189,6 +199,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
         else show(`Status transaksi: ${st.toUpperCase()}. Order: ${orderId}.`,'payment-pending');
       }catch(e){show(`Status belum dapat diverifikasi: ${e.message}. Order: ${orderId}.`,'payment-pending');}
     }
+    // (c) Bayar: POST /api/midtrans/create-checkout → server membuat transaksi → buka popup Snap. Hasil popup BUKAN bukti lunas
     async function startPayment(route,body){
       if(working||!sandboxReady)return;
       working=true;updateButtons();show('Meminta token pembayaran dari server…');
@@ -213,6 +224,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
     }
     $('#checkPaymentStatus')?.addEventListener('click',()=>{if(lastOrder)checkStatus(lastOrder);});
     checkoutForm.elements.namedItem('emailConfirm')?.addEventListener('input',()=>checkoutForm.elements.namedItem('emailConfirm').setCustomValidity(''));
+    // Kirim form: validasi bawaan browser, email diketik dua kali, peringatan salah ketik domain (gmial.com → gmail.com)
     checkoutForm.addEventListener('submit',e=>{
       e.preventDefault();if(!p||!selectedArea||!selectedRate){show('Pilih wilayah dan cek ongkir sebelum pembayaran.','payment-error');return;}
       if(!checkoutForm.reportValidity())return;
@@ -226,6 +238,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
       startPayment('/api/midtrans/create-checkout',{productId:p.id,destinationAreaId:selectedArea.id,shippingQuoteId:selectedRate.quoteId,
         name:String(fd.get('name')||''),phone:String(fd.get('phone')||''),email:String(fd.get('email')||''),emailConfirm:String(fd.get('emailConfirm')||''),address:String(fd.get('address')||''),turnstileToken:window.yrTurnstileToken||''});
     });
+    // Anti-bot Cloudflare Turnstile: hanya dimuat bila site key diatur di server
     fetch('/api/security/config',{cache:'no-store'}).then(r=>r.json()).then(cfg=>{
       if(!cfg.turnstileEnabled||!cfg.siteKey)return;
       const mount=$('#turnstileMount');mount.hidden=false;
@@ -235,28 +248,8 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
     }).catch(()=>{});
     updateButtons();
   }
+  // ===== 9. EFEK MUNCUL SAAT SCROLL (versi ringan; efek utama ada di js/effects/scroll-reveal.js) =====
   // Scroll-trigger reveal uses progressive enhancement and respects reduced motion.
   const reveals=$$('.item-card,.section-top,.lower-split,.guide-preview,.hero-duo,.gallery-cell,.guide-block');
   if('IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>{for(const en of entries)if(en.isIntersecting){en.target.classList.add('visible');observer.unobserve(en.target);}}, {threshold:.06});reveals.forEach(x=>{x.classList.add('reveal-on-scroll');observer.observe(x);});}
-
-  // Admin demo: local-only prototypes. This data is never sent to the server or shown as real inventory.
-  if(document.body.dataset.page==='admin'){
-    const get=(name, fallback)=>{try{return JSON.parse(localStorage.getItem(name)||'null')||fallback;}catch{return fallback;}};
-    const set=(name,value)=>{try{localStorage.setItem(name,JSON.stringify(value));}catch{toast('Browser tidak mengizinkan penyimpanan lokal.');}};
-    $$('.admin-demo-nav button').forEach(btn=>btn.addEventListener('click',()=>{
-      $$('.admin-demo-nav button').forEach(b=>b.classList.toggle('active',b===btn));
-      $$('.admin-tab-panel').forEach(p=>p.hidden=p.id!==`admin-${btn.dataset.adminTab}`);
-    }));
-    let demoProducts=get('yr-admin-products-v8',[]),demoGuides=get('yr-admin-guides-v8',[]),demoShips=get('yr-admin-ships-v8',[]);
-    let demoRent=get('yr-admin-rent-v8',[{id:'RR-001',unit:'Rental / Canon A620',status:'Menunggu persetujuan',blocked:true},{id:'RR-002',unit:'Rental / Sony W810',status:'Menunggu persetujuan',blocked:true}]);
-    function drawProducts(){const target=$('#adminProductList');target.innerHTML=demoProducts.map((p,i)=>`<article class="admin-list-item"><div><h3>${esc(p.name)} · ${rupiah(p.price)}</h3><p>${esc(p.type.toUpperCase())} · ${esc(p.status)} · ${esc(p.condition.slice(0,150))}</p></div><div><button type="button" data-demo-remove="${i}">Hapus</button></div></article>`).join('')||'<p class="checkout-hint">Belum ada unit baru di perangkat ini.</p>';$$('[data-demo-remove]',target).forEach(btn=>btn.addEventListener('click',()=>{demoProducts.splice(Number(btn.dataset.demoRemove),1);set('yr-admin-products-v8',demoProducts);drawProducts();}));}
-    drawProducts();
-    $('#adminPhoto').addEventListener('change',e=>{const file=e.target.files?.[0];const dest=$('#adminImagePreview');if(!file){dest.textContent='Belum ada foto.';return;}if(!file.type.startsWith('image/')){dest.textContent='Pilih file gambar.';return;}const reader=new FileReader();reader.onload=()=>{const img=document.createElement('img');img.alt='Preview cover yang dipilih';img.src=reader.result;dest.replaceChildren(img);};reader.readAsDataURL(file);});
-    $('#adminProductForm').addEventListener('submit',e=>{e.preventDefault();const p={name:$('#adminProductName').value.trim(),price:Number($('#adminProductPrice').value),type:$('#adminProductKind').value,status:$('#adminProductStatus').value,condition:$('#adminProductCondition').value.trim()};if(!p.name||p.price<1||!p.condition)return;demoProducts.unshift(p);set('yr-admin-products-v8',demoProducts);e.target.reset();$('#adminImagePreview').textContent='Belum ada foto cover yang dipilih.';drawProducts();toast('Unit tersimpan di browser ini. Belum tersedia di katalog publik.');});
-    function drawRental(){const target=$('#adminRentalList');target.innerHTML=demoRent.map((r,i)=>`<article class="admin-list-item"><div><h3>${esc(r.unit)}</h3><p>${esc(r.id)} · ${esc(r.status)} · ${r.blocked?'Tanggal ditahan':'Tanggal dilepas'}</p></div><div>${r.status==='Menunggu persetujuan'?`<button type="button" data-demo-approve="${i}">Setujui</button><button type="button" data-demo-reject="${i}">Tolak & lepas</button>`:''}</div></article>`).join('');$$('[data-demo-approve]',target).forEach(btn=>btn.addEventListener('click',()=>{demoRent[Number(btn.dataset.demoApprove)].status='Disetujui';set('yr-admin-rent-v8',demoRent);drawRental();}));$$('[data-demo-reject]',target).forEach(btn=>btn.addEventListener('click',()=>{let r=demoRent[Number(btn.dataset.demoReject)];r.status='Ditolak';r.blocked=false;set('yr-admin-rent-v8',demoRent);drawRental();}));}drawRental();
-    function drawShips(){const target=$('#adminShipList');target.innerHTML=demoShips.map(s=>`<article class="admin-list-item"><div><h3>${esc(s.order)}</h3><p>${esc(s.status)} · Resi: ${esc(s.resi)}</p></div></article>`).join('')||'<p class="checkout-hint">Belum ada status pengiriman.</p>';}drawShips();
-    $('#adminShipmentForm').addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.target);const record={order:fd.get('order'),resi:fd.get('resi'),status:fd.get('status')};const found=demoShips.findIndex(s=>s.order===record.order);if(found>=0)demoShips[found]=record;else demoShips.unshift(record);set('yr-admin-ships-v8',demoShips);e.target.reset();drawShips();toast('Resi tersimpan di browser ini.');});
-    function drawGuides(){const target=$('#adminGuideList');target.innerHTML=demoGuides.map((g,i)=>`<article class="admin-list-item"><div><h3>${esc(g.title)}</h3><p>${esc(g.body.slice(0,160))}</p></div><div><button type="button" data-remove-guide="${i}">Hapus</button></div></article>`).join('')||'<p class="checkout-hint">Belum ada artikel demo tambahan.</p>';$$('[data-remove-guide]',target).forEach(btn=>btn.addEventListener('click',()=>{demoGuides.splice(Number(btn.dataset.removeGuide),1);set('yr-admin-guides-v8',demoGuides);drawGuides();}));}drawGuides();
-    $('#adminGuideForm').addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(e.target);demoGuides.unshift({title:String(fd.get('title')),body:String(fd.get('body'))});set('yr-admin-guides-v8',demoGuides);e.target.reset();drawGuides();toast('Artikel tersimpan di browser ini dan belum diterbitkan.');});
-  }
 })();

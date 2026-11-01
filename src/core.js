@@ -1,4 +1,7 @@
-// Pure utilities for validation, formatting and safe output. Can be tested without Cloudflare credentials.
+/* Fungsi murni (tanpa database/jaringan) sehingga mudah diuji dan dijelaskan.
+   Isi: validasi pembeli (validateBuyer) dan produk (validateProduct), validasi kuis (validateQuiz), status bayar Midtrans → status internal
+   (paymentState), pengaman teks HTML (escapeHTML), dan dua template email (receiptHTML, testEmailHTML).
+   Dipakai oleh src/routes/*, src/integrations/email.js, dan tes di tests/core.test.js dan tests/email-flow.test.js. */
 export const fail=(message,status=400)=>Object.assign(new Error(message),{status});
 export const string=(value,max)=>typeof value==='string'?value.trim().slice(0,max+1):'';
 export const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

@@ -32,6 +32,16 @@ Detail aturan visual: `docs/UI_UX_BASELINE.md` (bagian "Usulan Flash Diary").
 - Belum diuji online: login admin, unggah foto, checkout Sandbox, Biteship, email (Resend belum dikonfigurasi di Worker online).
 - **Rollback online:** `npx wrangler rollback 982ca84f-634d-4eeb-810c-8ed0b999255c` (versi V5 sebelumnya), atau `git switch redesign-v4` lalu `npm run deploy`.
 
+## Perapian kode untuk presentasi (2026-11-01, tag awal `pre-rapi-kode`)
+- `src/worker.js` (282 baris) dipecah menjadi `worker.js` (titik masuk), `routes/api.js`, `routes/admin.js`, `lib/http.js`, `lib/auth.js`, `integrations/{midtrans,biteship,email}.js`, `data/store.js`. Baris kode **dipindah apa adanya** (hanya `export`, `import`, dan komentar penjelas ditambah); dibuat dengan skrip yang memeriksa batas baris, lalu diverifikasi: bundel esbuild lolos, pemeriksa nama tak terdeklarasi bersih, 95/95 tes lulus, `wrangler deploy --dry-run` lolos.
+- `tests/security.test.js` kini membaca semua modul `src/` (kontrak teks sama) dan memeriksa urutan penjaga admin pada `routes/admin.js`.
+- `npm run check` kini `scripts/check-syntax.mjs`: memeriksa **semua** berkas JS (36 berkas) otomatis, bukan daftar manual.
+- `public/js/app.js`: dibagi 9 bagian bernomor "=====" dengan komentar tiap langkah checkout; **kode mati dihapus** (blok admin demo 20 baris, variabel tema lama `isShared/designs/theme`).
+- Komentar header ditambah di `core.js`, `rentals.js`, `admin-panel.js`, `admin-login.js`.
+- Dokumen baru `docs/PANDUAN_PENJELASAN_KODE.md` (alur per fitur, alasan desain, tanya-jawab, keterbatasan, demo 5 menit); `docs/CODE_MAP.md` ditulis ulang; `CLAUDE.md` diperbarui (struktur, gaya, aturan ketergantungan modul).
+- **Sengaja tidak dilakukan:** memformat ulang baris padat (tes keamanan memeriksa teksnya) dan memecah `app.js` (satu IIFE yang berbagi variabel, dijaga tes teks). Keduanya butuh tes yang tidak bergantung format; usulan lanjutan.
+- **Belum di-deploy:** perapian ini hanya lokal (worker online masih Version `927de81d`).
+
 ## Belum selesai / belum terverifikasi
 - Reservasi atomik unit (dua pembeli berbeda masih bisa membayar unit yang sama); dicatat di SRS §5.3.
 - Email asli di Gmail/Outlook belum diuji; dashboard admin dalam keadaan login belum dilihat.

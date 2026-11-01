@@ -7,7 +7,10 @@ import worker from '../src/worker.js';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
-const src = read('src/worker.js');
+// Backend dipecah per tanggung jawab (src/lib, integrations, data, routes); kontrak teks diperiksa pada gabungan semua modul.
+const listJs = (dir) => readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? listJs(`${dir}${d.name}/`) : d.name.endsWith('.js') ? [`${dir}${d.name}`] : []));
+const src = listJs('src/').sort().map(read).join('\n');
+const adminSrc = read('src/routes/admin.js');
 const PAGE_CSP = src.match(/const PAGE_CSP="([^"]+)"/)[1];
 const CHECKOUT_CSP = src.match(/const CHECKOUT_CSP="([^"]+)"/)[1];
 
@@ -106,9 +109,9 @@ test('HTML/JS publik dan admin patuh CSP: tanpa skrip inline, atribut style, han
 });
 
 test('rute tulis admin: semua lewat requireAdmin(write) — tanpa CSRF 403, lintas origin 403, tanpa sesi 401', async () => {
-  const guard = src.indexOf("const s=await requireAdmin(req,env,req.method!=='GET');");
-  assert.ok(guard > 0, 'penjaga tunggal untuk semua rute admin setelah login');
-  const writes = [...src.matchAll(/if\((?:path==='(\/api\/admin\/[^']+)'|\w+)&&req\.method==='(POST|PUT|PATCH|DELETE)'\)/g)].filter((m) => !/login/.test(m[1] || ''));
+  const guard = adminSrc.indexOf("const s=await requireAdmin(req,env,req.method!=='GET');");
+  assert.ok(guard > 0, 'penjaga tunggal untuk semua rute admin setelah login (src/routes/admin.js)');
+  const writes = [...adminSrc.matchAll(/if\((?:path==='(\/api\/admin\/[^']+)'|\w+)&&req\.method==='(POST|PUT|PATCH|DELETE)'\)/g)].filter((m) => !/login/.test(m[1] || ''));
   for (const m of writes) assert.ok(m.index > guard, `rute ${m[1] || '(regex)'} ${m[2]} berada setelah penjaga requireAdmin`);
   const e = env();
   const s = await login(e);
