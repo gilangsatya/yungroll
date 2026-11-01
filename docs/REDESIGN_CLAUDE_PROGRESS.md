@@ -26,6 +26,12 @@ Detail aturan visual: `docs/UI_UX_BASELINE.md` (bagian "Usulan Flash Diary").
 - Fitur kelola foto dekoratif situs dari admin: **tidak dibangun** (di luar scope SRS).
 - Foto dekoratif tetap aset tetap di kode (`hero-slides.js`, `app.js`, `index.html`, `src/rentals.js`).
 
+## Deploy online (2026-11-01, atas permintaan pemilik)
+- `npm run check` exit 0, `npm test` 95/95, lalu `wrangler deploy` dari branch `redesign-claude` (commit `fba9a76`) → `https://yungroll-test.yungroll-gilang.workers.dev`, **Version `927de81d-06ec-4d34-8cd2-75d00833f507`**. Tidak ada migrasi baru dan tidak ada perubahan rahasia.
+- Diverifikasi dari luar: beranda 200; shop, detail kamera, checkout, rent, gallery, guide, admin-login 200 (setelah pengalihan `.html` → URL bersih); `/admin.html` tanpa sesi 302; header keamanan (CSP, HSTS, nosniff, DENY) ada; `style.css` memuat token baru; `intro-flag.js` 404; `admin-panel.css` tanpa Google Fonts; font Inter 200; `/api/health` ok. Midtrans tetap **Sandbox**.
+- Belum diuji online: login admin, unggah foto, checkout Sandbox, Biteship, email (Resend belum dikonfigurasi di Worker online).
+- **Rollback online:** `npx wrangler rollback 982ca84f-634d-4eeb-810c-8ed0b999255c` (versi V5 sebelumnya), atau `git switch redesign-v4` lalu `npm run deploy`.
+
 ## Belum selesai / belum terverifikasi
 - Reservasi atomik unit (dua pembeli berbeda masih bisa membayar unit yang sama); dicatat di SRS §5.3.
 - Email asli di Gmail/Outlook belum diuji; dashboard admin dalam keadaan login belum dilihat.
