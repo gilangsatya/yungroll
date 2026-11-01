@@ -76,17 +76,38 @@ test('email test tidak aktif di domain produksi walaupun login sah',async()=>{
  assert.equal(r.status,403);
 });
 
-test('email receipt dan uji mengikuti gaya V4: putih polos, tanpa gradient/blur/bayangan, tanpa warna lama, penanda tetap ada',()=>{
+test('email receipt dan uji mengikuti gaya "Flash Diary": kartu putih di latar kertas, titik REC oranye, judul serif, tombol oranye, tanpa gradient/blur/bayangan',()=>{
  const receipt=receiptHTML({buyer_name:'Santi',product_name:'Canon A620',order_id:'YR-SBX-01',amount:350000},'6281234567890',true);
  const test=testEmailHTML('6281234567890');
  for(const html of [receipt,test]){
-  assert.match(html,/yungroll<span[^>]*>✳<\/span>/,'wordmark huruf kecil bertanda aksen');
-  assert.doesNotMatch(html,/>yungroll\.</,'wordmark lama "yungroll." (dengan titik) hilang');
+  assert.match(html,/yungroll<span style="display:inline-block;width:7px;height:7px;[^"]*border-radius:50%;background:#C2410C/,'wordmark huruf kecil dengan titik REC oranye');
+  assert.doesNotMatch(html,/>yungroll\.<|✳/,'wordmark lama (titik atau bintang) hilang');
   assert.doesNotMatch(html,/gradient|blur\(|box-shadow|backdrop-filter/i);
-  assert.doesNotMatch(html,/#9e2821|#b52822|#f5f2ed|#f3f1ec|DIGICAM ARCHIVE/i,'warna dan label gaya lama hilang');
-  assert.match(html,/background:#ffffff/);assert.match(html,/#D2D2D7/);
-  assert.match(html,/https:\/\/wa\.me\/6281234567890\?text=/);
+  assert.doesNotMatch(html,/#9e2821|#b52822|#f5f2ed|#f3f1ec|#B5412F|#1D1D1F|#D2D2D7|DIGICAM ARCHIVE/i,'warna dan label gaya lama hilang');
+  assert.match(html,/<body style="margin:0;padding:0;background:#F7F6F2/,'latar kertas');
+  assert.match(html,/background:#ffffff;border:1px solid #E3E1DA;border-radius:24px/,'kartu putih');
+  assert.match(html,/'Instrument Serif',Georgia,'Times New Roman',serif/,'judul serif dengan fallback Georgia');
+  assert.match(html,/<td align="center" style="border-radius:999px;background:#C2410C"><a href="https:\/\/wa\.me\/6281234567890\?text=[^"]+" style="display:block;[^"]*color:#ffffff/,'tombol WhatsApp oranye berteks putih');
+  assert.match(html,/role="presentation"/,'tata letak tabel presentasi (tahan di klien email)');
  }
  assert.match(receipt,/SANDBOX/);assert.match(receipt,/YR-SBX-01/);assert.match(receipt,/Rp\s?350\.000/);
  assert.match(test,/bukan receipt/i);assert.match(test,/TEST MODE · NO PAYMENT/);assert.match(test,/TIDAK ADA TRANSAKSI/);
+});
+
+test('receipt merinci harga kamera + ongkir hanya bila ongkir dari server masuk akal; nama pembeli tetap di-escape',()=>{
+ const split=receiptHTML({buyer_name:'Santi',product_name:'Canon A620',order_id:'YR-SBX-02',amount:2365000,shipping:15000},'6281234567890',true);
+ assert.match(split,/Harga kamera<\/td><td[^>]*>Rp\s?2\.350\.000</);
+ assert.match(split,/Ongkir<\/td><td[^>]*>Rp\s?15\.000</);
+ assert.match(split,/Total pembayaran<\/td><td[^>]*font-size:18px[^>]*>Rp\s?2\.365\.000</,'total paling menonjol');
+ assert.match(split,/● LUNAS — SANDBOX/);
+ for(const shipping of [undefined,0,-5000,2365000,'abc',1.5]){
+  const html=receiptHTML({buyer_name:'Santi',product_name:'Canon A620',order_id:'YR-SBX-03',amount:2365000,shipping},'6281234567890',true);
+  assert.doesNotMatch(html,/Harga kamera|>Ongkir</,`ongkir ${shipping}: tanpa rincian`);
+  assert.match(html,/Total pembayaran/);
+ }
+ const live=receiptHTML({buyer_name:'Santi',order_id:'YR-1',amount:100000},'6281234567890',false);
+ assert.match(live,/● LUNAS<\/span>/);assert.doesNotMatch(live,/SANDBOX/);
+ const evil=receiptHTML({buyer_name:'<script>x</script>',product_name:'<b>',order_id:'YR-SBX-04',amount:100000},'6281234567890',true);
+ assert.ok(!evil.includes('<script>x')&&evil.includes('&lt;script&gt;'),'nama pembeli di-escape');
+ assert.ok(!evil.includes('<b></td>'),'nama produk di-escape');
 });

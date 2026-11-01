@@ -26,6 +26,12 @@ UX kecil saja. Bila disetujui, aturan di bawah menggantikan bagian V3/V4.
 -   **Filter HP:** cari + urut/filter sebaris, pil merek dan warna masing-masing
     satu baris yang bisa digeser.
 -   Tetap dilarang: gradient, blur, bayangan. `base.css` kini reset minimal.
+-   **Admin dan email ikut selaras:** `admin-panel.css` ditulis ulang dengan
+    token dan font host sendiri yang sama (impor Google Fonts lama yang
+    diblokir CSP dihapus); login dan backstage mobile-first, editor layar
+    penuh di HP. Email receipt/uji: lihat `docs/WEBSITE_CODE_HANDOFF.md`.
+-   **Panah:** ↗ hanya untuk tautan keluar situs atau tab baru; navigasi
+    internal →, lompat di halaman ↓, aksi tanpa panah (publik dan admin).
 -   Bukti uji: `npm run check` exit 0, `npm test` 94/94 (mock); kontrak CSS di
     `tests/v4-contract.test.js` diperbarui ke desain ini.
 

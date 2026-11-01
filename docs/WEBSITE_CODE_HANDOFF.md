@@ -74,6 +74,19 @@ Admin → Uji Email → Cek konfigurasi → isi email penerima dua kali →
 Kirim email percobaan. Periksa Resend Emails dan Inbox/Spam. Tes ini
 tidak membuktikan receipt pembayaran.
 
+### Tampilan email (branch `redesign-claude`, 2026-11-01)
+
+Receipt dan email uji (`src/core.js`) memakai kerangka bersama `emailShell`
+bergaya "Flash Diary": latar `#F7F6F2`, kartu putih, titik REC oranye pada
+wordmark, judul serif (`Instrument Serif` → fallback Georgia, karena font web
+umumnya tidak dimuat klien email), tombol WhatsApp oranye `#C2410C`, catatan
+Sandbox berlatar `#FBEDE5`. Tata letak tabel `role="presentation"` + style
+inline. Receipt kini merinci **harga kamera + ongkir** bila `order.shipping`
+bilangan bulat positif dan lebih kecil dari total; selain itu hanya total.
+Alur kirim, `idempotencyKey`, dan `receipt_status` tidak berubah. Tes:
+`tests/email-flow.test.js` (gaya + rincian ongkir + escape). Pratinjau render
+HP 375px dicek lokal; tampilan di Gmail/Outlook asli belum diuji.
+
 ### Receipt pembelian
 
 1.  Isi konfigurasi Biteship, Midtrans Sandbox, dan Resend.
@@ -81,8 +94,8 @@ tidak membuktikan receipt pembayaran.
 3.  Checkout kamera lengkap, isi email yang kamu kuasai, pilih wilayah
     dan ongkir Biteship.
 4.  Bayar lewat Midtrans Sandbox.
-5.  Tekan "Periksa status dari Midtrans"; backend harus memverifikasi
-    status.
+5.  Tekan "Periksa status pembayaran"; backend harus memverifikasi
+    status ke Midtrans.
 6.  Jika status lunas, sistem mencoba mengirim receipt. Jika perlu,
     Admin → Pesanan & receipt → "Verifikasi Midtrans & cek receipt".
 7.  Cek status receipt di Admin dan Resend Emails.
