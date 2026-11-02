@@ -6,7 +6,7 @@ const root='http://127.0.0.1:8787';
 class ReceiptDB {
  constructor(status='pending'){
   this.sessions=new Map();this.limits=new Map();this.attempts=[];
-  this.order={order_id:'YR-SBX-TEST-01',kind:'checkout',status,amount:360000,product_name:'Canon IXUS 185',buyer_name:'Pembeli Uji',buyer_email:'pembeli@example.com',shipping:10000,receipt_status:'not_sent',receipt_message:null,created_at:'2026-10-25T12:00:00.000Z'};
+  this.camera={status:'Ready'};this.order={order_id:'YR-SBX-TEST-01',kind:'checkout',product_id:'cam-1',status,amount:360000,product_name:'Canon IXUS 185',buyer_name:'Pembeli Uji',buyer_email:'pembeli@example.com',shipping:10000,receipt_status:'not_sent',receipt_message:null,created_at:'2026-10-25T12:00:00.000Z'};
  }
  prepare(sql){const db=this,params=[];return {
   bind(...values){params.push(...values);return this;},
@@ -21,6 +21,7 @@ class ReceiptDB {
    if(sql.includes('INSERT INTO admin_sessions')){db.sessions.set(params[0],{id:params[0],csrf:params[1],expires_at:params[2]});return {meta:{changes:1}};}
    if(sql.includes('DELETE FROM admin_sessions'))return {meta:{changes:1}};
    if(sql.startsWith('UPDATE orders SET status=')){db.order.status=params[0];return {meta:{changes:1}};}
+   if(sql.startsWith("UPDATE cameras SET status='Sold'")){if(params[1]==='cam-1'&&db.camera.status!=='Sold'){db.camera.status='Sold';return {meta:{changes:1}};}return {meta:{changes:0}};}
    if(sql.startsWith("UPDATE orders SET receipt_message=? WHERE order_id=? AND receipt_status='not_sent'")){if(db.order.order_id===params[1]&&db.order.receipt_status==='not_sent'){db.order.receipt_message=params[0];return {meta:{changes:1}};}return {meta:{changes:0}};}
    if(sql.startsWith('UPDATE orders SET receipt_status=\'sending\'')){
     if(db.order.order_id===params[0]&&db.order.status==='paid'&&params.slice(1).includes(db.order.receipt_status)){
@@ -52,7 +53,7 @@ test('Admin fallback: Midtrans Sandbox paid -> Resend receipt once; second verif
    throw Error('Unexpected fetch: '+url);
   };
   let r=await verify(e,s);assert.equal(r.status,200);let d=await r.json();assert.equal(d.order.status,'paid');assert.equal(d.order.emailReceipt,'accepted');assert.equal(resend,1);
-  r=await verify(e,s);assert.equal(r.status,200);d=await r.json();assert.equal(d.order.emailReceipt,'accepted');assert.equal(resend,1);assert.equal(midtrans,2);assert.equal(e.DB.attempts.length,1);
+  r=await verify(e,s);assert.equal(r.status,200);d=await r.json();assert.equal(d.order.emailReceipt,'accepted');assert.equal(resend,1);assert.equal(midtrans,2);assert.equal(e.DB.attempts.length,1);assert.equal(e.DB.camera.status,'Sold');
  } finally {globalThis.fetch=original;}
 });
 
@@ -63,7 +64,7 @@ test('Payment pending -> no email receipt even after admin verify',async()=>{
    if(String(url).includes('api.sandbox.midtrans.com'))return new Response(JSON.stringify({order_id:e.DB.order.order_id,gross_amount:'360000',transaction_status:'pending'}),{status:200});
    resend++;throw Error('Receipt must not be sent');
   };
-  const r=await verify(e,s),d=await r.json();assert.equal(r.status,200);assert.equal(d.order.status,'pending');assert.equal(d.order.emailReceipt,'not_sent');assert.equal(resend,0);
+  const r=await verify(e,s),d=await r.json();assert.equal(r.status,200);assert.equal(d.order.status,'pending');assert.equal(d.order.emailReceipt,'not_sent');assert.equal(resend,0);assert.equal(e.DB.camera.status,'Ready');
  }finally{globalThis.fetch=original;}
 });
 

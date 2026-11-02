@@ -21,4 +21,6 @@ export async function createSnap(env,orderId,amount,items,buyer){
 // Menanyakan status transaksi ke Midtrans dan memastikan order_id dan nominalnya cocok.
 async function getMidtransStatus(env,order){const p=await midtrans('https://api.sandbox.midtrans.com/v2/'+encodeURIComponent(order.order_id)+'/status','GET',env);if(String(p.order_id)!==order.order_id||Number(p.gross_amount)!==order.amount)throw err('Status/nominal Midtrans tidak sesuai.',409);return p;}
 // Sumber kebenaran status bayar: tanya Midtrans, ubah ke status internal, simpan ke tabel orders.
-export async function checkAndSetPaid(env,order){const status=await getMidtransStatus(env,order);const state=paymentState(status.transaction_status,status.fraud_status);await env.DB.prepare('UPDATE orders SET status=?,updated_at=? WHERE order_id=?').bind(state,now(),order.order_id).run();return {...order,status:state};}
+export async function checkAndSetPaid(env,order){const status=await getMidtransStatus(env,order);const state=paymentState(status.transaction_status,status.fraud_status);await env.DB.prepare('UPDATE orders SET status=?,updated_at=? WHERE order_id=?').bind(state,now(),order.order_id).run();
+ // Unit tunggal: begitu LUNAS terverifikasi, kamera otomatis Sold (idempoten; unit yang sudah Sold tidak disentuh).
+ if(state==='paid'&&order.product_id)await env.DB.prepare("UPDATE cameras SET status='Sold',updated_at=? WHERE id=? AND status<>'Sold'").bind(now(),order.product_id).run();return {...order,status:state};}

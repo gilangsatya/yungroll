@@ -74,3 +74,8 @@ Detail aturan visual: `docs/UI_UX_BASELINE.md` (bagian "Usulan Flash Diary").
 - Menyatukan isi SRS v0.3 ke dokumen Google Docs 40 halaman milik pemilik (template dosen): menunggu konektor Drive tersambung ke akun yang benar.
 - Foto katalog: saran pemotretan latar putih/karton dan hapus latar massal (rembg, Photoroom) belum dikerjakan.
 - Tidak ada migrasi baru; skema D1 tetap 0001–0003.
+
+## Stok otomatis Sold (2 November 2026)
+- `checkAndSetPaid` (`src/integrations/midtrans.js`): setelah Midtrans mengonfirmasi `paid`, kamera pada order itu otomatis berstatus `Sold` (`UPDATE cameras ... WHERE id=? AND status<>'Sold'`, idempoten). Berlaku untuk webhook, status publik, dan verifikasi admin karena ketiganya lewat fungsi ini.
+- Checkout hanya menerima unit `Ready`, jadi unit Sold tidak bisa dibeli lagi.
+- Belum ada reservasi: dua pembeli berbeda masih bisa membayar unit yang sama sebelum salah satunya lunas (batasan SRS 5.3). Tes mock saja; SRS belum direvisi untuk perilaku ini.
