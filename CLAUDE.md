@@ -12,6 +12,7 @@ Baca hanya yang relevan dengan tugas, lalu periksa file sumber sebenarnya sebelu
 - `docs/UI_UX_BASELINE.md`: aturan UI
 - `docs/CODE_MAP.md`: peta "fitur → file" (untuk presentasi)
 - `docs/PANDUAN_PENJELASAN_KODE.md`: alur per fitur, alasan desain, dan tanya-jawab untuk menjelaskan kode ke dosen
+- `docs/PANDUAN_LOGIKA_DAN_TANYA_JAWAB.md`: logika inti (pseudocode), keputusan desain, 20 pertanyaan latihan lisan
 - `docs/PROGRESS_SUMMARY.md`: ringkasan V3+V4; `docs/V5_PROGRESS.md`: progres V5 (brief `docs/BRIEF_V5_RINGAN.md`)
 
 Semua sudah ada di `docs/`, bersama `TESTING_CHECKLIST.md` dan draf SRS (`.docx`). Changelog v10.2–v10.4.3, progres V3/V4, dan brief lama ada di `docs/archive/`.

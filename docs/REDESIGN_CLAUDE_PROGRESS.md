@@ -58,6 +58,11 @@ Detail aturan visual: `docs/UI_UX_BASELINE.md` (bagian "Usulan Flash Diary").
 - Tes: teks hero di `v4-contract` disesuaikan (panah CTA boleh simbol lain, kini 📸); tes "demo" di `ui-tidy-contract` diganti penjaga struktur paragraf. `npm test` 95/95.
 - Belum di-deploy (online masih Version `7a7c475c`).
 
+## Saran dosen dan koreksi (2026-11-02)
+- Saran dosen: pahami alur dan seluruh kode, nilai lebih pada logika daripada hasil, kode lebih ringkas tanpa mengurangi isi SRS. Ditanggapi dengan `docs/PANDUAN_LOGIKA_DAN_TANYA_JAWAB.md` (10 logika inti, keputusan desain, keterbatasan, 20 pertanyaan latihan).
+- Analisis pemadatan: **tidak ada kode mati** pada fungsi, ekspor, maupun CSS publik. Satu-satunya yang terbukti tak terpakai, 4 berkas `photo-*.svg`, dihapus. Pemadatan lebih jauh berarti memangkas fitur di luar SRS (efek tampilan, kuis, galeri, panduan); menunggu keputusan pemilik.
+- **Koreksi SRS:** kode tidak mewajibkan jumlah minimum foto untuk publikasi (keputusan pemilik 2026-10-30, `tests/core.test.js`), tetapi SRS Revisi 7 menulis 4 foto kondisi dan 1 hasil jepretan wajib. Tujuh kalimat di SRS dikoreksi; teks bantuan editor admin (`admin.html`) yang menyebut "wajib terisi" dan "Minimal 1" juga dikoreksi. Berkas SRS: `..._Bertanda_...` (107 tracked changes) dan `..._Bersih_...`. Berkas lama `..._Selaras_...` terkunci saat disalin; sudah dilepas dari git, hapus manual.
+
 ## Belum selesai / belum terverifikasi
 - Reservasi atomik unit (dua pembeli berbeda masih bisa membayar unit yang sama); dicatat di SRS §5.3.
 - Email asli di Gmail/Outlook belum diuji; dashboard admin dalam keadaan login belum dilihat.
