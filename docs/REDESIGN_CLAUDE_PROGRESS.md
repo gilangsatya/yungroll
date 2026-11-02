@@ -63,6 +63,11 @@ Detail aturan visual: `docs/UI_UX_BASELINE.md` (bagian "Usulan Flash Diary").
 - Analisis pemadatan: **tidak ada kode mati** pada fungsi, ekspor, maupun CSS publik. Satu-satunya yang terbukti tak terpakai, 4 berkas `photo-*.svg`, dihapus. Pemadatan lebih jauh berarti memangkas fitur di luar SRS (efek tampilan, kuis, galeri, panduan); menunggu keputusan pemilik.
 - **Koreksi SRS:** kode tidak mewajibkan jumlah minimum foto untuk publikasi (keputusan pemilik 2026-10-30, `tests/core.test.js`), tetapi SRS Revisi 7 menulis 4 foto kondisi dan 1 hasil jepretan wajib. Tujuh kalimat di SRS dikoreksi; teks bantuan editor admin (`admin.html`) yang menyebut "wajib terisi" dan "Minimal 1" juga dikoreksi. Berkas SRS: `..._Bertanda_...` (107 tracked changes) dan `..._Bersih_...`. Berkas lama `..._Selaras_...` terkunci saat disalin; sudah dilepas dari git, hapus manual.
 
+## Aturan revisi SRS per bab (usulan pemilik, 2026-11-02)
+- Mulai sekarang satu revisi = satu bab, dan baris Riwayat Revisi menyebut bab yang diubah. Revisi 8 mencakup penyelarasan menyeluruh (belum per bab); **Revisi 9 = Bab 4** (class diagram per peran, ERD, judul 4.5.2).
+- ERD (Gambar 11) memakai notasi dosen: **\*** = Primary Key, **\*\*** = Foreign Key, dan memuat tabel ketujuh `quiz_config`. Sumber gambar: `docs/diagram/erd-database.{svg,png}`, pembuat: `scripts/gambar-erd.mjs`. Class diagram: `docs/diagram/class-diagram-YGR-009.*`, `scripts/gambar-class-diagram.mjs`.
+- Notasi bintang ditafsirkan atas konfirmasi pemilik ("1 bintang PK dan 2 FK"). Contoh ERD dosen yang dilampirkan memakai gaya Chen (oval atribut); bila dosen menghendaki gaya itu, gambar perlu diubah gayanya.
+
 ## Belum selesai / belum terverifikasi
 - Reservasi atomik unit (dua pembeli berbeda masih bisa membayar unit yang sama); dicatat di SRS §5.3.
 - Email asli di Gmail/Outlook belum diuji; dashboard admin dalam keadaan login belum dilihat.
