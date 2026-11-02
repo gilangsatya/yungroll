@@ -44,6 +44,13 @@ Detail aturan visual: `docs/UI_UX_BASELINE.md` (bagian "Usulan Flash Diary").
 - **Temuan online:** `GET /api/admin/session` → `"configured": false`. Password admin di secret online kurang dari 14 karakter (minimum online), jadi login admin online ditolak (503). Logika tidak berubah; ini konfigurasi. Perbaikan oleh pemilik: `npx wrangler secret put ADMIN_PASSWORD` dengan password ≥14 karakter (nilai tidak boleh ditaruh di dokumen atau chat).
 - **Rollback online:** `npx wrangler rollback 927de81d-06ec-4d34-8cd2-75d00833f507` (desain Flash Diary sebelum perapian) atau `982ca84f-634d-4eeb-810c-8ed0b999255c` (V5).
 
+## SRS resmi Revisi 8 (2026-11-02)
+- `docs/SRS_Musketeers_RPL_Revisi8_Selaras_2Nov2026.docx`: salinan SRS resmi (template dosen, Revisi 7 → 8) dengan 93 tracked changes (penulis "Claude"). Sumber: `SRS - Musketeers (RPL) (9).docx` (identik dengan PDF Tugas Class Diagram-Perbaikan SRS). Berkas asli di Downloads tidak diubah.
+- Diselaraskan: identitas Flash Diary, filter katalog (merek, warna, harga; filter status dihapus), rental dengan kalender pengajuan + WhatsApp, tautan WhatsApp di halaman Rental, kuis opsional (tanpa ID use case baru), struktur modul backend (rujukan `worker.js` → `routes/admin.js`, `data/store.js`), tabel `quiz_config`, temuan double-sell antar pembeli, 95 tes, deployment uji workers.dev, AT-13 dan AT-14.
+- ID YGR-001 sampai YGR-009 tidak berubah. Menolak semua revisi menghasilkan teks yang identik dengan aslinya (diverifikasi).
+- **Gambar belum diubah** (butuh digambar ulang oleh pemilik bila ingin): Gambar 11 (ERD) tidak memuat `quiz_config` (sudah dijelaskan di teks); Gambar 5 (aktivitas rental) opsional ditambah "memilih tanggal". Gambar 3 dan 12 masih valid. Daftar isi perlu diperbarui di Word/Docs.
+- Belum diuji membuka di Word/Google Docs (tidak ada LibreOffice di mesin ini).
+
 ## Belum selesai / belum terverifikasi
 - Reservasi atomik unit (dua pembeli berbeda masih bisa membayar unit yang sama); dicatat di SRS §5.3.
 - Email asli di Gmail/Outlook belum diuji; dashboard admin dalam keadaan login belum dilihat.
