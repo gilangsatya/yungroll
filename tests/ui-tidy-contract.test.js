@@ -33,7 +33,12 @@ test('rental UI does not imply a simulated booking calendar', () => {
   assert.match(js, /#rentalAvailability/);
 });
 
-test('sample gallery copy identifies demo imagery', () => {
-  assert.match(readPublic('gallery.html'), /aset galeri saat ini masih berupa demo/i);
-  assert.match(readPublic('camera.html'), /aset demo; bukan hasil jepretan aktual unit ini/i);
+// Keputusan pemilik 2026-11-02: keterangan "aset demo" pada galeri dan detail kamera dihapus dan diganti teks buatan pemilik.
+// Tes lama (wajib ada kalimat demo) diganti penjaga struktur: teks harus berada di dalam <p>, bukan terselip atau kosong.
+test('teks galeri dan detail buatan pemilik berada di dalam paragraf (tidak terselip atau kosong)', () => {
+  const gallery = readPublic('gallery.html');
+  assert.match(gallery, /<h1 class="v3-h1" id="pageTitle">Small camera for every moments<\/h1><p class="v3-lead">get your best moment and result with only one small camera<\/p>/);
+  const camera = readPublic('camera.html');
+  assert.match(camera, /id="sampleTitle">Results\.<\/h2><\/div><p>Hasil tone warna foto yang warm \/ cold bisa di sesuaikan di white balance settings<\/p>/);
+  for (const [name, html] of [['gallery.html', gallery], ['camera.html', camera]]) assert.doesNotMatch(html, /<p[^>]*><\/p>/, `${name}: paragraf kosong`);
 });

@@ -51,6 +51,13 @@ Detail aturan visual: `docs/UI_UX_BASELINE.md` (bagian "Usulan Flash Diary").
 - **Gambar belum diubah** (butuh digambar ulang oleh pemilik bila ingin): Gambar 11 (ERD) tidak memuat `quiz_config` (sudah dijelaskan di teks); Gambar 5 (aktivitas rental) opsional ditambah "memilih tanggal". Gambar 3 dan 12 masih valid. Daftar isi perlu diperbarui di Word/Docs.
 - Belum diuji membuka di Word/Google Docs (tidak ada LibreOffice di mesin ini).
 
+## Teks buatan pemilik (2026-11-02)
+- Pemilik mengganti teks di `index.html` (label hero, subjudul, judul galeri), `camera.html` ("Results."), `gallery.html` (judul dan lead), `admin-login.html` (kicker). Dipertahankan atas permintaan pemilik.
+- **Keterangan "aset demo / bukan hasil jepretan unit aktual" pada galeri dan detail kamera ikut dihapus** (keputusan pemilik). Konsekuensi: teks baru ("All the result are straigt out of camera") tidak lagi membedakan foto contoh dari hasil unit aktual; aturan UI_UX_BASELINE soal penanda demo perlu dipertimbangkan ulang.
+- Dirapikan tanpa mengubah kata: teks yang terselip di luar `<p>` pada `camera.html` dan `gallery.html` dimasukkan ke paragraf, sisa `<p></p>` kosong dihapus.
+- Tes: teks hero di `v4-contract` disesuaikan (panah CTA boleh simbol lain, kini 📸); tes "demo" di `ui-tidy-contract` diganti penjaga struktur paragraf. `npm test` 95/95.
+- Belum di-deploy (online masih Version `7a7c475c`).
+
 ## Belum selesai / belum terverifikasi
 - Reservasi atomik unit (dua pembeli berbeda masih bisa membayar unit yang sama); dicatat di SRS §5.3.
 - Email asli di Gmail/Outlook belum diuji; dashboard admin dalam keadaan login belum dilihat.
