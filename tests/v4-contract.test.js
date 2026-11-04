@@ -176,12 +176,13 @@ test('foto contoh hasil jepretan: galeri dan seed merujuk berkas yang ada, dimen
 });
 
 test('filter merek/warna tanpa pil status, rental berkalender + pengajuan WhatsApp, kepala halaman terang, font judul serif', () => {
-  for (const [page, ids] of [['shop.html', ['shopBrandPills', 'shopColorPills']], ['index.html', ['homeBrandPills', 'homeColorPills']], ['rent.html', ['rentBrandPills']]]) {
+  for (const [page, ids] of [['shop.html', ['shopBrandPills', 'shopColorPills']], ['index.html', ['homeBrandPills', 'homeColorPills']]]) {
     const html = readPublic(page);
     for (const id of ids) assert.ok(html.includes(`id="${id}"`), `${page}: ${id}`);
     assert.doesNotMatch(html, /data-(shop|home|rent)-status/, `${page}: pil status Tersedia/On hold/Terjual dihapus`);
   }
   const rent = readPublic('rent.html');
+  assert.doesNotMatch(rent, /id="rentBrandPills"|id="rentalSearch"/, 'rent.html: tanpa filter merek/pencarian, katalog rental tampil polos');
   assert.ok(rent.indexOf('id="rentCal"') < rent.indexOf('id="rentForm"'), 'kalender dulu, formulir sesudahnya');
   assert.match(rent, /Rental for Yogyakarta!/);
   const js = readPublic('js/rent-request.js');

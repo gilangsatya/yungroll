@@ -774,6 +774,10 @@ html.v3-menu-open{overflow:hidden}
 /* Halaman rental: split dua kolom di bawah hero (kiri katalog+harga sewa, kanan kalender+form), dan strip foto hasil jepretan referensi pada kartu rental. */
 .rent-split{display:grid;gap:48px}
 .rent-split-request{display:grid;gap:24px;align-content:start}
+/* .v3-section-head aslinya jadi grid 2 kolom rata-bawah di layar lebar (judul kiri/deskripsi kanan);
+   di kolom sempit ini dipaksa tumpuk vertikal rata-atas, supaya eyebrow kiri dan kanan sejajar. */
+.v3 .rent-split .v3-section-head{display:grid;grid-template-columns:1fr;align-items:start;justify-content:start}
+.v3 .rent-split .v3-section-head>p:last-child:not(.eyebrow){justify-self:start;max-width:none}
 @media (min-width:960px){
   .rent-split{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}
   .v3[data-page="rental"] .rental-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
