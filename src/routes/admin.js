@@ -5,8 +5,8 @@ import {epoch,err,id,isLocal,json,limit,now,readJSON,requireSameOrigin} from '..
 import {adminConfigured,adminSession,passwordMatches,requireAdmin,sessionCookie} from '../lib/auth.js';
 import {checkAndSetPaid} from '../integrations/midtrans.js';
 import {emailConfig,isValidEmail,maybeReceipt,sendResend} from '../integrations/email.js';
-import {getProduct,listProducts,orderPublic,quizConfig,updateProduct,validatePhotoRefs,validateQuizRefs} from '../data/store.js';
-import {validateProduct,validateQuiz,testEmailHTML} from '../core.js';
+import {getProduct,heroConfig,listProducts,orderPublic,quizConfig,updateProduct,validateHeroRefs,validatePhotoRefs,validateQuizRefs} from '../data/store.js';
+import {validateHero,validateProduct,validateQuiz,testEmailHTML} from '../core.js';
 
 // Tipe foto yang diizinkan dan ekstensinya.
 const types={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
@@ -32,6 +32,13 @@ export async function adminRoutes(req,env,path){
   return json({success:true,quiz:q});
  }
  if(path==='/api/admin/quiz'&&req.method==='DELETE'){try{await env.DB.prepare('DELETE FROM quiz_config WHERE id=1').run();}catch{throw err('Tabel kuis belum ada. Jalankan migrasi database (npm run db:local).',503);}return json({success:true});}
+ if(path==='/api/admin/hero'&&req.method==='GET')return json({success:true,hero:await heroConfig(env)});
+ if(path==='/api/admin/hero'&&req.method==='PUT'){
+  const h=validateHero(await readJSON(req,20000));await validateHeroRefs(env,h);
+  try{await env.DB.prepare('INSERT INTO hero_config(id,data_json,updated_at) VALUES(1,?,?) ON CONFLICT(id) DO UPDATE SET data_json=excluded.data_json,updated_at=excluded.updated_at').bind(JSON.stringify(h),now()).run();}catch{throw err('Tabel hero belum ada. Jalankan migrasi database (npm run db:local).',503);}
+  return json({success:true,hero:h});
+ }
+ if(path==='/api/admin/hero'&&req.method==='DELETE'){try{await env.DB.prepare('DELETE FROM hero_config WHERE id=1').run();}catch{throw err('Tabel hero belum ada. Jalankan migrasi database (npm run db:local).',503);}return json({success:true});}
  // Demo publish helper is exclusively for local sandbox testing and always requires admin session + CSRF.
  if(path==='/api/admin/demo/publish-one'&&req.method==='POST'){
   if(!isLocal(req))throw err('Publikasi cepat demo hanya tersedia di server lokal.',403);

@@ -4,7 +4,7 @@
    Semua respons dibungkus security() (header keamanan). Peta lengkap: docs/CODE_MAP.md. */
 import {API_CSP,CHECKOUT_CSP,PAGE_CSP,err,safeError,security} from './lib/http.js';
 import {adminSession} from './lib/auth.js';
-import {listProducts,quizDataJs} from './data/store.js';
+import {heroDataJs,listProducts,quizDataJs} from './data/store.js';
 import {api} from './routes/api.js';
 import {validWANumber} from './core.js';
 import {rentals} from './rentals.js';
@@ -16,7 +16,7 @@ export default {
    if(path.startsWith('/api/')){return security(await api(req,env,ctx,path,url),API_CSP,true);}
    if(path==='/data.js'){
     const p=(await listProducts(env)).map(({createdAt,updatedAt,published,...x})=>x);
-    const data='window.YR_PRODUCTS = '+JSON.stringify(p).replace(/</g,'\\u003c')+';\nwindow.YR_RENTALS = '+JSON.stringify(rentals).replace(/</g,'\\u003c')+';\n'+'window.YR_WA = '+JSON.stringify(validWANumber(env.YUNGROLL_WA_NUMBER)?String(env.YUNGROLL_WA_NUMBER):'')+';\n'+await quizDataJs(env);
+    const data='window.YR_PRODUCTS = '+JSON.stringify(p).replace(/</g,'\\u003c')+';\nwindow.YR_RENTALS = '+JSON.stringify(rentals).replace(/</g,'\\u003c')+';\n'+'window.YR_WA = '+JSON.stringify(validWANumber(env.YUNGROLL_WA_NUMBER)?String(env.YUNGROLL_WA_NUMBER):'')+';\n'+await quizDataJs(env)+await heroDataJs(env);
     return security(new Response(data,{headers:{'content-type':'text/javascript; charset=utf-8','cache-control':'no-store'}}));
    }
    if(path==='/admin.html'||path==='/admin'){

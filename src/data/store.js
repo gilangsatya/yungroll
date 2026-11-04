@@ -17,6 +17,12 @@ export async function quizConfig(env){try{const r=await env.DB.prepare('SELECT d
 export async function quizDataJs(env){const q=await quizConfig(env);return q?'window.YR_QUIZ = '+JSON.stringify(q).replace(/</g,'\\u003c')+';\n':'';}
 // Memastikan foto kuis yang diunggah benar-benar ada di R2.
 export async function validateQuizRefs(env,q){for(const x of new Set(q.photos.map(p=>p.src).filter(s=>s.startsWith('uploads/')))){if(!(await env.PHOTOS.head(x)))throw err('Salah satu foto kuis tidak ditemukan di Storage. Unggah ulang foto.');}}
+// Membaca konfigurasi hero beranda dari tabel hero_config; null bila belum diatur atau tabel belum ada (beranda memakai foto contoh acak).
+export async function heroConfig(env){try{const r=await env.DB.prepare('SELECT data_json FROM hero_config WHERE id=1').first();return r?JSON.parse(r.data_json):null;}catch{return null;}}
+// Mengubah konfigurasi hero menjadi potongan JavaScript untuk /data.js (tanda < di-escape).
+export async function heroDataJs(env){const h=await heroConfig(env);return h?'window.YR_HERO = '+JSON.stringify(h.photos).replace(/</g,'\\u003c')+';\n':'';}
+// Memastikan foto hero yang diunggah benar-benar ada di R2.
+export async function validateHeroRefs(env,h){for(const x of new Set(h.photos.filter(s=>s.startsWith('uploads/')))){if(!(await env.PHOTOS.head(x)))throw err('Salah satu foto hero tidak ditemukan di Storage. Unggah ulang foto.');}}
 // Memastikan foto produk yang diunggah benar-benar ada di R2.
 export async function validatePhotoRefs(env,p){const paths=[p.img,...p.shots,...p.conditionPhotos.filter(Boolean)].filter(x=>x.startsWith('uploads/'));for(const x of new Set(paths)){if(!(await env.PHOTOS.head(x)))throw err('Salah satu foto tidak ditemukan di Storage. Unggah ulang foto.');}}
 // Bentuk order yang aman dikirim ke browser (tanpa email, alamat, atau nomor HP pembeli).

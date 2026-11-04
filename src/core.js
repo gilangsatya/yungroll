@@ -6,6 +6,8 @@ export const fail=(message,status=400)=>Object.assign(new Error(message),{status
 export const string=(value,max)=>typeof value==='string'?value.trim().slice(0,max+1):'';
 export const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const rupiah=n=>'Rp'+new Intl.NumberFormat('id-ID').format(n);
+// Nama file gambar aman: foto terunggah (uploads/<uuid>.ext) atau aset statis bawaan (cameras/, photos/, atau tanpa folder).
+export const safeMedia=name=>typeof name==='string'&&name.length<=180&&/^(?:uploads\/[a-f0-9-]{36}\.(?:jpg|png|webp)|(?:cameras\/|photos\/)?[a-z0-9-]+\.(?:jpg|jpeg|png|webp|svg))$/i.test(name);
 export function validateBuyer(body){
   if(!body||typeof body!=='object'||Array.isArray(body))throw fail('Formulir tidak valid.');
   const name=string(body.name,100),phone=string(body.phone,22),email=string(body.email,120).toLowerCase(),emailConfirm=string(body.emailConfirm,120).toLowerCase(),address=string(body.address,600);
@@ -21,7 +23,6 @@ export function validateProduct(body,prior){
   if(!body||typeof body!=='object'||Array.isArray(body))throw fail('Data kamera tidak valid.');
   const brand=string(body.brand,60),model=string(body.model,100),price=Number(body.price),status=String(body.status||'Ready');
   if(brand.length<2||brand.length>60||model.length<2||model.length>100||!Number.isSafeInteger(price)||price<1000||price>1e9||!['Ready','On hold','Sold'].includes(status))throw fail('Periksa merek, model, harga dan status stok.');
-  const safeMedia=name=>typeof name==='string'&&name.length<=180&&/^(?:uploads\/[a-f0-9-]{36}\.(?:jpg|png|webp)|(?:cameras\/|photos\/)?[a-z0-9-]+\.(?:jpg|jpeg|png|webp|svg))$/i.test(name);
   const img=body.img||prior?.img||'camera-fallback.svg',shots=body.shots??prior?.shots??[],conditionPhotos=body.conditionPhotos??prior?.conditionPhotos??[];
   if(!safeMedia(img)||!Array.isArray(shots)||shots.length>6||shots.some(x=>!safeMedia(x))||!Array.isArray(conditionPhotos)||conditionPhotos.length>4||conditionPhotos.some(x=>x&&!safeMedia(x)))throw fail('Daftar gambar tidak valid. Maksimal 4 foto kondisi dan 6 hasil jepretan.');
   const p={id:prior?.id,brand,model,price,status,published:body.published===true,category:string(body.category||'Digicam',50),color:string(body.color||'',30),mp:string(body.mp||'-',40),lcd:string(body.lcd||'-',40),memory:string(body.memory||'-',40),condition:string(body.condition||'',4000),img,shots,conditionPhotos,isDemo:prior?.isDemo||false};
@@ -84,4 +85,11 @@ export function validateQuiz(body){
   const texts={};
   for(const k of QUIZ_TEXT_KEYS){if(textsIn[k]===undefined||textsIn[k]==='')continue;const v=string(textsIn[k],160);if(v.length>160)throw fail('Teks kuis maksimal 160 karakter.');texts[k]=v;}
   return {demo:false,brands,photos,texts};
+}
+// Konfigurasi foto hero beranda dari admin: tepat 5 foto (jumlah kartu melayang tetap), berurutan sesuai pilihan admin.
+export function validateHero(body){
+  if(!body||typeof body!=='object'||Array.isArray(body))throw fail('Data hero tidak valid.');
+  const photos=body.photos??[];
+  if(!Array.isArray(photos)||photos.length!==5||photos.some(x=>!safeMedia(x)))throw fail('Pilih tepat 5 foto untuk hero beranda.');
+  return {photos};
 }
