@@ -140,7 +140,9 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
     fetch(endpoint,{cache:'no-store'}).then(apiJson).then(async cfg=>{
       if(!cfg.configured){configMessage.textContent='Midtrans belum terhubung. Isi MIDTRANS_CLIENT_KEY dan MIDTRANS_SERVER_KEY di .env, lalu restart server.';return;}
       // Mode Production: sembunyikan label Sandbox dan pakai tulisan tombol biasa.
-      liveMode=!cfg.sandbox;if(liveMode){modeName='Midtrans';const callout=$('.sandbox-callout');if(callout)callout.hidden=true;const head=$('#paymentPanel h2');if(head&&head.lastChild)head.lastChild.textContent=' Pembayaran';payBtn.textContent='Bayar dengan Midtrans';}
+      liveMode=!cfg.sandbox;if(liveMode){modeName='Midtrans';const callout=$('.sandbox-callout');if(callout)callout.hidden=true;const head=$('#paymentPanel h2');if(head&&head.lastChild)head.lastChild.textContent=' Pembayaran';payBtn.textContent='Bayar dengan Midtrans';
+        const totalLabel=$('#checkoutSummary .summary-row.total span'),sandboxNote=$('#checkoutSummary > p');
+        if(totalLabel)totalLabel.textContent='Total checkout';if(sandboxNote)sandboxNote.textContent='Setelah pembayaran terverifikasi, pesanan diproses dan stok otomatis diperbarui.';}
       let popupAvailable=true;
       try{await loadSnap(cfg.clientKey,cfg.snapScript);}catch{popupAvailable=false;}
       sandboxReady=true;
