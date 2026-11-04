@@ -88,11 +88,12 @@
     if (!form.elements.jogja.checked) return message('Rental saat ini hanya untuk warga Yogyakarta. Centang jika kamu berada di Yogyakarta.', true);
     const wa = String(window.YR_WA || '');
     if (!/^62\d{9,13}$/.test(wa)) return message('Kontak WhatsApp admin belum diatur. Coba lagi nanti.', true);
-    const days = Math.round((parse(end) - parse(start)) / 86400000) + 1;
+    const days = Math.max(1, Math.round((parse(end) - parse(start)) / 86400000)); // 1 hari = ambil hari ini, kembali besoknya jam yang sama (bukan hitung tanggal inklusif)
     const note = form.elements.note.value.trim();
     const text = [
-      'Halo yungroll, saya mau mengajukan rental.',
-      `Kamera: ${select.value}`,
+      'Halo Yungroll.',
+      'saya mau mengajukan rental digicam',
+      select.value,
       `Tanggal: ${pretty(start)} – ${pretty(end)} (${days} hari)`,
       `Nama: ${name}`,
       `WhatsApp: ${phone}`,

@@ -1,0 +1,341 @@
+{
+  "features": [
+    {
+      "code": "P-001", "name": "Melihat Katalog Digicam", "actor": "Pengunjung",
+      "desc": "Pengunjung melihat daftar kamera yang telah dipublikasikan pada katalog YUNGROLL.",
+      "pre": "Website dapat diakses dan data katalog tersedia pada backend.",
+      "post": "Daftar kamera atau pesan kondisi katalog ditampilkan.",
+      "flows": [
+        { "title": "Melihat katalog", "rows": [
+          ["Membuka halaman katalog YUNGROLL.", "Mengambil kamera berstatus Publish dari D1."],
+          [null, "Menampilkan foto utama, merek, model/unit, harga, dan status."] ],
+          "alt": "jika tidak ada kamera yang dipublikasikan maka sistem menampilkan pesan bahwa katalog belum memiliki kamera; jika data gagal dimuat maka sistem menampilkan pemberitahuan kegagalan dan pilihan untuk mencoba kembali" }
+      ],
+      "activity": {
+        "nodes": [
+          ["a1", "A", "Membuka halaman katalog", "new"],
+          ["s1", "S", "Mengambil kamera berstatus Publish dari D1", "same"],
+          ["d1", "S", "Data berhasil dimuat?", "new", "dec"],
+          ["e1", "T", "Menampilkan pemberitahuan gagal dan pilihan mencoba kembali", "same"],
+          ["d2", "S", "Ada kamera Publish?", "new", "dec"],
+          ["e2", "T", "Menampilkan pesan katalog belum memiliki kamera", "same"],
+          ["s2", "S", "Menampilkan foto utama, merek, model/unit, harga, dan status", "new"]
+        ],
+        "edges": [["st","a1"],["a1","s1"],["s1","d1"],["d1","e1","Tidak"],["e1","s1"],["d1","d2","Ya"],["d2","e2","Tidak"],["d2","s2","Ya"],["e2","en"],["s2","en"]]
+      }
+    },
+    {
+      "code": "P-002", "name": "Mencari dan Memfilter Digicam", "actor": "Pengunjung",
+      "desc": "Pengunjung mencari kamera berdasarkan kata kunci dan menyaring katalog berdasarkan merek, warna, atau rentang harga.",
+      "pre": "Halaman katalog telah dibuka dan data kamera berhasil dimuat.",
+      "post": "Katalog menampilkan kamera yang sesuai dengan pencarian, filter, dan urutan yang aktif.",
+      "flows": [
+        { "title": "Mencari dan memfilter kamera", "rows": [
+          ["Mengisi kata kunci atau memilih filter merek, warna, dan rentang harga.", "Menerapkan pencarian dan filter."],
+          [null, "Menampilkan kamera yang sesuai."] ],
+          "alt": "jika tidak ada kamera yang sesuai maka sistem menampilkan pesan bahwa kamera tidak ditemukan" },
+        { "title": "Mengurutkan dan mengatur ulang filter", "rows": [
+          ["Memilih urutan harga atau menekan Reset filter.", "Mengurutkan hasil berdasarkan harga atau menghapus kata kunci dan filter."],
+          [null, "Menampilkan hasil terurut atau seluruh daftar katalog."] ],
+          "alt": "jika tidak ada kamera yang sesuai maka sistem menampilkan pesan bahwa kamera tidak ditemukan" }
+      ],
+      "activity": {
+        "nodes": [
+          ["a1", "A", "Mengisi kata kunci atau memilih filter", "new"],
+          ["s1", "S", "Menerapkan pencarian dan filter", "same"],
+          ["d1", "S", "Ada kamera yang sesuai?", "new", "dec"],
+          ["e1", "T", "Menampilkan pesan kamera tidak ditemukan", "same"],
+          ["s2", "S", "Menampilkan kamera yang sesuai", "new"],
+          ["a2", "A", "Memilih urutan harga atau menekan Reset filter", "new"],
+          ["s3", "S", "Mengurutkan hasil atau menghapus filter", "same"],
+          ["s4", "S", "Menampilkan hasil terurut atau seluruh daftar katalog", "new"]
+        ],
+        "edges": [["st","a1"],["a1","s1"],["s1","d1"],["d1","e1","Tidak"],["d1","s2","Ya"],["s2","a2"],["a2","s3"],["s3","s4"],["s4","en"],["e1","en"]]
+      }
+    },
+    {
+      "code": "P-003", "name": "Melihat Detail dan Galeri Digicam", "actor": "Pengunjung",
+      "desc": "Pengunjung melihat merek, model/unit, harga, deskripsi kondisi, status, dan foto suatu kamera.",
+      "pre": "Kamera dapat ditemukan melalui katalog publik.",
+      "post": "Detail kamera dan galeri foto yang tersedia ditampilkan.",
+      "flows": [
+        { "title": "Melihat detail kamera", "rows": [
+          ["Memilih kamera dari katalog.", "Mengambil dan menampilkan merek, model/unit, harga, deskripsi kondisi, status, dan foto kamera."] ],
+          "alt": "jika kamera tidak ditemukan atau tidak dipublikasikan maka sistem menampilkan pesan unit tidak tersedia dan tautan kembali ke katalog" },
+        { "title": "Melihat galeri foto", "rows": [
+          ["Memilih foto kondisi atau hasil jepretan.", "Menampilkan foto terpilih pada galeri."],
+          [null, "Menyediakan navigasi foto sebelumnya dan berikutnya."] ],
+          "alt": "jika foto tidak tersedia atau gagal dimuat maka sistem menampilkan foto pengganti atau keterangan bahwa foto belum tersedia" }
+      ],
+      "activity": {
+        "nodes": [
+          ["a1", "A", "Memilih kamera dari katalog", "new"],
+          ["s1", "S", "Mengambil data kamera", "same"],
+          ["d1", "S", "Kamera ditemukan dan dipublikasikan?", "new", "dec"],
+          ["e1", "T", "Menampilkan pesan unit tidak tersedia dan tautan ke katalog", "same"],
+          ["s2", "S", "Menampilkan merek, model/unit, harga, deskripsi kondisi, status, dan foto", "new"],
+          ["a2", "A", "Memilih foto kondisi atau hasil jepretan", "new"],
+          ["s3", "S", "Menampilkan foto terpilih dan navigasi foto", "same"]
+        ],
+        "edges": [["st","a1"],["a1","s1"],["s1","d1"],["d1","e1","Tidak"],["d1","s2","Ya"],["s2","a2"],["a2","s3"],["s3","en"],["e1","en"]]
+      }
+    },
+    {
+      "code": "P-004", "name": "Melihat Informasi Rental", "actor": "Pengunjung",
+      "desc": "Pengunjung membaca informasi unit, harga contoh, status informasi, dan ketentuan layanan rental YUNGROLL.",
+      "pre": "Website dapat diakses.",
+      "post": "Informasi rental dan cara konfirmasi manual ditampilkan.",
+      "flows": [
+        { "title": "Melihat informasi rental", "rows": [
+          ["Membuka menu Rental.", "Menampilkan unit rental, harga contoh, status informasi, dan ketentuan layanan."] ],
+          "alt": "jika informasi unit belum tersedia maka sistem menampilkan pemberitahuan agar pengunjung menghubungi admin" },
+        { "title": "Mengajukan tanggal rental", "rows": [
+          ["Memilih unit, membaca informasi jadwal, atau memilih tanggal pada kalender pengajuan.", "Menjelaskan bahwa ketersediaan dan biaya dikonfirmasi manual; tidak ada booking otomatis."],
+          [null, "Menyiapkan pengajuan sebagai pesan WhatsApp yang tidak disimpan di server."] ],
+          "alt": "jika pengunjung membutuhkan informasi lanjutan maka sistem mengarahkan ke kontak WhatsApp sesuai P-007" }
+      ],
+      "activity": {
+        "nodes": [
+          ["a1", "A", "Membuka menu Rental", "new"],
+          ["s1", "S", "Mengambil informasi unit rental", "same"],
+          ["d1", "S", "Informasi unit tersedia?", "new", "dec"],
+          ["e1", "T", "Menampilkan pemberitahuan agar menghubungi admin", "same"],
+          ["s2", "S", "Menampilkan unit rental, harga contoh, status informasi, dan ketentuan", "new"],
+          ["a2", "A", "Memilih unit atau tanggal pada kalender pengajuan", "new"],
+          ["s3", "S", "Menjelaskan konfirmasi manual dan menyiapkan pesan WhatsApp", "same"]
+        ],
+        "edges": [["st","a1"],["a1","s1"],["s1","d1"],["d1","e1","Tidak"],["d1","s2","Ya"],["s2","a2"],["a2","s3"],["s3","en"],["e1","en"]]
+      }
+    },
+    {
+      "code": "P-005", "name": "Melakukan Checkout Pembelian Digicam", "actor": "Pengunjung",
+      "desc": "Pengunjung memilih satu unit kamera, mengisi data checkout, memilih ongkir, dan memulai pembayaran melalui Midtrans.",
+      "pre": "Kamera berstatus Publish dan Ready serta tidak sedang ditahan pembeli lain; endpoint checkout dapat diakses dan konfigurasi pembayaran tersedia.",
+      "post": "Order tercatat berstatus menunggu pembayaran setelah token transaksi berhasil dibuat, atau pesan kegagalan ditampilkan.",
+      "flows": [
+        { "title": "Mengisi data checkout dan memilih ongkir", "rows": [
+          ["Memilih kamera Ready dan menekan tombol Beli Sekarang.", "Memeriksa status kamera dari D1."],
+          [null, "Menampilkan formulir checkout untuk satu unit."],
+          ["Mengisi nama, nomor HP, email, konfirmasi email, alamat, dan mencari wilayah tujuan.", "Memvalidasi data pembeli dan mengambil daftar wilayah dari Biteship."],
+          ["Memilih layanan ongkir.", "Mengambil tarif Biteship dengan berat/dimensi dari konfigurasi server."],
+          [null, "Menyimpan shipping quote selama tiga menit."] ],
+          "alt": "jika data pembeli tidak valid atau konfirmasi email berbeda maka sistem menolak checkout dan menampilkan bagian data yang perlu diperbaiki; jika wilayah atau tarif Biteship gagal diperoleh maka sistem menampilkan pesan kegagalan layanan dan tidak membuat order" },
+        { "title": "Membayar", "rows": [
+          ["Menekan tombol Bayar.", "Memvalidasi quote dan menggunakannya satu kali, lalu menghitung total di server."],
+          [null, "Menahan unit dengan menyimpan order berstatus pending."],
+          [null, "Membuat token transaksi Midtrans dan menampilkan pembayaran."] ],
+          "alt": "jika kamera tidak lagi Ready/Publish, quote kedaluwarsa atau sudah digunakan, atau unit sedang ditahan pembeli lain maka sistem menolak checkout dan meminta pembeli memilih unit atau menghitung ongkir kembali; jika Midtrans gagal membuat token maka sistem menampilkan pesan kegagalan, order tidak dibuat, dan pembayaran tidak dinyatakan berhasil" }
+      ],
+      "activity": {
+        "nodes": [
+          ["a1", "A", "Memilih kamera Ready dan menekan Beli Sekarang", "new"],
+          ["s1", "S", "Memeriksa status kamera dari D1 dan menampilkan formulir checkout", "same"],
+          ["a2", "A", "Mengisi data pembeli dan mencari wilayah tujuan", "new"],
+          ["s2", "S", "Memvalidasi data dan mengambil wilayah dari Biteship", "same"],
+          ["d1", "S", "Data valid dan wilayah diperoleh?", "new", "dec"],
+          ["e1", "T", "Menampilkan bagian yang perlu diperbaiki atau pesan gagal", "same"],
+          ["a3", "A", "Memilih layanan ongkir", "new"],
+          ["s3", "S", "Mengambil tarif Biteship dan menyimpan quote tiga menit", "same"],
+          ["a4", "A", "Menekan tombol Bayar", "new"],
+          ["s4", "S", "Memvalidasi quote sekali pakai dan menghitung total", "same"],
+          ["d2", "S", "Quote dan unit masih valid?", "new", "dec"],
+          ["e2", "T", "Menolak checkout dan meminta pilih ulang", "same"],
+          ["s5", "S", "Menahan unit: simpan order berstatus pending", "new"],
+          ["d3", "S", "Token Midtrans berhasil dibuat?", "new", "dec"],
+          ["e3", "T", "Menampilkan pesan gagal; order tidak dibuat", "same"],
+          ["s6", "S", "Menampilkan pembayaran Midtrans", "new"]
+        ],
+        "edges": [["st","a1"],["a1","s1"],["s1","a2"],["a2","s2"],["s2","d1"],["d1","e1","Tidak"],["e1","s1"],["d1","a3","Ya"],["a3","s3"],["s3","a4"],["a4","s4"],["s4","d2"],["d2","e2","Tidak"],["e2","s3"],["d2","s5","Ya"],["s5","d3"],["d3","e3","Tidak"],["d3","s6","Ya"],["e3","en"],["s6","en"]]
+      }
+    },
+    {
+      "code": "P-006", "name": "Memeriksa Status Pembayaran dan Receipt", "actor": "Pengunjung",
+      "desc": "Pengunjung memeriksa status pembayaran dan status receipt setelah checkout.",
+      "pre": "Order checkout telah dibuat melalui P-005.",
+      "post": "Status pembayaran dan status receipt diperbarui serta ditampilkan secara terpisah.",
+      "flows": [
+        { "title": "Memeriksa status pembayaran dan receipt", "rows": [
+          ["Menekan tombol Periksa status pembayaran setelah transaksi dibuat.", "Mengambil status dan nominal transaksi dari Midtrans."],
+          [null, "Jika lunas, memperbarui order dan mengubah status unit menjadi Sold."],
+          [null, "Mengirim receipt melalui Resend."],
+          [null, "Menampilkan status pembayaran dan status receipt secara terpisah."] ],
+          "alt": "jika status pembayaran belum lunas maka sistem tidak mengirim receipt dan menampilkan status dari Midtrans; jika Resend gagal atau konfigurasi email belum siap maka sistem mencatat status failed atau not_sent beserta pesan tindak lanjut; jika receipt untuk email yang sama sudah accepted maka sistem mencegah pengiriman duplikat (accepted bukan bukti email masuk Inbox)" }
+      ],
+      "activity": {
+        "nodes": [
+          ["a1", "A", "Menekan Periksa status pembayaran", "new"],
+          ["s1", "S", "Mengambil status dan nominal dari Midtrans", "same"],
+          ["d1", "S", "Pembayaran lunas?", "new", "dec"],
+          ["e1", "T", "Menampilkan status dari Midtrans tanpa mengirim receipt", "same"],
+          ["s2", "S", "Memperbarui order dan mengubah status unit menjadi Sold", "new"],
+          ["d2", "S", "Receipt sudah accepted?", "new", "dec"],
+          ["e2", "T", "Mencegah pengiriman duplikat", "same"],
+          ["s3", "S", "Mengirim receipt melalui Resend", "new"],
+          ["d3", "S", "Resend berhasil?", "new", "dec"],
+          ["e3", "T", "Mencatat status failed atau not_sent", "same"],
+          ["s4", "S", "Menampilkan status pembayaran dan status receipt", "new"]
+        ],
+        "edges": [["st","a1"],["a1","s1"],["s1","d1"],["d1","e1","Tidak"],["d1","s2","Ya"],["s2","d2"],["d2","e2","Ya"],["d2","s3","Tidak"],["s3","d3"],["d3","e3","Tidak"],["d3","s4","Ya"],["e1","s4"],["e2","s4"],["e3","s4"],["s4","en"]]
+      }
+    },
+    {
+      "code": "P-007", "name": "Menghubungi YUNGROLL melalui WhatsApp", "actor": "Pengunjung",
+      "desc": "Pengunjung membuka percakapan WhatsApp untuk bertanya tentang kamera atau pesanan melalui tautan wa.me.",
+      "pre": "Tautan WhatsApp YUNGROLL tersedia pada halaman Rental atau pada receipt.",
+      "post": "WhatsApp terbuka dengan pesan awal yang disiapkan; pesan terkirim hanya setelah pengunjung menekan Kirim.",
+      "flows": [
+        { "title": "Menghubungi YUNGROLL melalui WhatsApp", "rows": [
+          ["Menekan tautan WhatsApp pada website atau receipt.", "Menyiapkan tautan wa.me dengan pesan awal sesuai kamera atau Order ID jika tersedia."],
+          [null, "Mengarahkan pengunjung ke aplikasi WhatsApp."],
+          ["Melanjutkan percakapan di aplikasi WhatsApp.", null] ],
+          "alt": "jika tautan WhatsApp tidak dapat dibuka pada perangkat maka pengunjung dapat mencoba melalui browser atau perangkat lain yang mendukung WhatsApp; jika pengunjung hanya membuka tautan tanpa mengirim pesan maka website tidak mengirim pesan otomatis, tidak membuat order, dan tidak mengubah status pembayaran" }
+      ],
+      "activity": {
+        "nodes": [
+          ["a1", "A", "Menekan tautan WhatsApp", "new"],
+          ["s1", "S", "Menyiapkan tautan wa.me dengan pesan awal", "same"],
+          ["s2", "S", "Mengarahkan pengunjung ke aplikasi WhatsApp", "new"],
+          ["a2", "A", "Melanjutkan percakapan di aplikasi WhatsApp", "new"]
+        ],
+        "endcol": "A",
+        "edges": [["st","a1"],["a1","s1"],["s1","s2"],["s2","a2"],["a2","en"]]
+      }
+    },
+    {
+      "code": "P-008", "name": "Membaca Panduan Kamera", "actor": "Pengunjung",
+      "desc": "Pengunjung membaca panduan singkat penggunaan kamera pada halaman Guide.",
+      "pre": "Website dapat diakses.",
+      "post": "Panduan dan daftar isi ditampilkan; bagian yang dipilih terlihat.",
+      "flows": [
+        { "title": "Membuka panduan", "rows": [
+          ["Membuka halaman Guide dari menu.", "Menampilkan panduan kamera dan daftar isi."] ],
+          "alt": "jika halaman Guide gagal dimuat maka sistem menampilkan pemberitahuan kegagalan dan pilihan untuk mencoba kembali" },
+        { "title": "Memilih bagian panduan", "rows": [
+          ["Memilih bagian pada daftar isi.", "Menggulir ke bagian yang dipilih."],
+          [null, "Menandai bagian pada daftar isi."] ],
+          "alt": "jika pengunjung membuka tautan langsung ke satu bagian maka sistem menampilkan halaman Guide pada bagian tersebut dan menandai daftar isi" }
+      ],
+      "activity": {
+        "nodes": [
+          ["a1", "A", "Membuka halaman Guide dari menu", "new"],
+          ["s1", "S", "Memuat halaman Guide", "same"],
+          ["d1", "S", "Halaman berhasil dimuat?", "new", "dec"],
+          ["e1", "T", "Menampilkan pemberitahuan gagal dan pilihan mencoba kembali", "same"],
+          ["s2", "S", "Menampilkan panduan kamera dan daftar isi", "new"],
+          ["a2", "A", "Memilih bagian pada daftar isi", "new"],
+          ["s3", "S", "Menggulir ke bagian terpilih dan menandai daftar isi", "same"]
+        ],
+        "edges": [["st","a1"],["a1","s1"],["s1","d1"],["d1","e1","Tidak"],["e1","s1"],["d1","s2","Ya"],["s2","a2"],["a2","s3"],["s3","en"]]
+      }
+    },
+    {
+      "code": "YGR-001", "name": "Login Admin", "actor": "Admin YUNGROLL",
+      "desc": "Admin YUNGROLL masuk ke dashboard untuk mengelola katalog serta memantau pesanan dan receipt.",
+      "pre": "Admin YUNGROLL membuka halaman login dan memiliki password yang sah.",
+      "post": "Sesi admin aktif dan dashboard dapat diakses, atau akses ditolak.",
+      "flows": [
+        { "title": "Login", "rows": [
+          ["Membuka halaman login admin.", "Menampilkan formulir login admin."],
+          ["Mengisi password dan menekan tombol Masuk.", "Memvalidasi password dan batas percobaan."],
+          [null, "Jika valid, membuat sesi dan token CSRF, lalu menampilkan dashboard."] ],
+          "alt": "jika password tidak valid maka sistem menampilkan pesan penolakan dan tidak membuka dashboard; jika batas percobaan login tercapai maka sistem menolak sementara dan meminta admin mencoba kembali setelah jeda; jika sesi kedaluwarsa maka sistem menolak akses endpoint admin dan meminta admin login kembali" },
+        { "title": "Keluar", "rows": [
+          ["Memilih Keluar setelah selesai menggunakan dashboard.", "Mengakhiri sesi admin."] ],
+          "alt": "jika sesi sudah kedaluwarsa maka sistem meminta admin login kembali" }
+      ],
+      "activity": {
+        "nodes": [
+          ["a1", "A", "Membuka halaman login admin", "new"],
+          ["s1", "S", "Menampilkan formulir login admin", "same"],
+          ["a2", "A", "Mengisi password dan menekan tombol Masuk", "new"],
+          ["s2", "S", "Memvalidasi password dan batas percobaan", "same"],
+          ["d1", "S", "Password valid dan di bawah batas percobaan?", "new", "dec"],
+          ["e1", "T", "Menampilkan pesan penolakan", "same"],
+          ["s3", "S", "Membuat sesi dan token CSRF, lalu menampilkan dashboard", "new"],
+          ["a3", "A", "Memilih Keluar setelah selesai", "new"],
+          ["s4", "S", "Mengakhiri sesi admin", "same"]
+        ],
+        "edges": [["st","a1"],["a1","s1"],["s1","a2"],["a2","s2"],["s2","d1"],["d1","e1","Tidak"],["e1","s1"],["d1","s3","Ya"],["s3","a3"],["a3","s4"],["s4","en"]]
+      }
+    },
+    {
+      "code": "YGR-002", "name": "Mengelola Katalog dan Stok Kamera", "actor": "Admin YUNGROLL",
+      "desc": "Admin YUNGROLL menambah, mengubah, mengarsipkan, dan memublikasikan kamera serta mengelola foto, harga, deskripsi kondisi, dan status unit.",
+      "pre": "Admin YUNGROLL telah login melalui YGR-001 dan sesi masih valid.",
+      "post": "Data kamera valid tersimpan di D1, file foto tersimpan di R2, dan status publikasi diperbarui.",
+      "flows": [
+        { "title": "Tambah kamera", "rows": [
+          ["Membuka bagian Kamera & stok.", "Menampilkan daftar kamera termasuk Draft, Publish, dan status ketersediaannya."],
+          ["Memilih Tambah kamera.", "Menampilkan formulir merek, model/unit, harga jual IDR, status, deskripsi kondisi, dan unggah foto."],
+          ["Mengisi data, memilih foto, memeriksa pratinjau, lalu menekan Simpan ke database.", "Memvalidasi data dan file."],
+          [null, "Mengunggah foto ke R2."],
+          [null, "Menyimpan data kamera ke D1."] ],
+          "alt": "jika format foto tidak didukung, ukuran melebihi 4 MiB, isi file tidak sesuai format, atau jumlah foto melebihi batas (empat foto kondisi dan enam hasil jepretan) maka sistem menolak dan menampilkan pesan validasi; jika penyimpanan D1 atau unggah R2 gagal maka sistem menampilkan pesan kegagalan dan tidak menyatakan perubahan berhasil" },
+        { "title": "Ubah kamera", "rows": [
+          ["Memilih Edit pada salah satu unit.", "Menampilkan formulir berisi data kamera yang dipilih."],
+          ["Mengubah data, foto, atau status publikasi, lalu menekan Simpan ke database.", "Memvalidasi data dan file, mengunggah foto ke R2, lalu memperbarui data kamera di D1."],
+          [null, "Menampilkan umpan balik perubahan."] ],
+          "alt": "jika validasi, unggahan, atau penyimpanan gagal maka sistem menampilkan pesan dan tidak menyatakan perubahan berhasil" },
+        { "title": "Arsipkan kamera", "rows": [
+          ["Memilih Edit, mematikan centang Tampilkan kamera di katalog publik, lalu menekan Simpan ke database.", "Menonaktifkan publikasi (published = 0) tanpa menghapus record kamera."],
+          [null, "Menampilkan umpan balik pengarsipan."] ],
+          "alt": "jika penyimpanan gagal maka sistem menampilkan pesan kegagalan dan status publikasi tidak berubah" }
+      ],
+      "activity": {
+        "nodes": [
+          ["a1", "A", "Membuka bagian Kamera & stok", "new"],
+          ["s1", "S", "Menampilkan daftar kamera (Draft dan Publish)", "same"],
+          ["a2", "A", "Memilih Tambah kamera atau Edit", "new"],
+          ["s2", "S", "Menampilkan formulir kamera", "same"],
+          ["a3", "A", "Mengisi data, memilih foto, lalu menekan Simpan ke database", "new"],
+          ["s3", "S", "Memvalidasi data dan file", "same"],
+          ["d1", "S", "Data dan file valid?", "new", "dec"],
+          ["e1", "T", "Menampilkan pesan validasi", "same"],
+          ["s4", "S", "Mengunggah foto ke R2 dan menyimpan data kamera ke D1", "new"],
+          ["d2", "S", "Penyimpanan berhasil?", "new", "dec"],
+          ["e2", "T", "Menampilkan pesan kegagalan", "same"],
+          ["s5", "S", "Menampilkan umpan balik; pengarsipan menonaktifkan publikasi tanpa menghapus record", "new"]
+        ],
+        "edges": [["st","a1"],["a1","s1"],["s1","a2"],["a2","s2"],["s2","a3"],["a3","s3"],["s3","d1"],["d1","e1","Tidak"],["e1","s2"],["d1","s4","Ya"],["s4","d2"],["d2","e2","Tidak"],["e2","s2"],["d2","s5","Ya"],["s5","en"]]
+      }
+    },
+    {
+      "code": "YGR-003", "name": "Memantau Pesanan dan Receipt", "actor": "Admin YUNGROLL",
+      "desc": "Admin YUNGROLL memantau status pesanan dan receipt, memperbaiki email penerima, dan meminta pengiriman ulang receipt untuk order lunas terverifikasi.",
+      "pre": "Admin YUNGROLL telah login melalui YGR-001 dan sesi masih valid.",
+      "post": "Status receipt diperbarui dan ditampilkan terpisah dari status pembayaran.",
+      "flows": [
+        { "title": "Memantau pesanan", "rows": [
+          ["Membuka daftar Pesanan & receipt pada dashboard.", "Menampilkan status pembayaran, status receipt, dan pesan hasil pengiriman email."] ],
+          "alt": "jika sesi kedaluwarsa maka sistem menolak akses dan meminta admin login kembali" },
+        { "title": "Verifikasi pembayaran", "rows": [
+          ["Menekan Verifikasi Midtrans & cek receipt pada pesanan.", "Memeriksa status order ke Midtrans."],
+          [null, "Jika lunas, memperbarui order, mengubah status unit menjadi Sold, dan memproses receipt."] ],
+          "alt": "jika status pembayaran belum lunas atau belum terverifikasi maka sistem tidak mengirim receipt dan menampilkan status dari Midtrans" },
+        { "title": "Kirim ulang receipt", "rows": [
+          ["Memperbaiki email penerima atau meminta kirim ulang receipt.", "Memvalidasi sesi admin dan status paid."],
+          [null, "Memanggil Resend kembali."],
+          [null, "Menampilkan status receipt terbaru."] ],
+          "alt": "jika Resend gagal atau konfigurasi email belum siap maka sistem mencatat status failed atau not_sent beserta pesan tindak lanjut; jika receipt untuk email yang sama sudah accepted maka sistem mencegah pengiriman duplikat (accepted bukan bukti email masuk Inbox)" }
+      ],
+      "activity": {
+        "nodes": [
+          ["a1", "A", "Membuka daftar Pesanan & receipt", "new"],
+          ["s1", "S", "Menampilkan status pembayaran dan receipt", "same"],
+          ["a2", "A", "Menekan Verifikasi Midtrans & cek receipt", "new"],
+          ["s2", "S", "Memeriksa status order ke Midtrans", "same"],
+          ["d1", "S", "Pembayaran lunas?", "new", "dec"],
+          ["e1", "T", "Menampilkan status dari Midtrans tanpa mengirim receipt", "same"],
+          ["s3", "S", "Memperbarui order, status unit Sold, dan memproses receipt", "new"],
+          ["a3", "A", "Memperbaiki email atau meminta kirim ulang receipt", "new"],
+          ["s4", "S", "Memvalidasi sesi admin dan status paid", "same"],
+          ["d2", "S", "Receipt sudah accepted?", "new", "dec"],
+          ["e2", "T", "Mencegah pengiriman duplikat", "same"],
+          ["s5", "S", "Memanggil Resend kembali", "new"],
+          ["s6", "S", "Menampilkan status receipt terbaru", "new"]
+        ],
+        "edges": [["st","a1"],["a1","s1"],["s1","a2"],["a2","s2"],["s2","d1"],["d1","e1","Tidak"],["d1","s3","Ya"],["s3","a3"],["a3","s4"],["s4","d2"],["d2","e2","Ya"],["d2","s5","Tidak"],["s5","s6"],["e2","s6"],["e1","en"],["s6","en"]]
+      }
+    }
+  ]
+}

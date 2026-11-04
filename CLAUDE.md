@@ -33,7 +33,7 @@ Jalankan `npm install` bila `node_modules` belum ada (diperlukan untuk `npm run 
 
 ## Teknologi
 - HTML/CSS/JS vanilla, Cloudflare Workers + Static Assets, D1 (`env.DB`), R2 (`env.PHOTOS`)
-- Integrasi: Biteship, Midtrans Sandbox, Resend, tautan WhatsApp
+- Integrasi: Biteship, Midtrans (Sandbox atau Production lewat `MIDTRANS_ENV`), Resend, tautan WhatsApp
 - Backend (`src/`) dipecah per tanggung jawab, tetapi barisnya **tetap padat** (satu baris per fungsi/rute) karena `tests/security.test.js` memeriksa teksnya. Ikuti gaya itu, jangan memformat ulang. Setiap modul dan fungsi memakai komentar penjelas bahasa Indonesia; tambahkan komentar yang sama untuk fungsi baru.
 - Ketergantungan modul searah: `worker.js` → `routes/api.js` → `routes/admin.js` → `integrations/*`, `data/store.js` → `lib/*` → `core.js`. Jangan membuat impor yang berputar.
 - `public/js/app.js` satu IIFE dengan 9 bagian bernomor `=====`; tambah fitur baru di bagian yang sesuai.
@@ -43,9 +43,9 @@ Jalankan `npm install` bila `node_modules` belum ada (diperlukan untuk `npm run 
 2. Jangan commit rahasia atau menaruhnya di dokumen, prompt, screenshot, atau ZIP.
 3. Produk demo/seed bukan stok nyata.
 4. Rental hanya informatif di MVP. Jangan menambah booking/pembayaran otomatis tanpa persetujuan eksplisit.
-5. Midtrans = Sandbox (kunci berawalan `SB-Mid-`). Jangan mengklaim siap Production.
+5. Midtrans: bawaan **Sandbox** (kunci berawalan `SB-Mid-`). Production hanya aktif bila `MIDTRANS_ENV=production` dengan kunci `Mid-server-`/`Mid-client-` yang dipasang pemilik di konfigurasi server (3 Nov 2026). Jangan menyimpan atau menampilkan kunci; jangan mengklaim Production terbukti sebelum tes transaksi nyata dilaporkan pemilik.
 6. Tes mock/unit tidak membuktikan Biteship live, Inbox delivery, webhook publik, kompatibilitas browser/perangkat, atau kesiapan Production.
-7. Pertahankan ID use case SRS **YGR-001 sampai YGR-009**.
+7. Pertahankan ID fitur SRS (Revisi 10, keputusan pemilik 3 Nov 2026): **P-001 sampai P-008** untuk Pengunjung dan **YGR-001 sampai YGR-003** untuk Admin YUNGROLL. Kode lama YGR-001 sampai YGR-009 sudah tidak dipakai di SRS.
 8. Patch kecil dan terarah. Jangan mendesain ulang arah visual (v3 Apple-clean, lihat `docs/UI_UX_BASELINE.md`) atau mengubah scope/skema tanpa menjelaskan dampaknya dan meminta persetujuan untuk perubahan besar. Tag `<script src="data.js">` wajib tetap: `/data.js` adalah rute dinamis worker.
 9. Jalankan `npm run check` dan `npm test` bila tersedia. Laporkan persis apa yang dijalankan dan hasil sebenarnya.
 10. Periksa interaksi nyata, validasi, aksesibilitas, dan kondisi gagal. Tampilan yang terlihat bukan bukti fungsi.

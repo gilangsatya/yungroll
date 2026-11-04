@@ -73,7 +73,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
   if(homeRow)homeRow.innerHTML=carouselPick.map(f=>{const p=galleryPhotos.find(x=>x.f===f);return `<li class="v3-cslide"><img src="${image(p.f)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"></li>`;}).join('');
   // ===== 6. RENTAL: daftar unit rental, informatif saja (pengajuan lewat WhatsApp ada di js/rent-request.js) =====
   // Rental availability is confirmed manually; do not render simulated calendar dates.
-  const rentGrid=$('#rentalProducts');if(rentGrid){const search=$('#rentalSearch');const fb=pills($('#rentBrandPills'),uniq(rentals,'brand'),'All brands',()=>render());function render(){const r=rentals.filter(p=>fb.ok(p.brand)&&(p.brand+' '+p.model).toLowerCase().includes(search.value.toLowerCase()));rentGrid.innerHTML=r.map(p=>`<article class="rental-card"><div class="rental-card-img"><img src="${image(p.img)}" alt="Foto ${esc(p.brand)} ${esc(p.model)}"><span data-status="${esc(p.status)}">${esc(p.status)}</span></div><div class="rental-card-text"><small>RENTAL / UNIT TERPISAH</small><h3>${esc(p.brand)} ${esc(p.model)}</h3><p>${rupiah(p.rate)} <span>/ hari · harga contoh</span></p><a href="#rentalAvailability" class="outline-link">Info jadwal ↓</a></div></article>`).join('')||'<p>Tidak ada kamera rental yang cocok.</p>';}search?.addEventListener('input',render);render();}
+  const rentGrid=$('#rentalProducts');if(rentGrid){const search=$('#rentalSearch');const fb=pills($('#rentBrandPills'),uniq(rentals,'brand'),'All brands',()=>render());function render(){const r=rentals.filter(p=>fb.ok(p.brand)&&(p.brand+' '+p.model).toLowerCase().includes(search.value.toLowerCase()));rentGrid.innerHTML=r.map(p=>`<article class="rental-card"><div class="rental-card-img"><img src="${image(p.img)}" alt="Foto ${esc(p.brand)} ${esc(p.model)}"><span data-status="${esc(p.status)}">${esc(p.status)}</span></div><div class="rental-card-text"><small>RENTAL / UNIT TERPISAH</small><h3>${esc(p.brand)} ${esc(p.model)}</h3><p>${rupiah(p.rate)} <span>/ hari · harga contoh</span></p>${p.shots?.length?`<div class="rental-card-shots">${p.shots.map(f=>`<img src="${image(f)}" alt="Hasil foto ${esc(p.brand)} ${esc(p.model)}" loading="lazy" decoding="async">`).join('')}</div>`:''}<a href="#rentalAvailability" class="outline-link">Info jadwal ↓</a></div></article>`).join('')||'<p>Tidak ada kamera rental yang cocok.</p>';}search?.addEventListener('input',render);render();}
   const wall=$('#galleryWall');if(wall)wall.innerHTML=galleryPhotos.map((p,i)=>`<figure class="gallery-cell" data-label="${esc(p.label)}"><img src="${image(p.f)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"></figure>`).join('');
   // ===== 7. DETAIL KAMERA: info unit, foto kondisi, hasil jepretan, lightbox =====
   // Detailed unit gallery and lightbox (arrow keys + swipe for mobile).
@@ -90,7 +90,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
     const card=$('#checkoutProduct'),subtotal=$('#summarySubtotal'),shipping=$('#summaryShipping'),total=$('#summaryTotal');
     const area=$('#areaSearch'),results=$('#areaList'),areaStatus=$('#areaStatus'),resultBox=$('#shippingResult'),getRates=$('#getRates');
     const payBtn=$('#payWithMidtrans'),message=$('#paymentStatus'),configMessage=$('#sandboxConfigStatus');
-    let selectedArea=null,selectedRate=null,searchTimer=0,searchSeq=0,rateSeq=0,working=false,sandboxReady=false,lastOrder=null;
+    let selectedArea=null,selectedRate=null,searchTimer=0,searchSeq=0,rateSeq=0,working=false,sandboxReady=false,lastOrder=null,liveMode=false,modeName='Midtrans Sandbox';
     let cooldownUntil=0,cooldownTimer=null;
     const lastOrderKey='yr-sandbox-last-order-v9-2';
     try{const stored=sessionStorage.getItem(lastOrderKey);if(/^[A-Za-z0-9_.~-]{1,50}$/.test(stored||''))lastOrder=stored;}catch{}
@@ -116,7 +116,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
       if(!p||p.status!=='Ready')return 'Unit ini tidak bisa dibeli. Pilih unit Ready dari katalog.';
       const missing=[];if(!buyerReady())missing.push('data pembeli');if(!selectedArea)missing.push('wilayah tujuan');if(!selectedRate)missing.push('layanan pengiriman (tekan Cek ongkir)');
       if(missing.length)return `Belum lengkap: ${missing.join(' · ')}.`;
-      return sandboxReady?'Semua siap. Periksa ringkasan pesanan, lalu bayar.':'Data lengkap. Menunggu koneksi Midtrans Sandbox…';
+      return sandboxReady?'Semua siap. Periksa ringkasan pesanan, lalu bayar.':'Data lengkap. Menunggu koneksi Midtrans…';
     };
     const updateButtons=()=>{const cooling=Date.now()<cooldownUntil;payBtn.disabled=working||cooling||!sandboxReady||!p||p.status!=='Ready'||!selectedArea||!selectedRate;if(payHint&&!working&&!cooling)payHint.textContent=payHintText();};
     checkoutForm.addEventListener('input',updateButtons);updateButtons();
@@ -128,21 +128,23 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
     }
     const resetRateOnly=()=>{selectedRate=null;shipping.textContent='Belum dipilih';if(p)total.textContent=rupiah(p.price);updateButtons();};
     const reset=()=>{rateSeq++;selectedArea=null;results.hidden=true;resetRateOnly();resultBox.innerHTML='<p>Ongkir perlu dihitung ulang setelah wilayah tujuan berubah.</p>';};
-    // (pembantu) Memuat Snap.js Midtrans (popup bayar), hanya dari alamat Sandbox yang diizinkan
+    // (pembantu) Memuat Snap.js Midtrans (popup bayar), hanya dari alamat Midtrans yang diizinkan (Sandbox atau Production)
     async function loadSnap(clientKey,url){
       if(window.snap?.pay)return;
-      if(!/^https:\/\/app\.sandbox\.midtrans\.com\/snap\/snap\.js$/.test(url))throw Error('URL Snap Sandbox tidak sesuai.');
+      if(!/^https:\/\/app(\.sandbox)?\.midtrans\.com\/snap\/snap\.js$/.test(url))throw Error('URL Snap Midtrans tidak sesuai.');
       await new Promise((resolve,reject)=>{
         const sc=document.createElement('script');sc.src=url;sc.setAttribute('data-client-key',clientKey);sc.onload=resolve;sc.onerror=()=>reject(Error('Gagal memuat Snap.js. Periksa koneksi atau pemblokir script.'));document.head.append(sc);
       });
       if(!window.snap?.pay)throw Error('Snap.js tidak aktif. Periksa pengaturan browser.');
     }
     fetch(endpoint,{cache:'no-store'}).then(apiJson).then(async cfg=>{
-      if(!cfg.sandbox||!cfg.configured){configMessage.textContent='Midtrans Sandbox belum terhubung. Isi MIDTRANS_CLIENT_KEY dan MIDTRANS_SERVER_KEY di .env, lalu restart server.';return;}
+      if(!cfg.configured){configMessage.textContent='Midtrans belum terhubung. Isi MIDTRANS_CLIENT_KEY dan MIDTRANS_SERVER_KEY di .env, lalu restart server.';return;}
+      // Mode Production: sembunyikan label Sandbox dan pakai tulisan tombol biasa.
+      liveMode=!cfg.sandbox;if(liveMode){modeName='Midtrans';const callout=$('.sandbox-callout');if(callout)callout.hidden=true;const head=$('#paymentPanel h2');if(head&&head.lastChild)head.lastChild.textContent=' Pembayaran';payBtn.textContent='Bayar dengan Midtrans';}
       let popupAvailable=true;
       try{await loadSnap(cfg.clientKey,cfg.snapScript);}catch{popupAvailable=false;}
       sandboxReady=true;
-      configMessage.textContent=popupAvailable?'Konfigurasi Sandbox terbaca. Key baru akan diuji oleh Midtrans saat tombol pembayaran ditekan.':'Konfigurasi Sandbox terbaca, tetapi popup Snap.js tidak dapat dimuat. Jika token berhasil dibuat, gunakan tautan pembayaran alternatif.';
+      configMessage.textContent=popupAvailable?`Konfigurasi ${modeName} terbaca. Key baru akan diuji oleh Midtrans saat tombol pembayaran ditekan.`:`Konfigurasi ${modeName} terbaca, tetapi popup Snap.js tidak dapat dimuat. Jika token berhasil dibuat, gunakan tautan pembayaran alternatif.`;
       updateButtons();
     }).catch(e=>{configMessage.textContent=e.message;});
     // (a) Cari wilayah: ketik minimal 3 huruf → GET /api/areas (Biteship) → pengguna memilih satu hasil
@@ -184,8 +186,20 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
     });
     // (d) Status pembayaran: tampilkan pesan, lalu tanya server yang menanyakan ke Midtrans (browser tidak dipercaya)
     function show(text,style=''){message.className='payment-status '+style;message.textContent=text;}
+    // (e) Popup "pembayaran berhasil": hanya dipanggil setelah server memverifikasi LUNAS ke Midtrans, lalu pindah ke Beranda.
+    let paidShown=false;
+    function showPaidPopup(orderId){
+      if(paidShown)return;paidShown=true;
+      const box=document.createElement('div');box.className='paid-popup';box.setAttribute('role','alertdialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','paidTitle');
+      const card=document.createElement('div');card.className='paid-popup-card';
+      const title=document.createElement('h2');title.id='paidTitle';title.textContent='Pembayaran berhasil';
+      const text=document.createElement('p');text.textContent=`Order ${orderId} sudah lunas. Cek email kamu untuk receipt. Kamu akan diarahkan ke beranda dalam 5 detik.`;
+      const go=document.createElement('a');go.href='/';go.className='paid-popup-btn';go.textContent='Ke beranda sekarang';
+      card.append(title,text,go);box.append(card);document.body.append(box);go.focus();
+      setTimeout(()=>location.assign('/'),5000);
+    }
     async function checkStatus(orderId){
-      show('Memeriksa status langsung dari Midtrans Sandbox…');
+      show(`Memeriksa status langsung dari ${modeName}…`);
       try{
         const d=await apiJson(await fetch(`/api/midtrans/orders/${encodeURIComponent(orderId)}/status`,{cache:'no-store'}));
         const st=d.order.status;
@@ -193,7 +207,8 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
           const state=d.order.emailReceipt||'not_sent';
           const detail=d.order.receiptMessage?` Detail email: ${d.order.receiptMessage}`:'';
           const note=state==='accepted'?' Receipt diterima Resend (belum tentu masuk Inbox).':state==='failed'?` Email gagal. Cek Admin dan Resend sebelum mencoba ulang.${detail}`:state==='sending'?' Email sedang diproses.':` Email belum terkirim.${detail||(d.emailReady===false?' Konfigurasi belum siap: '+(d.emailMissing||[]).join(', '):' Cek konfigurasi Resend dan alamat penerima di Admin.')}`;
-          show(`Pembayaran Sandbox terverifikasi: LUNAS. Order: ${orderId}. Ini bukan pembayaran nyata.${note}`,'payment-ok');
+          show(liveMode?`Pembayaran terverifikasi: LUNAS. Order: ${orderId}.${note}`:`Pembayaran Sandbox terverifikasi: LUNAS. Order: ${orderId}. Ini bukan pembayaran nyata.${note}`,'payment-ok');
+          showPaidPopup(orderId);
         }
         else if(st==='pending'||st==='review')show(`Status pembayaran: ${st.toUpperCase()}. Order: ${orderId}. Coba cek lagi setelah menyelesaikan simulasi.`,'payment-pending');
         else show(`Status transaksi: ${st.toUpperCase()}. Order: ${orderId}.`,'payment-pending');
@@ -209,8 +224,8 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
         try{sessionStorage.setItem(lastOrderKey,lastOrder);}catch{}
         const statusButton=$('#checkPaymentStatus');statusButton.hidden=false;statusButton.disabled=false;
         const alternative=$('#midtransRedirectFallback');
-        if(alternative&&/^https:\/\/app\.sandbox\.midtrans\.com\//.test(d.redirectUrl||'')){alternative.href=d.redirectUrl;alternative.hidden=false;}
-        show(`Order Sandbox: ${d.orderId} · ${rupiah(d.amount)}. Buka pilihan pembayaran…`);
+        if(alternative&&/^https:\/\/app(\.sandbox)?\.midtrans\.com\//.test(d.redirectUrl||'')){alternative.href=d.redirectUrl;alternative.hidden=false;}
+        show(`Order: ${d.orderId} · ${rupiah(d.amount)}. Buka pilihan pembayaran…`);
         if(window.snap?.pay){
           window.snap.pay(d.token,{
             onSuccess:()=>checkStatus(d.orderId),
@@ -218,7 +233,7 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
             onError:()=>show(`Jendela pembayaran mengalami masalah. Order: ${d.orderId}. Gunakan tautan alternatif atau Periksa status.`,'payment-pending'),
             onClose:()=>show(`Jendela pembayaran ditutup. Jika pembayaran sudah dilakukan, periksa status order ${d.orderId}.`,'payment-pending')
           });
-        }else show('Popup Snap.js tidak tersedia. Klik "Buka halaman pembayaran Midtrans" di bawah untuk melanjutkan Sandbox.','payment-pending');
+        }else show('Popup Snap.js tidak tersedia. Klik "Buka halaman pembayaran Midtrans" di bawah untuk melanjutkan pembayaran.','payment-pending');
       }catch(e){if(e.retryAfterSec){setCooldown(e.retryAfterSec);}else{show(e.message,'payment-error');}}
       finally{working=false;updateButtons();}
     }

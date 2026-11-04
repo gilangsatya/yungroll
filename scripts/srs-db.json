@@ -1,0 +1,71 @@
+{
+  "relations": [
+    { "from": "cameras.id", "to": "orders.product_id", "color": "#2E75B6", "name": "product_id" },
+    { "from": "cameras.id", "to": "shipping_quotes.product_id", "color": "#ED7D31", "name": "product_id" },
+    { "from": "orders.order_id", "to": "receipt_attempts.order_id", "color": "#00A39A", "name": "order_id" }
+  ],
+  "tables": [
+    { "name": "cameras", "cols": [
+      ["id", "text", "NOT NULL", "", "Primary Key; ID unik kamera.", "PK"],
+      ["brand", "text", "NOT NULL", "", "Merek kamera.", ""],
+      ["model", "text", "NOT NULL", "", "Model atau unit kamera.", ""],
+      ["price", "integer", "NOT NULL", "", "Harga jual dalam rupiah; CHECK price >= 1000.", ""],
+      ["status", "text", "NOT NULL", "", "Status stok: Ready, On hold, atau Sold (CHECK).", ""],
+      ["published", "integer", "NOT NULL", "0", "Status publikasi: 0 = Draft, 1 = Publish (CHECK).", ""],
+      ["data_json", "text", "NOT NULL", "", "Data lain kamera dalam JSON, termasuk deskripsi kondisi dan referensi object key foto di R2.", ""],
+      ["created_at", "text", "NOT NULL", "", "Waktu data kamera dibuat.", ""],
+      ["updated_at", "text", "NOT NULL", "", "Waktu data kamera terakhir diperbarui.", ""]
+    ] },
+    { "name": "orders", "cols": [
+      ["order_id", "text", "NOT NULL", "", "Primary Key; Order ID transaksi.", "PK"],
+      ["kind", "text", "NOT NULL", "", "Jenis order: test atau checkout (CHECK).", ""],
+      ["amount", "integer", "NOT NULL", "", "Total pembayaran dalam rupiah.", ""],
+      ["product_id", "text", "Null", "", "Foreign Key logis ke cameras.id; kamera yang dibeli.", "FK"],
+      ["product_name", "text", "Null", "", "Nama produk saat order dibuat.", ""],
+      ["buyer_name", "text", "Null", "", "Nama pembeli.", ""],
+      ["buyer_phone", "text", "Null", "", "Nomor HP pembeli.", ""],
+      ["buyer_email", "text", "Null", "", "Email penerima receipt.", ""],
+      ["address", "text", "Null", "", "Alamat pengiriman.", ""],
+      ["destination_area_id", "text", "Null", "", "ID wilayah tujuan dari Biteship.", ""],
+      ["shipping", "integer", "Null", "", "Ongkos kirim dalam rupiah.", ""],
+      ["status", "text", "NOT NULL", "pending", "Status pembayaran; awalnya pending dan berubah setelah pembayaran terverifikasi.", ""],
+      ["receipt_status", "text", "NOT NULL", "not_sent", "Status receipt (misalnya not_sent, accepted, atau failed); terpisah dari status pembayaran.", ""],
+      ["receipt_message", "text", "Null", "", "Pesan hasil pengiriman receipt.", ""],
+      ["created_at", "text", "NOT NULL", "", "Waktu order dibuat.", ""],
+      ["updated_at", "text", "NOT NULL", "", "Waktu order terakhir diperbarui.", ""]
+    ] },
+    { "name": "shipping_quotes", "cols": [
+      ["id", "text", "NOT NULL", "", "Primary Key; ID shipping quote.", "PK"],
+      ["product_id", "text", "NOT NULL", "", "Foreign Key logis ke cameras.id; kamera yang dihitung ongkirnya.", "FK"],
+      ["destination_area_id", "text", "NOT NULL", "", "ID wilayah tujuan dari Biteship.", ""],
+      ["price", "integer", "NOT NULL", "", "Tarif ongkir dalam rupiah.", ""],
+      ["service_name", "text", "NOT NULL", "", "Nama layanan ongkir yang dipilih.", ""],
+      ["expires_at", "integer", "NOT NULL", "", "Batas waktu quote (berlaku tiga menit).", ""],
+      ["used_at", "integer", "Null", "", "Waktu quote dipakai; kosong bila belum dipakai (quote hanya sekali pakai).", ""]
+    ] },
+    { "name": "admin_sessions", "cols": [
+      ["id", "text", "NOT NULL", "", "Primary Key; ID sesi admin.", "PK"],
+      ["csrf", "text", "NOT NULL", "", "Token CSRF untuk sesi tersebut.", ""],
+      ["expires_at", "integer", "NOT NULL", "", "Batas waktu sesi admin.", ""]
+    ] },
+    { "name": "rate_limits", "cols": [
+      ["id", "text", "NOT NULL", "", "Primary Key; kunci pembatas percobaan.", "PK"],
+      ["cnt", "integer", "NOT NULL", "", "Jumlah percobaan yang tercatat.", ""],
+      ["expires_at", "integer", "NOT NULL", "", "Batas waktu pembatas percobaan.", ""]
+    ] },
+    { "name": "receipt_attempts", "cols": [
+      ["id", "text", "NOT NULL", "", "Primary Key; ID percobaan pengiriman receipt.", "PK"],
+      ["order_id", "text", "NOT NULL", "", "Foreign Key logis ke orders.order_id.", "FK"],
+      ["email", "text", "NOT NULL", "", "Email tujuan receipt.", ""],
+      ["attempted_at", "text", "NOT NULL", "", "Waktu percobaan pengiriman.", ""],
+      ["status", "text", "NOT NULL", "", "Hasil percobaan pengiriman.", ""],
+      ["provider_id", "text", "Null", "", "ID pesan dari penyedia email (Resend).", ""],
+      ["message", "text", "Null", "", "Pesan hasil atau kegagalan pengiriman.", ""]
+    ] },
+    { "name": "quiz_config", "cols": [
+      ["id", "integer", "NOT NULL", "", "Primary Key; selalu 1 (CHECK id = 1) karena hanya ada satu konfigurasi.", "PK"],
+      ["data_json", "text", "NOT NULL", "", "Konfigurasi kuis rekomendasi dalam JSON.", ""],
+      ["updated_at", "text", "NOT NULL", "", "Waktu konfigurasi terakhir diperbarui.", ""]
+    ] }
+  ]
+}

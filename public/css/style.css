@@ -766,3 +766,17 @@ html.v3-menu-open{overflow:hidden}
   .v3 .v3-story-visual{display:none}
   .v3 .v3-story-step,.v3 .v3-story-step:first-child{min-height:0;padding:28px 0;border-top:1px solid var(--line);opacity:1}
 }
+/* Popup "pembayaran berhasil" (checkout): lapisan penuh, kartu putih, tombol oranye solid tanpa bayangan. */
+.paid-popup{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
+.paid-popup-card{background:#fff;color:#111;max-width:420px;width:100%;padding:28px;border-radius:12px;text-align:center}
+.paid-popup-card h2{margin:0 0 8px}
+.paid-popup-btn{display:inline-block;margin-top:16px;padding:10px 18px;border-radius:999px;background:#C2410C;color:#fff;text-decoration:none}
+/* Halaman rental: split dua kolom di bawah hero (kiri katalog+harga sewa, kanan kalender+form), dan strip foto hasil jepretan referensi pada kartu rental. */
+.rent-split{display:grid;gap:48px}
+.rent-split-request{display:grid;gap:24px;align-content:start}
+@media (min-width:960px){
+  .rent-split{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}
+  .v3[data-page="rental"] .rental-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.rental-card-shots{display:flex;gap:6px;margin-top:8px}
+.rental-card-shots img{width:52px;height:52px;border-radius:8px;object-fit:cover;flex:none}

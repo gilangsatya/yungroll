@@ -60,7 +60,7 @@ test('header keamanan ada di semua respons Worker: API 200/404/415, data.js, 404
   const cases = [
     ['/api/health', undefined, 200], ['/api/tidak-ada', undefined, 404], ['/api/catalog/products', undefined, 200],
     ['/api/shipping/rates', { method: 'POST', headers: { origin: base }, body: '{}' }, 415],
-    ['/data.js', undefined, 200], ['/missing.html', undefined, 404], ['/admin.html', undefined, 302], ['/checkout', undefined, 200],
+    ['/data.js', undefined, 200], ['/missing.html', undefined, 404], ['/admin.html', undefined, 302], ['/admin', undefined, 302],['/checkout', undefined, 200],
     ['/index.html', { method: 'POST' }, 405], ['/assets/uploads/bukan-foto.svg', undefined, 404],
   ];
   for (const [path, init, status] of cases) {
@@ -81,14 +81,14 @@ test('CSP: halaman tanpa unsafe-inline/eval dan tanpa domain font luar; checkout
   for (const d of ["default-src 'self'", "script-src 'self'", "style-src 'self'", "font-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "base-uri 'self'", "form-action 'self'"]) assert.ok(PAGE_CSP.includes(d), d);
   assert.doesNotMatch(CHECKOUT_CSP, /unsafe-eval|googleapis|gstatic/);
   assert.match(CHECKOUT_CSP, /script-src 'self' https:\/\/app\.sandbox\.midtrans\.com/);
-  assert.match(CHECKOUT_CSP, /frame-src https:\/\/app\.sandbox\.midtrans\.com https:\/\/challenges\.cloudflare\.com/);
+  assert.match(CHECKOUT_CSP, /frame-src https:\/\/app\.sandbox\.midtrans\.com https:\/\/app\.midtrans\.com https:\/\/challenges\.cloudflare\.com/);
   assert.doesNotMatch(CHECKOUT_CSP, /script-src[^;]*unsafe-inline/, 'skrip inline tetap dilarang di checkout');
   const headers = read('public/_headers').replace(/\r\n/g, '\n');
   assert.ok(headers.includes(`Content-Security-Policy: ${PAGE_CSP}\n`), '_headers memakai CSP yang sama dengan PAGE_CSP');
   for (const h of ['Strict-Transport-Security', 'X-Content-Type-Options: nosniff', 'Referrer-Policy', 'Permissions-Policy', 'Cross-Origin-Opener-Policy', 'X-Frame-Options: DENY']) assert.ok(headers.includes(h), `_headers: ${h}`);
   assert.match(headers, /\/admin\*\n {2}X-Robots-Tag: noindex, nofollow/);
   const wrangler = read('wrangler.jsonc');
-  for (const p of ['/checkout', '/checkout.html', '/admin.html', '/api/*']) assert.ok(wrangler.includes(`"${p}"`), `run_worker_first memuat ${p}`);
+  for (const p of ['/checkout', '/checkout.html', '/admin', '/admin.html', '/api/*']) assert.ok(wrangler.includes(`"${p}"`), `run_worker_first memuat ${p}`);
 });
 
 test('HTML/JS publik dan admin patuh CSP: tanpa skrip inline, atribut style, handler on*, atau font Google; font host sendiri', () => {

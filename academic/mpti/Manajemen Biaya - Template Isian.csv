@@ -1,0 +1,42 @@
+﻿WBS/Simbol Kegiatan,Nama Kegiatan/Task,Lama Pengerjaan,Tarif Tenaga Kerja,Jumlah Tenaga Kerja,Total
+1,Inisiasi dan Product Backlog,=SUM(C3:C6),,,
+,a. Identifikasi kebutuhan bisnis YUNGROLL dan peninjauan Project Charter,1,10000,1,=C3*D3*E3
+,b. Penetapan scope: katalog dan checkout; rental informatif (tanpa booking otomatis),1,10000,1,=C4*D4*E4
+,"c. Penyusunan Product Backlog, kriteria penerimaan, dan prioritas fitur",2,10000,1,=C5*D5*E5
+,"d. Pencatatan keputusan teknis, risiko, serta target biaya proyek",2,10000,1,=C6*D6*E6
+2,Sprint Planning,=SUM(C8:C11),,,
+,a. Menentukan Sprint Goal untuk empat sprint pengembangan,1,10000,1,=C8*D8*E8
+,b. Memilih pekerjaan dari backlog berdasarkan prioritas dan kapasitas pengembang,0.5,10000,1,=C9*D9*E9
+,"c. Menyusun Sprint Backlog, dependensi, dan kebutuhan pengujian",0.5,10000,1,=C10*D10*E10
+,d. Mengestimasi durasi serta keluaran sprint yang dapat diverifikasi,1,10000,1,=C11*D11*E11
+3,"Sprint 1 – Database, Admin, dan Katalog Digicam",=SUM(C13:C16),,,
+,a. Menyiapkan Cloudflare Workers dan skema database D1,3,15000,1,=C13*D13*E13
+,"b. Mengembangkan dashboard admin: login, produk, harga, stok, dan publikasi",4,15000,1,=C14*D14*E14
+,c. Membuat katalog publik yang membaca produk terbit dari D1,2,15000,1,=C15*D15*E15
+,d. Menguji admin → D1 → katalog; Sprint Review dan Retrospective,1,15000,1,=C16*D16*E16
+4,"Sprint 2 – Pencarian, Detail, dan Galeri Digicam",=SUM(C18:C21),,,
+,a. Mengembangkan pencarian dan filter,1,15000,1,=C18*D18*E18
+,"b. Menampilkan detail unit: cover, 4 foto kondisi, dan 1–6 hasil jepretan",1,15000,1,=C19*D19*E19
+,"c. Menyiapkan upload foto R2, validasi file, dan pengujian tampilan responsif",0.5,15000,1,=C20*D20*E20
+,d. Menguji detail/galeri; Sprint Review dan Retrospective,0.5,15000,1,=C21*D21*E21
+5,"Sprint 3 – Checkout, Email Receipt, dan Informasi Rental",=SUM(C23:C26),,,
+,a. Menerapkan validasi checkout dan tarif pengiriman Biteship,4,18000,1,=C23*D23*E23
+,b. Mengintegrasikan Midtrans dan verifikasi status pembayaran di server,3,18000,1,=C24*D24*E24
+,c. Mengirim receipt melalui Resend setelah pembayaran verified; tautan WhatsApp berisi Order ID,2,18000,1,=C25*D25*E25
+,d. Menyediakan informasi rental (tanpa reservasi otomatis); uji alur dan review sprint,1,18000,1,=C26*D26*E26
+6,Sprint 4 – Pengujian dan Penyempurnaan Produk,=SUM(C28:C31),,,
+,"a. Melakukan uji fungsional, nonfungsional, dan end-to-end",2,10000,1,=C28*D28*E28
+,"b. Menangani temuan keamanan, status receipt, dan risiko double-sell sebelum Production",1,10000,1,=C29*D29*E29
+,c. Menguji deployment HTTPS dan akses admin dari iPhone jika prasyarat tersedia,1,10000,1,=C30*D30*E30
+,"d. Memverifikasi terhadap SRS, menyusun dokumentasi, Review dan Retrospective",1,10000,1,=C31*D31*E31
+,Jumlah hari,=C2+C7+C12+C17+C22+C27,,,
+,Subtotal kegiatan,,,,=SUM(F2:F31)
+,Lain-lain,,,,
+,Domain dan layanan cloud/email,,,,100000
+,Internet dan testing perangkat,,,,75000
+,Dokumentasi dan presentasi,,,,50000
+,Dana cadangan risiko,,,,25000
+,Total,,,,=F33+SUM(F35:F38)
+,Keuntungan 10%,,,,=F39*10%
+,Pajak 10%,,,,=F39*10%
+,Total Biaya,,,,=F39+F40+F41

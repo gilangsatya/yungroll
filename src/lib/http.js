@@ -6,9 +6,9 @@ import {fail} from '../core.js';
 
 // Header standar semua balasan JSON: tidak di-cache dan tidak boleh ditebak tipenya.
 const JSON_HEADERS={'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff','referrer-policy':'no-referrer'};
-// CSP: halaman publik/admin tanpa 'unsafe-inline'; checkout hanya dilonggarkan untuk Midtrans Snap Sandbox + Turnstile. PAGE_CSP disalin ke public/_headers (dijaga tests/security.test.js).
+// CSP: halaman publik/admin tanpa 'unsafe-inline'; checkout hanya dilonggarkan untuk Midtrans Snap (Sandbox dan Production) + Turnstile. PAGE_CSP disalin ke public/_headers (dijaga tests/security.test.js).
 export const PAGE_CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
-export const CHECKOUT_CSP="default-src 'self'; script-src 'self' https://app.sandbox.midtrans.com https://api.sandbox.midtrans.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://app.sandbox.midtrans.com; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://app.sandbox.midtrans.com https://api.sandbox.midtrans.com; frame-src https://app.sandbox.midtrans.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+export const CHECKOUT_CSP="default-src 'self'; script-src 'self' https://app.sandbox.midtrans.com https://api.sandbox.midtrans.com https://app.midtrans.com https://api.midtrans.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://app.sandbox.midtrans.com https://app.midtrans.com; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://app.sandbox.midtrans.com https://api.sandbox.midtrans.com https://app.midtrans.com https://api.midtrans.com; frame-src https://app.sandbox.midtrans.com https://app.midtrans.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 // CSP paling ketat untuk balasan API: tidak boleh memuat apa pun.
 export const API_CSP="default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 // Batas atas ukuran body JSON (64 KiB) untuk semua pemanggil readJSON.

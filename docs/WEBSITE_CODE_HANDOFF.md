@@ -118,3 +118,11 @@ dan konfigurasi secrets. - Domain/DNS/HTTPS, pengujian mobile termasuk
 iPhone, backup dan pemulihan. - Biteship live, Resend sender domain
 verified, receipt delivery, dan test alur gagal/retry. -
 Inventaris/foto/harga/kondisi asli dan kebijakan jual/rental yang benar.
+
+## Mengaktifkan Midtrans Production (4 Nov 2026)
+Bawaan kode tetap **Sandbox**. Production hanya aktif di server online bila semua langkah ini dilakukan pemilik:
+1. Pasang rahasia di Cloudflare (bukan di repo): `MIDTRANS_SERVER_KEY` (`Mid-server-...`) dan `MIDTRANS_CLIENT_KEY` (`Mid-client-...`), dan variabel `MIDTRANS_ENV=production`. Pastikan `ENABLE_TEST_PAYMENT=true` agar checkout aktif.
+2. Dashboard Midtrans Production: isi Payment Notification URL `https://<alamat-website>/api/midtrans/notification` (tes harus HTTP 200).
+3. Server lokal tetap memakai kunci Sandbox (`SB-Mid-`) agar tidak ada uang sungguhan saat uji lokal. Kunci tidak cocok dengan lingkungan ditolak 503.
+4. Uji satu transaksi nyata kecil (unit uji Rp10.000, lalu arsipkan). Tes otomatis memakai tiruan dan tidak membuktikan Production.
+5. Kunci stok: order pending/lunas menahan unit; masa tahan 15 menit (`HOLD_MINUTES` di `src/integrations/midtrans.js`), transaksi Snap kedaluwarsa sama.

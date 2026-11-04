@@ -19,7 +19,7 @@ export default {
     const data='window.YR_PRODUCTS = '+JSON.stringify(p).replace(/</g,'\\u003c')+';\nwindow.YR_RENTALS = '+JSON.stringify(rentals).replace(/</g,'\\u003c')+';\n'+'window.YR_WA = '+JSON.stringify(validWANumber(env.YUNGROLL_WA_NUMBER)?String(env.YUNGROLL_WA_NUMBER):'')+';\n'+await quizDataJs(env);
     return security(new Response(data,{headers:{'content-type':'text/javascript; charset=utf-8','cache-control':'no-store'}}));
    }
-   if(path==='/admin.html'){
+   if(path==='/admin.html'||path==='/admin'){
     if(!await adminSession(req,env))return security(Response.redirect(url.origin+'/admin-login.html',302),PAGE_CSP,true);
     return security(await env.ASSETS.fetch(req),PAGE_CSP,true);
    }
