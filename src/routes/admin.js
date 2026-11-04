@@ -55,7 +55,7 @@ export async function adminRoutes(req,env,path){
  }
  const m=path.match(/^\/api\/admin\/products\/([\w-]{1,90})$/);
  if(m&&req.method==='PATCH'){const prior=await getProduct(env,m[1]);if(!prior)throw err('Kamera tidak ditemukan.',404);const p=validateProduct({...prior,...await readJSON(req)},prior);await validatePhotoRefs(env,p);return json({success:true,product:await updateProduct(env,p)});}
- if(m&&req.method==='DELETE'){await env.DB.prepare('UPDATE cameras SET published=0,updated_at=? WHERE id=?').bind(now(),m[1]).run();return json({success:true});}
+ if(m&&req.method==='DELETE'){if(!await getProduct(env,m[1]))throw err('Kamera tidak ditemukan.',404);await env.DB.prepare('DELETE FROM cameras WHERE id=?').bind(m[1]).run();return json({success:true});}
  if(path==='/api/admin/upload'&&req.method==='POST'){
   await limit(req,env,'admin-upload',25,60_000);
   const type=(req.headers.get('content-type')||'').split(';')[0].toLowerCase();if(!types[type])throw err('Unggah JPG/PNG/WebP. Konversi HEIC menjadi JPEG. ',415);

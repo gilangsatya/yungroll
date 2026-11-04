@@ -9,7 +9,7 @@ class DB {
   bind(...values){args.push(...values);return this;},
   async all(){if(sql.includes('FROM cameras'))return {results:db.cameras.filter(x=>!sql.includes('WHERE published=1')||x.published)};if(sql.includes('FROM orders'))return{results:[]};throw Error('Unexpected SQL all: '+sql);},
   async first(){if(sql.includes('FROM admin_sessions')){const s=db.sessions.get(args[0]);return s&&s.expires_at>args[1]?s:null;}if(sql.includes('SELECT cnt FROM rate_limits'))return {cnt:db.limits.get(args[0])||0};if(sql.includes('FROM cameras'))return db.cameras.find(x=>x.id===args[0])||null;throw Error('Unexpected SQL first: '+sql);},
-  async run(){if(sql.includes('INSERT INTO rate_limits')){db.limits.set(args[0],(db.limits.get(args[0])||0)+1);return{meta:{changes:1}};}if(sql.includes('DELETE FROM admin_sessions')){if(args.length===1)db.sessions.delete(args[0]);return{meta:{changes:1}};}if(sql.includes('INSERT INTO admin_sessions')){db.sessions.set(args[0],{id:args[0],csrf:args[1],expires_at:args[2]});return{meta:{changes:1}};}if(sql.startsWith('UPDATE cameras SET brand=')){const p=db.cameras.find(x=>x.id===args[7]);if(p){Object.assign(p,{brand:args[0],model:args[1],price:args[2],status:args[3],published:args[4],data_json:args[5],updated_at:args[6]});return{meta:{changes:1}};}return{meta:{changes:0}};}throw Error('Unexpected SQL run: '+sql);}
+  async run(){if(sql.includes('INSERT INTO rate_limits')){db.limits.set(args[0],(db.limits.get(args[0])||0)+1);return{meta:{changes:1}};}if(sql.includes('DELETE FROM admin_sessions')){if(args.length===1)db.sessions.delete(args[0]);return{meta:{changes:1}};}if(sql.includes('INSERT INTO admin_sessions')){db.sessions.set(args[0],{id:args[0],csrf:args[1],expires_at:args[2]});return{meta:{changes:1}};}if(sql.startsWith('UPDATE cameras SET brand=')){const p=db.cameras.find(x=>x.id===args[7]);if(p){Object.assign(p,{brand:args[0],model:args[1],price:args[2],status:args[3],published:args[4],data_json:args[5],updated_at:args[6]});return{meta:{changes:1}};}return{meta:{changes:0}};}if(sql==='DELETE FROM cameras WHERE id=?'){const before=db.cameras.length;db.cameras=db.cameras.filter(x=>x.id!==args[0]);return{meta:{changes:before-db.cameras.length}};}throw Error('Unexpected SQL run: '+sql);}
  };}
 }
 const ctx={waitUntil(){}};
@@ -40,6 +40,17 @@ test('alur lengkap: login 10 karakter lokal -> terbitkan demo dengan CSRF -> tam
  assert.match(await response.text(),/PowerShot A620/);
 });
 
+test('hapus permanen kamera: 404 untuk id tidak ada, 200 menghapus sungguhan dari daftar admin',async()=>{
+ const e=env();
+ const login=await worker.fetch(post('/api/admin/login',{password:'UnikTest-10'}),e,ctx);
+ const csrf=(await login.json()).csrf,cookie=login.headers.get('set-cookie').split(';')[0];
+ const missing=await worker.fetch(new Request(base+'/api/admin/products/tidak-ada',{method:'DELETE',headers:{cookie,origin:base,'x-admin-csrf':csrf}}),e,ctx);
+ assert.equal(missing.status,404);
+ const del=await worker.fetch(new Request(base+'/api/admin/products/a620-silver-01',{method:'DELETE',headers:{cookie,origin:base,'x-admin-csrf':csrf}}),e,ctx);
+ assert.equal(del.status,200);
+ const after=await worker.fetch(get('/api/admin/products',{cookie}),e,ctx);
+ assert.equal((await after.json()).products.length,0,'kamera benar-benar hilang, bukan sekadar di-unpublish');
+});
 test('sesi tidak valid menghasilkan 401 tanpa membocorkan daftar admin',async()=>{
  const e=env();const response=await worker.fetch(get('/api/admin/products'),e,ctx);
  assert.equal(response.status,401);assert.match((await response.json()).error,/Sesi habis/);
