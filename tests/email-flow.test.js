@@ -70,10 +70,14 @@ test('email test: hanya dikirim setelah validasi alamat, provider menerima test 
  }finally{globalThis.fetch=original;}
 });
 
-test('email test tidak aktif di domain produksi walaupun login sah',async()=>{
+test('email test tetap jalan di domain produksi selama login dan CSRF sah (bukan khusus lokal)',async()=>{
  const domain='https://yungroll.com',e=makeEnv(),s=await login(e,domain);
- const r=await worker.fetch(request('/api/admin/email/test',{email:'penerima@example.com',confirmEmail:'penerima@example.com'},s,domain),e,ctx);
- assert.equal(r.status,403);
+ const original=globalThis.fetch;
+ try{
+  globalThis.fetch=async()=>new Response(JSON.stringify({id:'resend-test-provider-id'}),{status:200,headers:{'content-type':'application/json'}});
+  const r=await worker.fetch(request('/api/admin/email/test',{email:'penerima@example.com',confirmEmail:'penerima@example.com'},s,domain),e,ctx);
+  assert.equal(r.status,200);assert.equal((await r.json()).status,'accepted');
+ }finally{globalThis.fetch=original;}
 });
 
 test('email receipt dan uji mengikuti gaya "Flash Diary": kartu putih di latar kertas, titik REC oranye, judul serif, tombol oranye, tanpa gradient/blur/bayangan',()=>{

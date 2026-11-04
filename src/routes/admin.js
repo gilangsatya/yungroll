@@ -68,7 +68,6 @@ export async function adminRoutes(req,env,path){
   const c=emailConfig(env);return json({success:true,ready:c.ready,enabled:c.enabled,missing:c.missing,sender:typeof env.RECEIPT_FROM==='string'?env.RECEIPT_FROM:'(belum diisi)',senderTestMode:String(env.RECEIPT_FROM||'').includes('onboarding@resend.dev'),note:'Email perlu domain pengirim yang terverifikasi di Resend untuk kirim ke pembeli. Test sender Resend hanya untuk pengujian akun sendiri. Tidak ada API key dikirim ke browser.'});
  }
  if(path==='/api/admin/email/test'&&req.method==='POST'){
-  if(!isLocal(req))throw err('Email contoh dari admin hanya tersedia untuk testing lokal.',403);
   await limit(req,env,'admin-test-email',3,60*60*1000);
   const c=emailConfig(env);if(!c.ready)throw err('Email belum siap. Periksa: '+c.missing.join(', '),503);
   const b=await readJSON(req);const email=String(b.email||'').trim().toLowerCase();const confirm=String(b.confirmEmail||'').trim().toLowerCase();
