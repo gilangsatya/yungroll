@@ -9,7 +9,8 @@ test('editor hanya menampilkan bidang produk yang dipakai YUNGROLL',()=>{
  for(const name of ['category','memory','mp','lcd'])assert.doesNotMatch(html,new RegExp(`name="${name}"`));
 });
 test('batas foto 4 MB dan preview lokal tersedia untuk file yang dipilih',()=>{
- assert.match(js,/4\*1024\*1024/);assert.match(js,/URL\.createObjectURL/);assert.match(js,/Preview foto utama siap/);assert.match(js,/data-condition-preview/);assert.match(js,/menunggu disimpan/);
+ assert.match(js,/4\*1024\*1024/);assert.match(js,/URL\.createObjectURL/);assert.match(js,/Preview foto utama siap/);assert.match(js,/conditionPhotoInput/);assert.match(js,/menunggu disimpan/);
+ assert.match(html,/id="conditionPhotoInput"[^>]*multiple/,'foto kondisi bisa pilih beberapa sekaligus');
  assert.match(html,/maks\. 4 MB|Maksimal 4 MB|Maksimal 4 MB per foto/i);
 });
 test('halaman detail tidak lagi menampilkan spesifikasi kategori, resolusi, LCD, dan memory card',()=>{
