@@ -8,7 +8,8 @@ import { recommend } from './quiz-logic.js';
 const cfg = window.YR_QUIZ || defaults;
 const T = { ...defaults.texts, ...(cfg.texts || {}) };
 const products = window.YR_PRODUCTS || [];
-const rupiah = (n) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
+const rupiah = (n) =>
+  new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
 const assetUrl = (name) => 'assets/' + encodeURIComponent(name).replace(/%2F/gi, '/');
 const shell = () => [...document.querySelectorAll('body > header, body > main, body > footer')];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -35,7 +36,10 @@ function close() {
   const leaving = root;
   root = null;
   // Lembar meluncur ke atas dulu (CSS .is-leaving), lalu dilepas; reduced motion: langsung.
-  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) { leaving.classList.add('is-leaving'); setTimeout(() => leaving.remove(), 850); } else leaving.remove();
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    leaving.classList.add('is-leaving');
+    setTimeout(() => leaving.remove(), 850);
+  } else leaving.remove();
   document.documentElement.classList.remove('quiz-open');
   shell().forEach((n) => n.removeAttribute('inert'));
   (opener || document.querySelector('#heroTitle'))?.focus?.({ preventScroll: true });
@@ -88,7 +92,9 @@ function open(from) {
     const { wrap, h } = head(T.pickTitle, T.pickHint);
     const grid = el('div', 'quiz-photos');
     const sync = () => {
-      grid.querySelectorAll('.quiz-photo').forEach((x) => { x.disabled = picked.size >= MAX_PICK && x.getAttribute('aria-pressed') !== 'true'; });
+      grid.querySelectorAll('.quiz-photo').forEach((x) => {
+        x.disabled = picked.size >= MAX_PICK && x.getAttribute('aria-pressed') !== 'true';
+      });
       next.disabled = picked.size === 0;
     };
     (cfg.photos || []).forEach((ph, i) => {
@@ -148,7 +154,10 @@ function open(from) {
       });
       body.append(list);
     }
-    if (cfg.demo) body.append(el('p', 'quiz-note', 'Pemetaan foto ke kamera masih contoh, belum klaim karakter kamera sebenarnya.'));
+    if (cfg.demo)
+      body.append(
+        el('p', 'quiz-note', 'Pemetaan foto ke kamera masih contoh, belum klaim karakter kamera sebenarnya.')
+      );
     /* Setelah rekomendasi cukup menutup kuis: pengunjung tetap di halaman tempat ia membukanya. Katalog tersedia lewat tautan. */
     const all = el('a', 'quiz-all v3-link', 'See all cameras');
     all.href = 'shop.html';
@@ -157,11 +166,16 @@ function open(from) {
     h.focus({ preventScroll: true });
   }
 
-  root.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
   stepPick();
 }
 
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[data-quiz-open]');
-  if (t) { e.preventDefault(); open(t); }
+  if (t) {
+    e.preventDefault();
+    open(t);
+  }
 });

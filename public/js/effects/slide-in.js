@@ -3,13 +3,16 @@ import { $$, motionOk } from './core.js';
 
 const GROUPS = '.home-catalog-grid, .rental-grid, .gallery-wall, .sample-grid, .condition-grid';
 if (motionOk() && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      if (!e.isIntersecting) continue;
-      e.target.classList.add('is-in');
-      io.unobserve(e.target);
-    }
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      }
+    },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }
+  );
   $$(GROUPS).forEach((group) => {
     const kids = [...group.children].filter((k) => k.getBoundingClientRect().width > 0);
     if (!kids.length) return;

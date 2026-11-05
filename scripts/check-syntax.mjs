@@ -16,7 +16,9 @@ function jsFiles(dir) {
 }
 
 const files = FOLDERS.flatMap(jsFiles).sort();
-const failed = files.filter((file) => spawnSync(process.execPath, ['--check', file], { stdio: 'inherit' }).status !== 0);
+const failed = files.filter(
+  (file) => spawnSync(process.execPath, ['--check', file], { stdio: 'inherit' }).status !== 0
+);
 
 console.log(`Sintaks diperiksa: ${files.length} berkas, gagal: ${failed.length}`);
 if (failed.length) {

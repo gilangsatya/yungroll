@@ -7,7 +7,7 @@ export const HERO_CATEGORIES = {
   potret: f(19, 17, 15, 21, 7, 16),
   kucing: f(23, 12),
   makanan: f(24, 14, 11),
-  suasana: f(22, 3, 5),
+  suasana: f(22, 3, 5)
 };
 
 function shuffle(list, rand) {

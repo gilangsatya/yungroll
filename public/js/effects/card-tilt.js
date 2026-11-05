@@ -27,19 +27,31 @@ if (motionOk() && finePointer.matches) {
     }
     return s;
   };
-  const release = (el) => { const s = stateOf(el); s.tx = 0; s.ty = 0; schedule(s.run); };
-  document.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch') return;
-    const el = e.target instanceof Element ? e.target.closest(selector) : null;
-    if (current && current !== el) release(current);
-    current = el;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
+  const release = (el) => {
     const s = stateOf(el);
-    s.tx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
-    s.ty = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
-    el.classList.add('is-tilting');
+    s.tx = 0;
+    s.ty = 0;
     schedule(s.run);
-  }, { passive: true });
-  root.addEventListener('pointerleave', () => { if (current) release(current); current = null; });
+  };
+  document.addEventListener(
+    'pointermove',
+    (e) => {
+      if (e.pointerType === 'touch') return;
+      const el = e.target instanceof Element ? e.target.closest(selector) : null;
+      if (current && current !== el) release(current);
+      current = el;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const s = stateOf(el);
+      s.tx = clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+      s.ty = clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+      el.classList.add('is-tilting');
+      schedule(s.run);
+    },
+    { passive: true }
+  );
+  root.addEventListener('pointerleave', () => {
+    if (current) release(current);
+    current = null;
+  });
 }

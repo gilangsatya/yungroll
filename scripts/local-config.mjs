@@ -26,20 +26,30 @@ if (mode === 'check') {
   const found = body.match(/^\s*ADMIN_PASSWORD=(.*)\r?$/m);
   const password = found?.[1]?.trim() ?? '';
   if (password.length < 10 || /^(ISI_|GANTI_|PASSWORD_|ADMIN_PASSWORD|CHANGE_ME|YOUR_)/i.test(password)) {
-    console.error('BELUM SIAP: isi ADMIN_PASSWORD unik (minimal 10 karakter (khusus lokal)) di .dev.vars, bukan .dev.vars.example.');
+    console.error(
+      'BELUM SIAP: isi ADMIN_PASSWORD unik (minimal 10 karakter (khusus lokal)) di .dev.vars, bukan .dev.vars.example.'
+    );
     process.exit(1);
   }
-  if (/^\s*(BITESHIP_API_KEY|MIDTRANS_SERVER_KEY|MIDTRANS_CLIENT_KEY|RESEND_API_KEY)\s*=.*(ISI_|GANTI_|YOUR_)/mi.test(body)) {
+  if (
+    /^\s*(BITESHIP_API_KEY|MIDTRANS_SERVER_KEY|MIDTRANS_CLIENT_KEY|RESEND_API_KEY)\s*=.*(ISI_|GANTI_|YOUR_)/im.test(
+      body
+    )
+  ) {
     console.log('CATATAN: masih ada placeholder API. Admin dapat dites; payment/email belum dikonfigurasi.');
   }
-  const enabled = /^\s*ENABLE_SANDBOX_EMAIL=true\s*$/mi.test(body);
-  const resend = /^\s*RESEND_API_KEY=re_[A-Za-z0-9_-]{10,}\s*$/mi.test(body);
-  const wa = /^\s*YUNGROLL_WA_NUMBER=62[0-9]{9,13}\s*$/mi.test(body);
-  const sender = /^\s*RECEIPT_FROM=.+<[^<> ]+@[^<> ]+>\s*$/mi.test(body);
+  const enabled = /^\s*ENABLE_SANDBOX_EMAIL=true\s*$/im.test(body);
+  const resend = /^\s*RESEND_API_KEY=re_[A-Za-z0-9_-]{10,}\s*$/im.test(body);
+  const wa = /^\s*YUNGROLL_WA_NUMBER=62[0-9]{9,13}\s*$/im.test(body);
+  const sender = /^\s*RECEIPT_FROM=.+<[^<> ]+@[^<> ]+>\s*$/im.test(body);
   if (!enabled || !resend || !wa || !sender) {
-    console.log('INFO: email belum siap. Cek ENABLE_SANDBOX_EMAIL, RESEND_API_KEY, RECEIPT_FROM, YUNGROLL_WA_NUMBER di .dev.vars.');
+    console.log(
+      'INFO: email belum siap. Cek ENABLE_SANDBOX_EMAIL, RESEND_API_KEY, RECEIPT_FROM, YUNGROLL_WA_NUMBER di .dev.vars.'
+    );
   } else {
-    console.log('OK: konfigurasi email lokal terisi (belum membuktikan domain Resend verified / email terkirim).');
+    console.log(
+      'OK: konfigurasi email lokal terisi (belum membuktikan domain Resend verified / email terkirim).'
+    );
   }
   console.log('OK: password admin sudah terisi. Nilai rahasia tidak ditampilkan.');
   process.exit(0);

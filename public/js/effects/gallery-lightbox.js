@@ -8,7 +8,8 @@ const galleryBox = $('#galleryLightbox');
 if (wall && galleryBox?.showModal) {
   const boxImage = $('[data-gl-image]', galleryBox);
   const boxCount = $('[data-gl-count]', galleryBox);
-  let at = 0, opener = null;
+  let at = 0,
+    opener = null;
   const items = $$('.gallery-cell', wall).map((cell, i) => {
     const img = $('img', cell);
     const label = cell.dataset.label || `Foto ${i + 1}`;
@@ -27,25 +28,53 @@ if (wall && galleryBox?.showModal) {
     boxImage.alt = item.alt;
     boxCount.textContent = `${at + 1} / ${items.length}`;
   };
-  const step = (delta) => { at = (at + delta + items.length) % items.length; show(); };
-  function openAt(i) { at = i; opener = items[i].button; show(); galleryBox.showModal(); }
+  const step = (delta) => {
+    at = (at + delta + items.length) % items.length;
+    show();
+  };
+  function openAt(i) {
+    at = i;
+    opener = items[i].button;
+    show();
+    galleryBox.showModal();
+  }
   $('[data-gl-close]', galleryBox)?.addEventListener('click', () => galleryBox.close());
   $('[data-gl-next]', galleryBox)?.addEventListener('click', () => step(1));
   $('[data-gl-prev]', galleryBox)?.addEventListener('click', () => step(-1));
   galleryBox.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
-    if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      step(1);
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      step(-1);
+    }
   });
   // Klik di luar panel (backdrop) menutup lightbox.
   galleryBox.addEventListener('click', (e) => {
     const r = galleryBox.getBoundingClientRect();
-    if (e.target === galleryBox && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) galleryBox.close();
+    if (
+      e.target === galleryBox &&
+      (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+    )
+      galleryBox.close();
   });
   galleryBox.addEventListener('close', () => opener?.focus());
   let startX = 0;
-  galleryBox.addEventListener('touchstart', (e) => { startX = e.changedTouches[0].screenX; }, { passive: true });
-  galleryBox.addEventListener('touchend', (e) => {
-    const dx = e.changedTouches[0].screenX - startX;
-    if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
-  }, { passive: true });
+  galleryBox.addEventListener(
+    'touchstart',
+    (e) => {
+      startX = e.changedTouches[0].screenX;
+    },
+    { passive: true }
+  );
+  galleryBox.addEventListener(
+    'touchend',
+    (e) => {
+      const dx = e.changedTouches[0].screenX - startX;
+      if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
+    },
+    { passive: true }
+  );
 }

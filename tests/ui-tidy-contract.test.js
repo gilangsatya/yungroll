@@ -15,9 +15,21 @@ test('public HTML buttons have explicit type and hero markup has no invalid img 
 });
 
 test('mobile navigation exposes its control relationship', () => {
-  for (const name of ['index.html', 'shop.html', 'rent.html', 'gallery.html', 'guide.html', 'camera.html', 'checkout.html']) {
+  for (const name of [
+    'index.html',
+    'shop.html',
+    'rent.html',
+    'gallery.html',
+    'guide.html',
+    'camera.html',
+    'checkout.html'
+  ]) {
     const html = readPublic(name);
-    assert.match(html, /aria-controls="mainNav"[^>]*data-mobile-toggle=""/, `${name}: mobile menu needs aria-controls`);
+    assert.match(
+      html,
+      /aria-controls="mainNav"[^>]*data-mobile-toggle=""/,
+      `${name}: mobile menu needs aria-controls`
+    );
   }
 });
 
@@ -37,8 +49,18 @@ test('rental UI does not imply a simulated booking calendar', () => {
 // Tes lama (wajib ada kalimat demo) diganti penjaga struktur: teks harus berada di dalam <p>, bukan terselip atau kosong.
 test('teks galeri dan detail buatan pemilik berada di dalam paragraf (tidak terselip atau kosong)', () => {
   const gallery = readPublic('gallery.html');
-  assert.match(gallery, /<h1 class="v3-h1" id="pageTitle">Small camera for every moments<\/h1><p class="v3-lead">get your best moment and result with only one small camera<\/p>/);
+  assert.match(
+    gallery,
+    /<h1 class="v3-h1" id="pageTitle">Small camera for every moments<\/h1><p class="v3-lead">get your best moment and result with only one small camera<\/p>/
+  );
   const camera = readPublic('camera.html');
-  assert.match(camera, /id="sampleTitle">Results\.<\/h2><\/div><p>Hasil tone warna foto yang warm \/ cold bisa di sesuaikan di white balance settings<\/p>/);
-  for (const [name, html] of [['gallery.html', gallery], ['camera.html', camera]]) assert.doesNotMatch(html, /<p[^>]*><\/p>/, `${name}: paragraf kosong`);
+  assert.match(
+    camera,
+    /id="sampleTitle">Results\.<\/h2><\/div><p>Hasil tone warna foto yang warm \/ cold bisa di sesuaikan di white balance settings<\/p>/
+  );
+  for (const [name, html] of [
+    ['gallery.html', gallery],
+    ['camera.html', camera]
+  ])
+    assert.doesNotMatch(html, /<p[^>]*><\/p>/, `${name}: paragraf kosong`);
 });

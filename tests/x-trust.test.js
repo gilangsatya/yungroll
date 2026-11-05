@@ -6,14 +6,33 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL('../public/' + p, import.meta.url), 'utf8');
-const pages = ['index.html', 'shop.html', 'camera.html', 'checkout.html', 'rent.html', 'gallery.html', 'guide.html', 'orders.html'];
+const pages = [
+  'index.html',
+  'shop.html',
+  'camera.html',
+  'checkout.html',
+  'rent.html',
+  'gallery.html',
+  'guide.html',
+  'orders.html'
+];
 const X = 'https://x.com/_yungroll';
 
 test('ikon X ada di navbar semua halaman publik dan footer tidak lagi memuatnya', () => {
   for (const p of pages) {
-    const html = read(p), nav = html.match(/<header class="navbar" id="siteTop">([^]*?)<\/header>/)?.[1] || '';
-    assert.match(nav, new RegExp(`<a aria-label="[^"]+" class="nav-social" href="${X}" rel="noopener noreferrer" target="_blank">`), `${p}: ikon X di navbar`);
-    assert.ok(nav.indexOf('nav-social') < nav.indexOf('data-search-open'), `${p}: ikon X sebelum tombol cari`);
+    const html = read(p),
+      nav = html.match(/<header class="navbar" id="siteTop">([^]*?)<\/header>/)?.[1] || '';
+    assert.match(
+      nav,
+      new RegExp(
+        `<a aria-label="[^"]+" class="nav-social" href="${X}" rel="noopener noreferrer" target="_blank">`
+      ),
+      `${p}: ikon X di navbar`
+    );
+    assert.ok(
+      nav.indexOf('nav-social') < nav.indexOf('data-search-open'),
+      `${p}: ikon X sebelum tombol cari`
+    );
     const footer = html.match(/<footer[^]*?<\/footer>/)?.[0] || '';
     assert.ok(!footer.includes('x.com'), `${p}: footer tanpa tautan X`);
   }
@@ -26,13 +45,20 @@ test('beranda: bagian kepercayaan X selalu tampil (tidak tersembunyi), tautan di
   assert.match(trust, /Sudah dipercaya pembeli di X/);
   const reviews = html.match(/<section aria-labelledby="reviewsTitle"[^]*?<\/section>/)?.[0] || '';
   assert.ok(reviews.includes(X), 'tautan rekam jejak di bagian ulasan');
-  assert.ok(html.indexOf('id="xTrust"') < html.indexOf('id="reviews"'), 'kepercayaan X berdampingan sebelum ulasan');
-  for (const a of html.matchAll(new RegExp(`<a[^>]*href="${X}"[^>]*>`, 'g'))) assert.match(a[0], /rel="noopener noreferrer"/), assert.match(a[0], /target="_blank"/);
+  assert.ok(
+    html.indexOf('id="xTrust"') < html.indexOf('id="reviews"'),
+    'kepercayaan X berdampingan sebelum ulasan'
+  );
+  for (const a of html.matchAll(new RegExp(`<a[^>]*href="${X}"[^>]*>`, 'g')))
+    assert.match(a[0], /rel="noopener noreferrer"/), assert.match(a[0], /target="_blank"/);
 });
 
 test('checkout: baris rekam jejak X berupa elemen terpisah dari #payHint (yang teksnya diganti JS), dengan tautan aman', () => {
   const html = read('checkout.html');
-  assert.match(html, /<p class="checkout-hint x-trust-note">Ragu sebelum membayar\? <a href="https:\/\/x\.com\/_yungroll" rel="noopener noreferrer" target="_blank">/);
+  assert.match(
+    html,
+    /<p class="checkout-hint x-trust-note">Ragu sebelum membayar\? <a href="https:\/\/x\.com\/_yungroll" rel="noopener noreferrer" target="_blank">/
+  );
   const hint = html.match(/<p class="checkout-hint" id="payHint"[^>]*>[^<]*<\/p>/)?.[0] || '';
   assert.ok(hint && !hint.includes('x.com'), 'payHint tidak memuat tautan (akan tertimpa JS)');
 });

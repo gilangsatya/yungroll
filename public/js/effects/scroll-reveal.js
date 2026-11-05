@@ -6,22 +6,33 @@ import { $$, motionOk } from './core.js';
    dan konten tetap terlihat bila JS gagal. */
 const revealItems = [...$$('[data-reveal]')];
 /* Semua seksi: kepala dan blok isi muncul berurutan; grid kartu muncul per kartu. */
-$$('main .v3-section .content-wrap > *, .v3-matte-stage').forEach((el) => { if (!el.hasAttribute('data-reveal')) { el.setAttribute('data-reveal', ''); revealItems.push(el); } });
+$$('main .v3-section .content-wrap > *, .v3-matte-stage').forEach((el) => {
+  if (!el.hasAttribute('data-reveal')) {
+    el.setAttribute('data-reveal', '');
+    revealItems.push(el);
+  }
+});
 $$('[data-reveal-group]:not(.rental-grid):not(.gallery-wall)').forEach((group) => {
-  [...group.children].forEach((child) => { child.setAttribute('data-reveal', ''); revealItems.push(child); });
+  [...group.children].forEach((child) => {
+    child.setAttribute('data-reveal', '');
+    revealItems.push(child);
+  });
 });
 if (motionOk() && 'IntersectionObserver' in window) {
-  const observer = new IntersectionObserver((entries) => {
-    let order = 0;
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      const el = entry.target;
-      el.style.setProperty('--reveal-delay', `${Math.min(order++, 8) * 60}ms`);
-      el.classList.remove('is-pending');
-      el.addEventListener('transitionend', () => el.style.removeProperty('--reveal-delay'), { once: true });
-      observer.unobserve(el);
-    }
-  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.01 });
+  const observer = new IntersectionObserver(
+    (entries) => {
+      let order = 0;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const el = entry.target;
+        el.style.setProperty('--reveal-delay', `${Math.min(order++, 8) * 60}ms`);
+        el.classList.remove('is-pending');
+        el.addEventListener('transitionend', () => el.style.removeProperty('--reveal-delay'), { once: true });
+        observer.unobserve(el);
+      }
+    },
+    { rootMargin: '0px 0px -6% 0px', threshold: 0.01 }
+  );
   const fold = innerHeight * 0.94;
   new Set(revealItems).forEach((el) => {
     if (el.getBoundingClientRect().top < fold) return;

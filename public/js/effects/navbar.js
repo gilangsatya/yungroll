@@ -10,7 +10,10 @@ if (navbar) {
   let compact = null;
   const updateNav = () => {
     const next = window.scrollY > 40 && !menuOpen();
-    if (next !== compact) { compact = next; navbar.classList.toggle('is-compact', next); }
+    if (next !== compact) {
+      compact = next;
+      navbar.classList.toggle('is-compact', next);
+    }
     return false;
   };
   addEventListener('scroll', () => schedule(updateNav), { passive: true });
@@ -27,7 +30,9 @@ if (menuToggle && mainNav) {
     const open = menuOpen();
     root.classList.toggle('v3-menu-open', open);
     menuToggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
-    behind.forEach((el) => { el.inert = open; });
+    behind.forEach((el) => {
+      el.inert = open;
+    });
     if (open) navbar?.classList.remove('is-compact');
     if (open && !wasOpen) mainNav.querySelector('a')?.focus({ preventScroll: true });
     if (!open && wasOpen && mainNav.contains(document.activeElement)) menuToggle.focus();
@@ -35,5 +40,7 @@ if (menuToggle && mainNav) {
   };
   new MutationObserver(sync).observe(menuToggle, { attributes: true, attributeFilter: ['aria-expanded'] });
   // Bila layar melebar ke ukuran desktop saat menu terbuka, tutup menu.
-  matchMedia('(min-width: 960px)').addEventListener('change', (e) => { if (e.matches && menuOpen()) menuToggle.click(); });
+  matchMedia('(min-width: 960px)').addEventListener('change', (e) => {
+    if (e.matches && menuOpen()) menuToggle.click();
+  });
 }

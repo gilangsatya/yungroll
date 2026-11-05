@@ -8,16 +8,29 @@ const require = createRequire(import.meta.url);
 const sharp = require('sharp');
 const spec = JSON.parse(fs.readFileSync(new URL('./srs-spec.json', import.meta.url), 'utf8'));
 
-const W = 1050, HEAD = 46, FS = 17, LH = 21, GAP = 54;
+const W = 1050,
+  HEAD = 46,
+  FS = 17,
+  LH = 21,
+  GAP = 54;
 const COL = { A: { cx: 165, w: 250 }, S: { cx: 600, w: 230 }, T: { cx: 900, w: 210 } };
-const LANE_X = 330, CH_SA = 380, CH_AS = 430, MARGIN = 1032; // saluran vertikal untuk panah lintas lajur dan batas kanan untuk panah balik
+const LANE_X = 330,
+  CH_SA = 380,
+  CH_AS = 430,
+  MARGIN = 1032; // saluran vertikal untuk panah lintas lajur dan batas kanan untuk panah balik
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 // Memecah teks menjadi baris sesuai lebar kotak (perkiraan 9,2 px per huruf).
 function wrap(text, width) {
-  const max = Math.max(8, Math.floor(width / 9.2)), out = [];
+  const max = Math.max(8, Math.floor(width / 9.2)),
+    out = [];
   let cur = '';
-  for (const w of text.split(' ')) { if ((cur + ' ' + w).trim().length > max) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }
+  for (const w of text.split(' ')) {
+    if ((cur + ' ' + w).trim().length > max) {
+      out.push(cur);
+      cur = w;
+    } else cur = (cur + ' ' + w).trim();
+  }
   if (cur) out.push(cur);
   return out;
 }
@@ -29,23 +42,47 @@ function draw(f) {
   const nodes = {};
   const list = [{ id: 'st', col: 'A', type: 'start', row: 0 }];
   let row = 0;
-  raw.forEach(([id, col, text, pos, type]) => { if (pos === 'new') row++; list.push({ id, col, text, type: type || 'act', row }); });
+  raw.forEach(([id, col, text, pos, type]) => {
+    if (pos === 'new') row++;
+    list.push({ id, col, text, type: type || 'act', row });
+  });
   row++;
   list.push({ id: 'en', col: endcol || 'S', type: 'end', row });
   for (const n of list) {
     nodes[n.id] = n;
-    if (n.type === 'start' || n.type === 'end') { n.w = 30; n.h = 30; continue; }
+    if (n.type === 'start' || n.type === 'end') {
+      n.w = 30;
+      n.h = 30;
+      continue;
+    }
     const w = n.type === 'dec' ? 240 : COL[n.col].w;
     n.lines = wrap(n.text, n.type === 'dec' ? 150 : w - 22);
-    n.w = w; n.h = n.type === 'dec' ? Math.max(86, 40 + n.lines.length * LH) : Math.max(46, 20 + n.lines.length * LH);
+    n.w = w;
+    n.h = n.type === 'dec' ? Math.max(86, 40 + n.lines.length * LH) : Math.max(46, 20 + n.lines.length * LH);
   }
   // Tinggi baris = node tertinggi pada baris itu; posisi y dihitung kumulatif.
   const rowH = {};
-  list.forEach((n) => { rowH[n.row] = Math.max(rowH[n.row] || 0, n.h); });
-  let y = HEAD + 40; const rowY = {};
-  Object.keys(rowH).map(Number).sort((a, b) => a - b).forEach((r) => { rowY[r] = y + rowH[r] / 2; y += rowH[r] + GAP; });
+  list.forEach((n) => {
+    rowH[n.row] = Math.max(rowH[n.row] || 0, n.h);
+  });
+  let y = HEAD + 40;
+  const rowY = {};
+  Object.keys(rowH)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .forEach((r) => {
+      rowY[r] = y + rowH[r] / 2;
+      y += rowH[r] + GAP;
+    });
   const H = y - GAP + 50;
-  list.forEach((n) => { n.cx = COL[n.col].cx; n.cy = rowY[n.row]; n.l = n.cx - n.w / 2; n.r = n.cx + n.w / 2; n.t = n.cy - n.h / 2; n.b = n.cy + n.h / 2; });
+  list.forEach((n) => {
+    n.cx = COL[n.col].cx;
+    n.cy = rowY[n.row];
+    n.l = n.cx - n.w / 2;
+    n.r = n.cx + n.w / 2;
+    n.t = n.cy - n.h / 2;
+    n.b = n.cy + n.h / 2;
+  });
 
   let s = `<defs><marker id="ah" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1.5 L11 6 L1 10.5" fill="none" stroke="#000" stroke-width="1.5"/></marker></defs>`;
   s += `<rect width="${W}" height="${H}" fill="#fff"/>`;
@@ -60,44 +97,112 @@ function draw(f) {
   const path = (p, q, label) => {
     let pts;
     const sameRow = p.row === q.row;
-    if (sameRow) pts = q.cx > p.cx ? [[p.r, p.cy], [q.l, q.cy]] : [[p.l, p.cy], [q.r, q.cy]];
+    if (sameRow)
+      pts =
+        q.cx > p.cx
+          ? [
+              [p.r, p.cy],
+              [q.l, q.cy]
+            ]
+          : [
+              [p.l, p.cy],
+              [q.r, q.cy]
+            ];
     else if (q.row > p.row) {
-      if (p.col === q.col) pts = [[p.cx, p.b], [q.cx, q.t]];
-      else if (p.col === 'A' && q.col === 'S') pts = [[p.r, p.cy], [CH_AS, p.cy], [CH_AS, q.cy], [q.l, q.cy]];
-      else if (p.col === 'S' && q.col === 'A') { const gy = Math.max(p.b, rowY[p.row] + rowH[p.row] / 2) + 24; pts = [[p.cx, p.b], [p.cx, gy], [q.cx, gy], [q.cx, q.t]]; } // keluar dari bawah, lewat celah antar baris, masuk dari atas aktor
-      else if (p.col === 'T') { const k = (loopK[q.id] = (loopK[q.id] ?? -1) + 1); const mx = MARGIN - 6 - k * 12; pts = [[p.r, p.cy], [mx, p.cy], [mx, q.cy], [q.r, q.cy]]; }
-      else pts = [[p.cx, p.b], [p.cx, q.cy], [q.l, q.cy]];
-    } else { // panah balik ke atas: keluar dari sisi kanan node T, naik lewat batas kanan, masuk dari kanan target
-      const k = (loopK[p.id] = (loopK[p.id] ?? -1) + 1); const mx = MARGIN - 6 - k * 12;
-      pts = [[p.r, p.cy], [mx, p.cy], [mx, q.cy], [q.r, q.cy]];
+      if (p.col === q.col)
+        pts = [
+          [p.cx, p.b],
+          [q.cx, q.t]
+        ];
+      else if (p.col === 'A' && q.col === 'S')
+        pts = [
+          [p.r, p.cy],
+          [CH_AS, p.cy],
+          [CH_AS, q.cy],
+          [q.l, q.cy]
+        ];
+      else if (p.col === 'S' && q.col === 'A') {
+        const gy = Math.max(p.b, rowY[p.row] + rowH[p.row] / 2) + 24;
+        pts = [
+          [p.cx, p.b],
+          [p.cx, gy],
+          [q.cx, gy],
+          [q.cx, q.t]
+        ];
+      } // keluar dari bawah, lewat celah antar baris, masuk dari atas aktor
+      else if (p.col === 'T') {
+        const k = (loopK[q.id] = (loopK[q.id] ?? -1) + 1);
+        const mx = MARGIN - 6 - k * 12;
+        pts = [
+          [p.r, p.cy],
+          [mx, p.cy],
+          [mx, q.cy],
+          [q.r, q.cy]
+        ];
+      } else
+        pts = [
+          [p.cx, p.b],
+          [p.cx, q.cy],
+          [q.l, q.cy]
+        ];
+    } else {
+      // panah balik ke atas: keluar dari sisi kanan node T, naik lewat batas kanan, masuk dari kanan target
+      const k = (loopK[p.id] = (loopK[p.id] ?? -1) + 1);
+      const mx = MARGIN - 6 - k * 12;
+      pts = [
+        [p.r, p.cy],
+        [mx, p.cy],
+        [mx, q.cy],
+        [q.r, q.cy]
+      ];
     }
     // Endpoint decision/belah ketupat mengikuti sisi yang dituju (kiri/kanan/bawah).
     const d = pts.map((pt, i) => (i ? 'L' : 'M') + pt[0] + ' ' + pt[1]).join(' ');
     s += `<path d="${d}" fill="none" stroke="#000" stroke-width="1.6" marker-end="url(#ah)"/>`;
     if (label) {
-      const a = pts[0], b = pts[1];
+      const a = pts[0],
+        b = pts[1];
       const horiz = a[1] === b[1];
-      s += horiz ? `<text x="${(a[0] + b[0]) / 2}" y="${a[1] - 7}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15">[${label}]</text>`
+      s += horiz
+        ? `<text x="${(a[0] + b[0]) / 2}" y="${a[1] - 7}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="15">[${label}]</text>`
         : `<text x="${a[0] + 8}" y="${a[1] + 20}" text-anchor="start" font-family="Arial,Helvetica,sans-serif" font-size="15">[${label}]</text>`;
     }
   };
   // Penyesuaian titik keluar decision: panah ke bawah keluar dari titik bawah, ke samping dari titik kanan.
   edges.forEach(([a, b, label]) => {
-    const p = nodes[a], q = nodes[b];
-    if (p.type === 'dec' && q.row > p.row && p.col === q.col) { /* lurus ke bawah dari titik bawah */ }
+    const p = nodes[a],
+      q = nodes[b];
+    if (p.type === 'dec' && q.row > p.row && p.col === q.col) {
+      /* lurus ke bawah dari titik bawah */
+    }
     path(p, q, label);
   });
 
   // Node digambar setelah panah agar kepala panah tidak tertutup garis.
   for (const n of list) {
-    if (n.type === 'start') { s += `<circle cx="${n.cx}" cy="${n.cy}" r="15" fill="#000"/>`; continue; }
-    if (n.type === 'end') { s += `<circle cx="${n.cx}" cy="${n.cy}" r="15" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="${n.cx}" cy="${n.cy}" r="9" fill="#000"/>`; continue; }
-    if (n.type === 'dec') s += `<polygon points="${n.cx},${n.t} ${n.r},${n.cy} ${n.cx},${n.b} ${n.l},${n.cy}" fill="#fff" stroke="#000" stroke-width="1.6"/>`;
-    else s += `<rect x="${n.l}" y="${n.t}" width="${n.w}" height="${n.h}" rx="12" fill="#fff" stroke="#000" stroke-width="1.6"/>`;
+    if (n.type === 'start') {
+      s += `<circle cx="${n.cx}" cy="${n.cy}" r="15" fill="#000"/>`;
+      continue;
+    }
+    if (n.type === 'end') {
+      s += `<circle cx="${n.cx}" cy="${n.cy}" r="15" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="${n.cx}" cy="${n.cy}" r="9" fill="#000"/>`;
+      continue;
+    }
+    if (n.type === 'dec')
+      s += `<polygon points="${n.cx},${n.t} ${n.r},${n.cy} ${n.cx},${n.b} ${n.l},${n.cy}" fill="#fff" stroke="#000" stroke-width="1.6"/>`;
+    else
+      s += `<rect x="${n.l}" y="${n.t}" width="${n.w}" height="${n.h}" rx="12" fill="#fff" stroke="#000" stroke-width="1.6"/>`;
     const y0 = n.cy - ((n.lines.length - 1) * LH) / 2 + 6;
-    n.lines.forEach((ln, i) => (s += `<text x="${n.cx}" y="${y0 + i * LH}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="${FS}">${esc(ln)}</text>`));
+    n.lines.forEach(
+      (ln, i) =>
+        (s += `<text x="${n.cx}" y="${y0 + i * LH}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="${FS}">${esc(ln)}</text>`)
+    );
   }
-  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`, w: W, h: H };
+  return {
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${s}</svg>`,
+    w: W,
+    h: H
+  };
 }
 
 const out = process.argv[2] || 'docs/diagram/activity-baru';

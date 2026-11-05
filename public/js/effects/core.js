@@ -15,6 +15,9 @@ const loop = (time) => {
   for (const task of [...tasks]) if (!task(time)) tasks.delete(task);
   if (tasks.size) frame = requestAnimationFrame(loop);
 };
-export const schedule = (task) => { tasks.add(task); if (!frame) frame = requestAnimationFrame(loop); };
+export const schedule = (task) => {
+  tasks.add(task);
+  if (!frame) frame = requestAnimationFrame(loop);
+};
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const clamp = (v, min, max) => Math.min(max, Math.max(min, v));

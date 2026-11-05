@@ -31,21 +31,25 @@ if (detailMount) {
     bar.append(name, price, link);
     document.body.append(bar);
     root.classList.add('v3-has-buybar');
-    new IntersectionObserver(([e]) => bar.classList.toggle('is-shown', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(cta);
+    new IntersectionObserver(([e]) =>
+      bar.classList.toggle('is-shown', !e.isIntersecting && e.boundingClientRect.top < 0)
+    ).observe(cta);
   };
   const currentId = new URLSearchParams(location.search).get('id');
   const buildMore = () => {
     const mount = $('#moreUnits');
-    const list = (window.YR_PRODUCTS || []).filter(p => p.id !== currentId && p.status === 'Ready').slice(0, 6);
+    const list = (window.YR_PRODUCTS || [])
+      .filter((p) => p.id !== currentId && p.status === 'Ready')
+      .slice(0, 6);
     if (!mount || !list.length || mount.dataset.ready) return;
     mount.dataset.ready = '1';
     const track = $('.more-units-track', mount);
-    list.forEach(p => {
+    list.forEach((p) => {
       const a = document.createElement('a');
       a.href = 'camera.html?id=' + encodeURIComponent(p.id);
       a.className = 'more-unit';
       const img = document.createElement('img');
-      img.src = 'assets/' + encodeURIComponent(p.img || 'camera-fallback.svg').replace(/%2F/ig, '/');
+      img.src = 'assets/' + encodeURIComponent(p.img || 'camera-fallback.svg').replace(/%2F/gi, '/');
       img.alt = '';
       img.loading = 'lazy';
       const t = document.createElement('span');
@@ -59,6 +63,10 @@ if (detailMount) {
     });
     mount.hidden = false;
   };
-  new MutationObserver(() => { buildBar(); buildMore(); }).observe(detailMount, { childList: true });
-  buildBar(); buildMore();
+  new MutationObserver(() => {
+    buildBar();
+    buildMore();
+  }).observe(detailMount, { childList: true });
+  buildBar();
+  buildMore();
 }

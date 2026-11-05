@@ -10,20 +10,30 @@ if (carousel && row) {
   const toggle = $('[data-carousel-toggle]', carousel);
   let at = 0;
   // Posisi relatif terhadap foto aktif: center, next (kanan), prev (kiri), off (tersembunyi).
-  const render = () => slides.forEach((s, i) => {
-    const d = (i - at + n) % n;
-    const pos = d === 0 ? 'center' : d === 1 ? 'next' : d === n - 1 ? 'prev' : 'off';
-    s.dataset.pos = pos;
-    s.setAttribute('aria-hidden', String(pos !== 'center'));
-  });
+  const render = () =>
+    slides.forEach((s, i) => {
+      const d = (i - at + n) % n;
+      const pos = d === 0 ? 'center' : d === 1 ? 'next' : d === n - 1 ? 'prev' : 'off';
+      s.dataset.pos = pos;
+      s.setAttribute('aria-hidden', String(pos !== 'center'));
+    });
   render();
 
-  let userPaused = false, hovered = false, onScreen = false, timer = 0;
+  let userPaused = false,
+    hovered = false,
+    onScreen = false,
+    timer = 0;
   const autoplay = motionOk() && n > 1;
   const playing = () => autoplay && !userPaused && !hovered && onScreen && !document.hidden;
   function plan() {
     clearTimeout(timer);
-    timer = playing() ? setTimeout(() => { at = (at + 1) % n; render(); plan(); }, 2000) : 0;
+    timer = playing()
+      ? setTimeout(() => {
+          at = (at + 1) % n;
+          render();
+          plan();
+        }, 2000)
+      : 0;
   }
   if (autoplay && toggle) {
     toggle.hidden = false;
@@ -34,9 +44,24 @@ if (carousel && row) {
       plan();
     });
   }
-  row.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { hovered = true; plan(); } });
-  row.addEventListener('pointerleave', () => { hovered = false; plan(); });
+  row.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') {
+      hovered = true;
+      plan();
+    }
+  });
+  row.addEventListener('pointerleave', () => {
+    hovered = false;
+    plan();
+  });
   document.addEventListener('visibilitychange', plan);
-  if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; plan(); }, { threshold: 0.3 }).observe(row);
+  if ('IntersectionObserver' in window)
+    new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry.isIntersecting;
+        plan();
+      },
+      { threshold: 0.3 }
+    ).observe(row);
   plan();
 }
