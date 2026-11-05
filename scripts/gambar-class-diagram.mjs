@@ -1,4 +1,4 @@
-// Pakai: node scripts/gambar-class-diagram.mjs <awalan-berkas-keluaran>. Menggambar Class Diagram YGR-002 sesuai ketentuan dosen:
+// Pakai: node scripts/gambar-class-diagram.mjs <awalan-berkas-keluaran>. Menggambar Class Diagram YGR-002 sesuai ketentuan dosen (satu controller pusat, dependency tanpa angka, hanya Model dan Controller yang terhubung ke Database, tanpa relasi antar tabel):
 // satu class per file (nama class mengikuti nama file), controller memakai bentuk Interface (<<Interface>>), class lain memakai bentuk Class 5
 // tanpa teks stereotype, compartment kosong dihapus, panah dependency (putus-putus) dan relasi db (association, garis penuh) dengan multiplicity.
 import { createRequire } from 'node:module';
@@ -51,7 +51,7 @@ const form = box(
   30,
   30,
   680,
-  'FormAdminPanel',
+  'CameraForm',
   ['+state: object', '+MAX_PHOTO_BYTES: number', '+PHOTO_TYPES: Set'],
   [
     '+load()',
@@ -65,24 +65,37 @@ const form = box(
     '+submit(event)'
   ]
 );
+// Satu controller sebagai pusat seluruh aktivitas (rute API, admin, sesi, CSRF, batas percobaan, dan pemeriksaan isi foto).
 const routes = box(
   880,
   30,
-  680,
-  'AdminRoutes',
+  760,
+  'ApiRoutes',
   [],
-  ['+adminRoutes(req, env, path)', '+validImage(buffer, type)'],
+  [
+    '+api(req, env, ctx, path, url)',
+    '+adminRoutes(req, env, path)',
+    '+requireAdmin(req, env, write)',
+    '+requireSameOrigin(req)',
+    '+limit(req, env, key, max, ms)',
+    '+validImage(buffer, type)'
+  ],
   true
 );
-const ROW = 740;
-const core = box(30, ROW, 400, 'Core', [], ['+validateProduct(body, prior)']);
-const auth = box(490, ROW, 420, 'Auth', [], ['+adminSession(req, env)', '+requireAdmin(req, env, write)']);
-const http = box(970, ROW, 470, 'Http', [], ['+requireSameOrigin(req)', '+limit(req, env, key, max, ms)']);
-const store = box(
-  1500,
+const ROW = 760;
+const validator = box(
+  30,
   ROW,
-  560,
-  'Store',
+  620,
+  'CameraValidator',
+  [],
+  ['+validateProduct(body, prior)', '+string(value, max)', '+fail(message, status)']
+);
+const model = box(
+  1360,
+  ROW,
+  680,
+  'CameraModel',
   [
     '+id: string',
     '+brand: string',
@@ -104,40 +117,34 @@ const store = box(
   ]
 );
 const db = box(
-  490,
-  store.bottom + 150,
-  store.right - 490,
+  880,
+  model.bottom + 150,
+  model.right - 880,
   'Database',
   ['+DB: D1Database', '+PHOTOS: R2Bucket'],
   []
 );
 const H = db.bottom + 30;
 
-// FormAdminPanel ..> AdminRoutes (1 ke 1): tombol pada view memanggil rute controller lewat HTTP.
+// CameraForm ..> ApiRoutes: tombol pada view memanggil rute controller lewat HTTP (dependency, tanpa angka).
 line(form.right, 125, routes.x, 125, { dash: true });
 arrow(routes.x, 125, 'r');
-mult(form.right + 12, 112, '1');
-mult(routes.x - 36, 112, '1');
-text(745, 160, 'Dependency', { size: 23 });
-// AdminRoutes ..> Core, Auth, Http, Store (1 ke 1): satu batang lalu bercabang ke tiap class.
-const BUS = 670;
+text(790, 160, 'Dependency', { size: 23, anchor: 'middle' });
+// ApiRoutes ..> CameraValidator dan CameraModel: satu batang lalu bercabang (dependency, tanpa angka).
+const BUS = 690;
 line(routes.cx, routes.bottom, routes.cx, BUS, { dash: true });
-line(core.cx, BUS, store.cx, BUS, { dash: true });
-mult(routes.cx + 12, routes.bottom + 34, '1');
+line(validator.cx, BUS, model.cx, BUS, { dash: true });
 text(routes.cx + 14, 560, 'Dependency', { size: 23 });
-for (const c of [core, auth, http, store]) {
+for (const c of [validator, model]) {
   line(c.cx, BUS, c.cx, ROW, { dash: true });
   arrow(c.cx, ROW, 'd');
-  mult(c.cx + 12, ROW - 16, '1');
 }
-// Relasi db (garis penuh, 1 ke *): Auth (admin_sessions), Http (rate_limits), Store (cameras dan foto R2) ke Database.
-for (const c of [auth, http, store]) {
-  line(c.cx, c.bottom, c.cx, db.y);
-  arrow(c.cx, db.y, 'd');
-  mult(c.cx + 12, c.bottom + 34, '1');
-  mult(c.cx + 14, db.y - 22, '*');
-}
-// AdminRoutes -> Database (1 ke *): unggah foto ke R2 (PHOTOS).
+// Relasi db (garis penuh, 1 ke *): hanya CameraModel dan ApiRoutes yang terhubung ke Database; CameraValidator tidak.
+line(model.cx, model.bottom, model.cx, db.y);
+arrow(model.cx, db.y, 'd');
+mult(model.cx + 12, model.bottom + 34, '1');
+mult(model.cx + 14, db.y - 22, '*');
+// ApiRoutes -> Database: sesi admin, batas percobaan, dan unggah foto ke R2 (PHOTOS).
 const CH = W - 40,
   DY = db.y + 120;
 line(routes.right, 150, CH, 150);
