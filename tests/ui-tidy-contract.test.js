@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { bacaPublik } from './helpers/baca-publik.js';
 
 const publicDir = new URL('../public/', import.meta.url);
-const readPublic = (name) => readFileSync(new URL(name, publicDir), 'utf8');
+const readPublic = (name) => bacaPublik(name, publicDir);
 
 test('public HTML buttons have explicit type and hero markup has no invalid img closing tag', () => {
   const htmlFiles = readdirSync(new URL('.', publicDir)).filter((name) => name.endsWith('.html'));

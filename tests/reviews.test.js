@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import worker from '../src/worker.js';
 import { validateReview } from '../src/core.js';
+import { bacaPublik } from './helpers/baca-publik.js';
 
 class DB {
   constructor(withTable = true) {
@@ -250,7 +251,7 @@ test('keamanan: tanda < pada isi ulasan di-escape di /data.js sehingga tidak bis
 });
 
 test('kontrak tampilan: bagian ulasan beranda tersembunyi bawaan, memakai esc(), dan tab admin tanpa innerHTML', () => {
-  const read = (p) => readFileSync(new URL('../public/' + p, import.meta.url), 'utf8');
+  const read = (p) => bacaPublik(p, new URL('../public/', import.meta.url));
   const html = read('index.html');
   assert.match(
     html,
@@ -270,7 +271,7 @@ test('kontrak tampilan: bagian ulasan beranda tersembunyi bawaan, memakai esc(),
 });
 
 test('kartu ulasan hanya teks (username + deskripsi): tanpa foto, esc() dipakai, dan tombol utas X ada', () => {
-  const read = (p) => readFileSync(new URL('../public/' + p, import.meta.url), 'utf8');
+  const read = (p) => bacaPublik(p, new URL('../public/', import.meta.url));
   const app = read('js/app.js'),
     block = app.slice(app.indexOf('window.YR_REVIEWS'), app.indexOf('===== 6. RENTAL'));
   assert.doesNotMatch(block, /<img|photo/, 'kartu ulasan tanpa gambar');

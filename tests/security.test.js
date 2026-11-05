@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import worker from '../src/worker.js';
+import { rapatkanCss } from './helpers/baca-publik.js';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
@@ -205,9 +206,9 @@ test('HTML/JS publik dan admin patuh CSP: tanpa skrip inline, atribut style, han
     'js/rent-request.js'
   ])
     assert.doesNotMatch(read('public/' + f), /<[a-z][^<>`]*\sstyle=/i, `${f}: atribut style di template`);
-  const css = read('public/css/style.css');
+  const css = rapatkanCss(read('public/css/style.css'));
   for (const f of ['inter-latin', 'dm-mono-400-latin', 'dm-mono-500-latin', 'instrument-serif-latin']) {
-    assert.match(css, new RegExp(`src:url\\(\\.\\./assets/fonts/${f}\\.woff2\\) format\\('woff2'\\)`));
+    assert.match(css, new RegExp(`src:url\\(\\.\\./assets/fonts/${f}\\.woff2\\) format\\("woff2"\\)`));
     assert.equal(
       readFileSync(new URL(`public/assets/fonts/${f}.woff2`, root))
         .subarray(0, 4)
@@ -376,5 +377,5 @@ test('flash.html dihapus dan dialihkan permanen (301) ke beranda lewat _redirect
   const redirects = read('public/_redirects').replace(/\r\n/g, '\n');
   assert.match(redirects, /^\/flash\.html \/ 301$/m);
   assert.match(redirects, /^\/flash \/ 301$/m);
-  assert.doesNotMatch(read('public/css/style.css'), /v3-redirect/, 'CSS halaman pengalih ikut dihapus');
+  assert.doesNotMatch(rapatkanCss(read('public/css/style.css')), /v3-redirect/, 'CSS halaman pengalih ikut dihapus');
 });

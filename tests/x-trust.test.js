@@ -4,8 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { bacaPublik } from './helpers/baca-publik.js';
 
-const read = (p) => readFileSync(new URL('../public/' + p, import.meta.url), 'utf8');
+const read = (p) => bacaPublik(p, new URL('../public/', import.meta.url));
 const pages = [
   'index.html',
   'shop.html',

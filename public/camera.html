@@ -1,6 +1,178 @@
-<!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#ffffff" name="theme-color"/><meta content="Jelajahi koleksi digicam yungroll, hasil foto, rental kamera, dan panduan penggunaan." name="description"/><title>Detail Digicam — yungroll</title><link href="assets/logo.svg" rel="icon" type="image/svg+xml"/><link href="css/base.css" rel="stylesheet"/><link href="css/style.css" rel="stylesheet"/></head><body class="v3" data-page="detail" data-theme="v3"><header class="navbar" id="siteTop"><div class="nav-inner"><a aria-label="yungroll — beranda" class="wordmark" href="index.html">yungroll</a><nav aria-label="Navigasi utama" class="nav-main" id="mainNav"><a href="shop.html">Catalog</a><a href="rent.html">Rental</a><a href="gallery.html">Gallery</a><a href="guide.html">Guide</a></nav><div class="nav-tools"><a aria-label="yungroll di X (Twitter), buka di tab baru" class="nav-social" href="https://x.com/_yungroll" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true" focusable="false" height="18" viewBox="0 0 24 24" width="18"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" fill="currentColor"></path></svg></a><button aria-label="Buka pencarian" class="search-button" data-search-open="" type="button"><svg aria-hidden="true" focusable="false" height="20" viewBox="0 0 24 24" width="20"><circle cx="10.5" cy="10.5" fill="none" r="6.5" stroke="currentColor" stroke-width="1.8"></circle><path d="M15.5 15.5 21 21" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path></svg></button><button aria-controls="mainNav" aria-expanded="false" aria-label="Buka menu" class="nav-menu-toggle" data-mobile-toggle="" type="button"><span aria-hidden="true" class="burger"><i></i><i></i></span></button></div></div></header><main>
-<div class="content-wrap v3-detail-wrap"><a class="back-link v3-link" href="shop.html"><span aria-hidden="true" class="v3-arrow v3-arrow-back">←</span> Kembali ke katalog</a><div class="detail-shell" id="productDetail"><p class="loading-content" role="status">Memuat detail kamera…</p></div></div>
-<section aria-labelledby="conditionTitle" class="v3-section v3-section--surface detail-gallery-section"><div class="content-wrap"><div class="v3-section-head"><div><p class="eyebrow">CONDITION PHOTOS</p><h2 class="v3-h2" id="conditionTitle">Know its condition.</h2></div><p>Lihat bodi depan, bodi atas, bodi belakang, serta LCD dan tes fungsi. Pilih foto untuk memperbesar.</p></div><div class="condition-grid" id="conditionGrid"></div></div></section>
-<section aria-labelledby="sampleTitle" class="v3-section detail-gallery-section"><div class="content-wrap"><div class="v3-section-head"><div><p class="eyebrow">SAMPLE SHOTS</p><h2 class="v3-h2" id="sampleTitle">Results.</h2></div><p>Hasil tone warna foto yang warm / cold bisa di sesuaikan di white balance settings</p></div><div class="sample-grid" id="sampleGrid"></div><a class="v3-link" href="gallery.html">Explore the gallery <span aria-hidden="true" class="v3-arrow">→</span></a></div></section>
-<section aria-labelledby="moreTitle" class="v3-section more-units" hidden="" id="moreUnits"><div class="content-wrap"><div class="v3-section-head"><div><p class="eyebrow">MORE CAMERAS</p><h2 class="v3-h2" id="moreTitle">Also available.</h2></div></div><div class="more-units-track"></div></div></section><dialog aria-label="Pratinjau foto" class="lightbox" id="lightbox"><button aria-label="Tutup pratinjau" class="lightbox-close" data-lightbox-close="" type="button">×</button><img alt="Foto diperbesar" id="lightboxImage"/><div class="lightbox-controls"><button aria-label="Foto sebelumnya" data-lightbox-prev="" type="button">←</button><span id="lightboxCount">1 / 1</span><button aria-label="Foto berikutnya" data-lightbox-next="" type="button">→</button></div></dialog></main><footer class="footer"><div class="content-wrap"><div class="footer-top"><div class="footer-brand"><p class="footer-mark">yungroll</p><p>Curated digicams, new stories.<br/>Digicam pilihan dari Yogyakarta.</p></div><nav aria-label="Tautan footer" class="footer-links"><div><small>EXPLORE</small><a href="shop.html">Catalog</a><a href="rent.html">Rental</a><a href="gallery.html">Gallery</a><a href="guide.html">Guide</a></div><div><small>BELANJA</small><a href="orders.html">Pesanan saya</a><span>Satu unit per pesanan</span><span>Kirim ke seluruh Indonesia</span><span>Bayar lewat Midtrans</span><span>Rental khusus warga Yogyakarta</span></div><div><small>BANTUAN</small><a href="guide.html">Camera guide</a><a href="guide.html#memory">Memory cards</a><a href="guide.html#transfer">Photo transfer</a><a data-wa-link="" hidden="" href="#" rel="noopener noreferrer" target="_blank">Chat WhatsApp</a></div></nav></div><div class="footer-bottom"><span>© 2026 yungroll</span><span>CURATED DIGICAMS · YOGYAKARTA</span></div></div></footer><dialog aria-label="Cari kamera" class="search-modal" id="site-search"><div class="modal-header"><strong>Search cameras.</strong><button aria-label="Tutup" data-close-modal="" type="button">×</button></div><form action="shop.html"><label class="global-search"><span>⌕</span><input autocomplete="off" id="global-search-input" name="search" placeholder="Coba Canon, Sony, compact…" required="" type="search"/><button type="submit">Search →</button></label></form><div id="global-suggestions"></div></dialog><div aria-live="polite" class="toast" id="toast" role="status"></div><script src="data.js"></script><script src="js/app.js"></script><script src="js/effects/main.js" type="module"></script></body></html>
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="#ffffff" name="theme-color" />
+    <meta
+      content="Jelajahi koleksi digicam yungroll, hasil foto, rental kamera, dan panduan penggunaan."
+      name="description" />
+    <title>Detail Digicam — yungroll</title>
+    <link href="assets/logo.svg" rel="icon" type="image/svg+xml" />
+    <link href="css/base.css" rel="stylesheet" />
+    <link href="css/style.css" rel="stylesheet" />
+  </head>
+  <body class="v3" data-page="detail" data-theme="v3">
+    <header class="navbar" id="siteTop">
+      <div class="nav-inner">
+        <a aria-label="yungroll — beranda" class="wordmark" href="index.html">yungroll</a>
+        <nav aria-label="Navigasi utama" class="nav-main" id="mainNav">
+          <a href="shop.html">Catalog</a><a href="rent.html">Rental</a><a href="gallery.html">Gallery</a
+          ><a href="guide.html">Guide</a>
+        </nav>
+        <div class="nav-tools">
+          <a
+            aria-label="yungroll di X (Twitter), buka di tab baru"
+            class="nav-social"
+            href="https://x.com/_yungroll"
+            rel="noopener noreferrer"
+            target="_blank"
+            ><svg aria-hidden="true" focusable="false" height="18" viewBox="0 0 24 24" width="18">
+              <path
+                d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+                fill="currentColor"></path></svg></a
+          ><button aria-label="Buka pencarian" class="search-button" data-search-open="" type="button">
+            <svg aria-hidden="true" focusable="false" height="20" viewBox="0 0 24 24" width="20">
+              <circle
+                cx="10.5"
+                cy="10.5"
+                fill="none"
+                r="6.5"
+                stroke="currentColor"
+                stroke-width="1.8"></circle>
+              <path
+                d="M15.5 15.5 21 21"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="1.8"></path>
+            </svg></button
+          ><button
+            aria-controls="mainNav"
+            aria-expanded="false"
+            aria-label="Buka menu"
+            class="nav-menu-toggle"
+            data-mobile-toggle=""
+            type="button">
+            <span aria-hidden="true" class="burger"><i></i><i></i></span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="content-wrap v3-detail-wrap">
+        <a class="back-link v3-link" href="shop.html"
+          ><span aria-hidden="true" class="v3-arrow v3-arrow-back">←</span> Kembali ke katalog</a
+        >
+        <div class="detail-shell" id="productDetail">
+          <p class="loading-content" role="status">Memuat detail kamera…</p>
+        </div>
+      </div>
+      <section aria-labelledby="conditionTitle" class="v3-section v3-section--surface detail-gallery-section">
+        <div class="content-wrap">
+          <div class="v3-section-head">
+            <div>
+              <p class="eyebrow">CONDITION PHOTOS</p>
+              <h2 class="v3-h2" id="conditionTitle">Know its condition.</h2>
+            </div>
+            <p>
+              Lihat bodi depan, bodi atas, bodi belakang, serta LCD dan tes fungsi. Pilih foto untuk
+              memperbesar.
+            </p>
+          </div>
+          <div class="condition-grid" id="conditionGrid"></div>
+        </div>
+      </section>
+      <section aria-labelledby="sampleTitle" class="v3-section detail-gallery-section">
+        <div class="content-wrap">
+          <div class="v3-section-head">
+            <div>
+              <p class="eyebrow">SAMPLE SHOTS</p>
+              <h2 class="v3-h2" id="sampleTitle">Results.</h2>
+            </div>
+            <p>Hasil tone warna foto yang warm / cold bisa di sesuaikan di white balance settings</p>
+          </div>
+          <div class="sample-grid" id="sampleGrid"></div>
+          <a class="v3-link" href="gallery.html"
+            >Explore the gallery <span aria-hidden="true" class="v3-arrow">→</span></a
+          >
+        </div>
+      </section>
+      <section aria-labelledby="moreTitle" class="v3-section more-units" hidden="" id="moreUnits">
+        <div class="content-wrap">
+          <div class="v3-section-head">
+            <div>
+              <p class="eyebrow">MORE CAMERAS</p>
+              <h2 class="v3-h2" id="moreTitle">Also available.</h2>
+            </div>
+          </div>
+          <div class="more-units-track"></div>
+        </div>
+      </section>
+      <dialog aria-label="Pratinjau foto" class="lightbox" id="lightbox">
+        <button aria-label="Tutup pratinjau" class="lightbox-close" data-lightbox-close="" type="button">
+          ×</button
+        ><img alt="Foto diperbesar" id="lightboxImage" />
+        <div class="lightbox-controls">
+          <button aria-label="Foto sebelumnya" data-lightbox-prev="" type="button">←</button
+          ><span id="lightboxCount">1 / 1</span
+          ><button aria-label="Foto berikutnya" data-lightbox-next="" type="button">→</button>
+        </div>
+      </dialog>
+    </main>
+    <footer class="footer">
+      <div class="content-wrap">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <p class="footer-mark">yungroll</p>
+            <p>Curated digicams, new stories.<br />Digicam pilihan dari Yogyakarta.</p>
+          </div>
+          <nav aria-label="Tautan footer" class="footer-links">
+            <div>
+              <small>EXPLORE</small><a href="shop.html">Catalog</a><a href="rent.html">Rental</a
+              ><a href="gallery.html">Gallery</a><a href="guide.html">Guide</a>
+            </div>
+            <div>
+              <small>BELANJA</small><a href="orders.html">Pesanan saya</a><span>Satu unit per pesanan</span
+              ><span>Kirim ke seluruh Indonesia</span><span>Bayar lewat Midtrans</span
+              ><span>Rental khusus warga Yogyakarta</span>
+            </div>
+            <div>
+              <small>BANTUAN</small><a href="guide.html">Camera guide</a
+              ><a href="guide.html#memory">Memory cards</a><a href="guide.html#transfer">Photo transfer</a
+              ><a data-wa-link="" hidden="" href="#" rel="noopener noreferrer" target="_blank"
+                >Chat WhatsApp</a
+              >
+            </div>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 yungroll</span><span>CURATED DIGICAMS · YOGYAKARTA</span>
+        </div>
+      </div>
+    </footer>
+    <dialog aria-label="Cari kamera" class="search-modal" id="site-search">
+      <div class="modal-header">
+        <strong>Search cameras.</strong
+        ><button aria-label="Tutup" data-close-modal="" type="button">×</button>
+      </div>
+      <form action="shop.html">
+        <label class="global-search"
+          ><span>⌕</span
+          ><input
+            autocomplete="off"
+            id="global-search-input"
+            name="search"
+            placeholder="Coba Canon, Sony, compact…"
+            required=""
+            type="search" /><button type="submit">Search →</button></label
+        >
+      </form>
+      <div id="global-suggestions"></div>
+    </dialog>
+    <div aria-live="polite" class="toast" id="toast" role="status"></div>
+    <script src="data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/effects/main.js" type="module"></script>
+  </body>
+</html>

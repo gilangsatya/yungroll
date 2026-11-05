@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-const html = await readFile(new URL('../public/admin.html', import.meta.url), 'utf8');
+import { rapatkanHtml } from './helpers/baca-publik.js';
+const html = rapatkanHtml(await readFile(new URL('../public/admin.html', import.meta.url), 'utf8'));
 const js = await readFile(new URL('../public/admin-panel.js', import.meta.url), 'utf8');
 const site = await readFile(new URL('../public/js/app.js', import.meta.url), 'utf8');
 test('editor hanya menampilkan bidang produk yang dipakai YUNGROLL', () => {

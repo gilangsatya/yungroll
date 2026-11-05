@@ -1,12 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { bacaPublik } from './helpers/baca-publik.js';
 
 // Kontrak tampilan publik. Sejak redesign "Flash Diary" (branch redesign-claude) bagian CSS mengikuti desain baru:
 // bilah navigasi menempel, mobile-first (HP bertumpuk, bukan komposisi desktop yang dikecilkan), kartu bisa diklik penuh.
 // Kontrak markup, JS efek, aksesibilitas, dan data tetap sama dengan V4/V5.
 const publicDir = new URL('../public/', import.meta.url);
-const readPublic = (name) => readFileSync(new URL(name, publicDir), 'utf8');
+const readPublic = (name) => bacaPublik(name, publicDir);
 const pages = [
   'index.html',
   'shop.html',
@@ -75,7 +76,7 @@ test('navbar: atribut aksesibilitas wajib, urutan DOM = urutan visual, bilah men
   );
   assert.match(
     css,
-    /@media \(max-width:959\.98px\)\{\n {2}\.v3 \.nav-main\{position:fixed;inset:0;/,
+    /@media \(max-width:959\.98px\)\{\.v3 \.nav-main\{position:fixed;inset:0;/,
     'menu HP: lembar penuh layar'
   );
 });
@@ -422,7 +423,7 @@ test('filter merek/warna tanpa pil status, rental berkalender + pengajuan WhatsA
   assert.doesNotMatch(css, /yellow/, 'tanpa aksen kuning');
   assert.doesNotMatch(css, /\.v3::before\{content:""[^}]*position:fixed/, 'tanpa latar titik');
   assert.match(css, /\.v3 \.v3-page-head\{[^}]*background:var\(--bg\)/, 'judul halaman dalam terang');
-  assert.match(css, /--display-font:'Instrument Serif'/, 'font judul serif');
+  assert.match(css, /--display-font:"Instrument Serif"/, 'font judul serif');
   assert.ok(
     !/\.v3 \.home-catalog-grid>\.item-card:first-child:nth-last-child/.test(css),
     'tanpa kartu unggulan: semua kartu sama besar'
@@ -441,7 +442,7 @@ test('responsif mobile-first: HP bertumpuk (bukan desktop dikecilkan), huruf ≥
   const base = readPublic('css/base.css');
   assert.match(
     css,
-    /^html\{[^}]*overflow-x:clip\}/m,
+    /[\s}\/]html\{[^}]*overflow-x:clip\}/,
     'html juga clip: slide-in yang belum masuk tidak melebarkan layout viewport HP'
   );
   assert.doesNotMatch(
@@ -451,7 +452,7 @@ test('responsif mobile-first: HP bertumpuk (bukan desktop dikecilkan), huruf ≥
   );
   assert.doesNotMatch(
     css,
-    /@media \(max-width:\d+(\.\d+)?px\)\{\n {2}\.v3 \.v3-hero/,
+    /@media \(max-width:\d+(\.\d+)?px\)\{\.v3 \.v3-hero/,
     'aturan dasar = HP; layar lebar lewat min-width'
   );
   assert.match(
@@ -461,7 +462,7 @@ test('responsif mobile-first: HP bertumpuk (bukan desktop dikecilkan), huruf ≥
   );
   assert.match(
     css,
-    /@media \(min-width:720px\)\{\n {2}\.v3 \.home-catalog-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/,
+    /@media \(min-width:720px\)\{\.v3 \.home-catalog-grid\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/,
     '3 kolom mulai 720px'
   );
   for (const sel of [
@@ -495,7 +496,7 @@ test('responsif mobile-first: HP bertumpuk (bukan desktop dikecilkan), huruf ≥
   assert.match(css, /\.v3 \.home-sort select\{[^}]*font:500 16px/, 'select urut 16px (cegah zoom iOS)');
   assert.match(
     css,
-    /\.v3 \.checkout-panel input:not\(\[type=radio\]\):not\(\[type=checkbox\]\),[^{]*\{[^}]*min-height:52px;[^}]*font:400 16px/,
+    /\.v3 \.checkout-panel input:not\(\[type="?radio"?\]\):not\(\[type="?checkbox"?\]\),[^{]*\{[^}]*min-height:52px;[^}]*font:400 16px/,
     'kolom form 16px, tinggi 52px'
   );
   assert.match(css, /\.v3 \.nav-main a\{[^}]*min-width:44px;min-height:44px/, 'tautan navbar desktop ≥44×44');
@@ -510,7 +511,7 @@ test('responsif mobile-first: HP bertumpuk (bukan desktop dikecilkan), huruf ≥
   assert.doesNotMatch(base, /@media\s*\(max-width/, 'base.css tanpa aturan HP lama yang bocor');
   assert.match(
     readPublic('admin-panel.css'),
-    /\.admin-app input:not\(\[type=file\]\)[^{]*\{font-size:16px\}/,
+    /\.admin-app input:not\(\[type="?file"?\]\)[^{]*\{font-size:16px\}/,
     'input admin 16px'
   );
 });
