@@ -1,5 +1,11 @@
-// Menggambar Sequence Diagram SRS gaya acuan dosen (login musyrif): aktor, boundary (form), control, entity (model), kotak Database
-// dan layanan luar, pesan panggilan bergaris penuh, balasan putus-putus, pesan ke diri sendiri, serta kotak alt. Nama fungsi mengikuti source.
+// Menggambar Sequence Diagram SRS mengikuti contoh dosen (login musyrif di draw.io).
+// Aturan contoh dosen yang diikuti:
+//  - lifeline: aktor, View (boundary), Controller (control), Model (entity), Database (kotak); layanan luar juga kotak
+//  - rantai pemanggilan View -> Controller -> Model -> Database; hanya Model yang berbicara ke Database
+//  - pesan panggilan: garis penuh berkepala terisi, diberi nama fungsi; balasan: garis putus-putus berlabel "return"
+//  - activation bar (kotak tipis) pada pesan ke diri sendiri, misalnya index() pada Controller dan "db" pada Database
+//  - kotak alt memakai simbol interaction heading (tab segilima di kiri atas) dengan bagian true dan false
+// Nama fungsi mengikuti source (routes/api.js, data/store.js, integrations/*); Model bersifat konseptual.
 // Pakai: node scripts/gambar-sequence.mjs docs/diagram   (menulis sequence-P-005.* dan sequence-P-006.*)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -7,54 +13,66 @@ const require = createRequire(import.meta.url);
 const sharp = require('sharp');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+// Satu baris pesan: [dari, ke, label, jenis]. jenis: undefined = panggilan, 'ret' = return, 'self' = ke diri sendiri.
+const call = (a, b, label) => [a, b, label];
+const ret = (a, b, label = 'return') => [a, b, label, 'ret'];
+const self = (a, label) => [a, a, label, 'self'];
+// Satu akses Database lewat Model: Model memanggil Database, Database memproses (db), lalu return ke Model.
+const dbAccess = (model, db, sql) => [call(model, db, sql), self(db, 'db'), ret(db, model)];
+
 const DIAGRAMS = {
   'P-005': {
     life: [
       ['Pengunjung', 'actor'],
       ['CheckoutForm', 'boundary'],
       ['ApiRoutes', 'control'],
-      ['ProductModel', 'entity'],
+      ['CheckoutModel', 'entity'],
       ['Database', 'box'],
       ['Biteship API', 'box'],
       ['Midtrans API', 'box']
     ],
     msgs: [
-      [0, 1, 'isi data pembeli dan cari wilayah'],
-      [1, 2, 'GET /api/areas?q='],
-      [2, 5, 'biteship(): cari wilayah'],
-      [5, 2, 'daftar wilayah', 'ret'],
-      [2, 1, 'hasil wilayah', 'ret'],
-      [0, 1, 'pilih wilayah tujuan'],
-      [1, 2, 'POST /api/shipping/rates'],
-      [2, 3, 'getProduct(id)'],
-      [3, 4, 'SELECT cameras'],
-      [4, 3, 'data kamera', 'ret'],
-      [3, 2, 'kamera Publish dan Ready', 'ret'],
-      [2, 5, 'biteship(): minta tarif'],
-      [5, 2, 'tarif ongkir', 'ret'],
-      [2, 4, 'INSERT shipping_quotes (3 menit)'],
-      [2, 1, 'pilihan ongkir dan quoteId', 'ret'],
-      [0, 1, 'klik tombol Bayar'],
-      [1, 2, 'POST /api/midtrans/create-checkout'],
-      [2, 2, 'validasi data, kamera, quote', 'self'],
-      [2, 4, 'tandai quote terpakai, INSERT order pending'],
-      [2, 6, 'createSnap()'],
+      call(0, 1, 'Isi data pembeli dan cari wilayah'),
+      call(1, 2, 'cariWilayah()'),
+      call(2, 5, "biteship('areas')"),
+      ret(5, 2, 'return (daftar wilayah)'),
+      ret(2, 1, 'return (hasil wilayah)'),
+      call(0, 1, 'Pilih wilayah tujuan'),
+      call(1, 2, 'hitungOngkir()'),
+      call(2, 3, 'getProduct(id)'),
+      ...dbAccess(3, 4, 'SELECT cameras'),
+      ret(3, 2, 'return (kamera Publish dan Ready)'),
+      call(2, 5, "biteship('rates')"),
+      ret(5, 2, 'return (tarif ongkir)'),
+      call(2, 3, 'simpanQuote()'),
+      ...dbAccess(3, 4, 'INSERT shipping_quotes (3 menit)'),
+      ret(3, 2),
+      ret(2, 1, 'return (pilihan ongkir dan quoteId)'),
+      call(0, 1, 'Klik tombol Bayar'),
+      call(1, 2, 'buatCheckout()'),
+      self(2, 'validasiCheckout()'),
+      call(2, 3, 'simpanOrder()'),
+      ...dbAccess(3, 4, 'INSERT order pending (unit ditahan 15 menit)'),
+      ret(3, 2),
+      call(2, 6, 'createSnap()'),
       {
         alt: [
           [
-            '[token berhasil]',
+            'true: token berhasil',
             [
-              [6, 2, 'token transaksi', 'ret'],
-              [2, 1, 'token pembayaran', 'ret'],
-              [1, 0, 'tampilkan pembayaran Midtrans', 'ret']
+              ret(6, 2, 'return (token transaksi)'),
+              ret(2, 1, 'return (token pembayaran)'),
+              ret(1, 0, 'Tampilkan pembayaran Midtrans')
             ]
           ],
           [
-            '[gagal]',
+            'false: gagal',
             [
-              [2, 4, "UPDATE orders status 'failed'"],
-              [2, 1, 'pesan gagal', 'ret'],
-              [1, 1, 'form_error()', 'self']
+              call(2, 3, 'tandaiGagal()'),
+              ...dbAccess(3, 4, "UPDATE orders status 'failed'"),
+              ret(3, 2),
+              ret(2, 1, 'return (pesan gagal)'),
+              self(1, 'form_error()')
             ]
           ]
         ]
@@ -66,67 +84,82 @@ const DIAGRAMS = {
       ['Pengunjung', 'actor'],
       ['CheckoutForm', 'boundary'],
       ['ApiRoutes', 'control'],
-      ['PaymentService', 'control'],
+      ['PaymentModel', 'entity'],
       ['Database', 'box'],
       ['Midtrans API', 'box'],
       ['Resend API', 'box']
     ],
     msgs: [
-      [0, 1, 'klik Periksa status pembayaran'],
-      [1, 2, 'checkStatus(): GET /api/midtrans/orders/{id}/status'],
-      [2, 4, 'SELECT orders'],
-      [4, 2, 'data order', 'ret'],
-      [2, 3, 'checkAndSetPaid(order)'],
-      [3, 5, 'getMidtransStatus(): GET /v2/{id}/status'],
-      [5, 3, 'status dan nominal', 'ret'],
-      [3, 3, 'cocokkan order_id dan nominal', 'self'],
-      [3, 4, 'UPDATE orders status'],
-      [3, 2, 'status pembayaran', 'ret'],
+      call(0, 1, 'Klik Periksa status pembayaran'),
+      call(1, 2, 'checkStatus(orderId)'),
+      call(2, 3, 'getOrder(orderId)'),
+      ...dbAccess(3, 4, 'SELECT orders'),
+      ret(3, 2, 'return (data order)'),
+      call(2, 5, 'getMidtransStatus(order)'),
+      ret(5, 2, 'return (status dan nominal)'),
+      self(2, 'checkAndSetPaid()'),
+      call(2, 3, 'updateStatus(status)'),
+      ...dbAccess(3, 4, 'UPDATE orders status'),
+      ret(3, 2),
       {
         alt: [
           [
-            '[paid]',
+            'true: paid',
             [
-              [3, 4, "UPDATE cameras status 'Sold'"],
-              [2, 3, 'maybeReceipt(orderId)'],
-              [3, 6, 'sendResend(): kirim receipt'],
-              [6, 3, 'accepted / failed', 'ret'],
-              [3, 4, 'UPDATE orders receipt_status']
+              call(2, 3, 'setSold(productId)'),
+              ...dbAccess(3, 4, "UPDATE cameras status 'Sold'"),
+              ret(3, 2),
+              call(2, 6, 'maybeReceipt(orderId): sendResend()'),
+              ret(6, 2, 'return (accepted / failed)'),
+              call(2, 3, 'updateReceipt(status)'),
+              ...dbAccess(3, 4, 'UPDATE orders receipt_status'),
+              ret(3, 2)
             ]
           ],
-          ['[belum lunas]', [[2, 2, 'receipt tidak dikirim', 'self']]]
+          ['false: belum lunas', [self(2, 'receipt tidak dikirim')]]
         ]
       },
-      [2, 1, 'status pembayaran dan status receipt', 'ret'],
-      [1, 0, 'tampilkan status', 'ret']
+      ret(2, 1, 'return (status pembayaran dan receipt)'),
+      ret(1, 0, 'Tampilkan status')
     ]
   }
 };
 
 function draw({ life, msgs }) {
-  const GAP = 165,
-    X0 = 85,
-    TOP = 120,
-    STEP = 44,
+  const GAP = 200,
+    X0 = 100,
+    TOP = 110,
+    STEP = 38,
+    SELF_H = 28,
     W = X0 * 2 + GAP * (life.length - 1);
   const xs = life.map((_, i) => X0 + i * GAP);
-  let y = TOP + 40,
+  let y = TOP + 50,
     s = '',
-    frames = '';
-  const T = (x, y, t, o = {}) =>
-    (s += `<text x="${x}" y="${y}" font-family="Arial,Helvetica,sans-serif" font-size="${o.size || 14}" text-anchor="${o.anchor || 'middle'}">${esc(t)}</text>`);
+    frames = '',
+    bars = '';
+  // Teks dengan latar putih tipis di belakangnya supaya garis lifeline tidak menimpa tulisan.
+  const T = (x, yy, t, o = {}) => {
+    const w = t.length * 7.4 + 8,
+      anchor = o.anchor || 'middle',
+      left = anchor === 'middle' ? x - w / 2 : x - 4;
+    s += `<rect x="${left}" y="${yy - 14}" width="${w}" height="19" fill="#fff"/>`;
+    s += `<text x="${x}" y="${yy}" font-family="Arial,Helvetica,sans-serif" font-size="${o.size || 14}" text-anchor="${anchor}">${esc(t)}</text>`;
+  };
   const arrow = (a, b, label, kind) => {
     if (kind === 'self') {
+      // Pesan ke diri sendiri: activation bar di lifeline, panah keluar dan kembali ke bar (seperti index() dan db pada contoh dosen).
       const x = xs[a];
-      s += `<path d="M${x} ${y - 8} H${x + 34} V${y + 10} H${x + 4}" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#op)"/>`;
-      T(x + 40, y + 5, label, { anchor: 'start' });
-      y += STEP;
+      bars += `<rect x="${x - 6}" y="${y - 10}" width="12" height="${SELF_H}" fill="#fff" stroke="#000" stroke-width="1.4"/>`;
+      s += `<path d="M${x + 6} ${y - 4} H${x + 40} V${y + 16} H${x + 8}" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#fill)"/>`;
+      T(x + 48, y + 8, label, { anchor: 'start' });
+      y += SELF_H + 12;
       return;
     }
     const x1 = xs[a],
       x2 = xs[b],
-      dash = kind === 'ret' ? 'stroke-dasharray="7 5"' : '';
-    s += `<line x1="${x1}" y1="${y}" x2="${x2 + (x2 > x1 ? -3 : 3)}" y2="${y}" stroke="#000" stroke-width="1.4" ${dash} marker-end="url(#op)"/>`;
+      dir = x2 > x1 ? 1 : -1,
+      isRet = kind === 'ret';
+    s += `<line x1="${x1 + dir * 2}" y1="${y}" x2="${x2 - dir * 2}" y2="${y}" stroke="#000" stroke-width="1.4" ${isRet ? 'stroke-dasharray="7 5"' : ''} marker-end="url(#${isRet ? 'open' : 'fill'})"/>`;
     T((x1 + x2) / 2, y - 7, label);
     y += STEP;
   };
@@ -135,32 +168,39 @@ function draw({ life, msgs }) {
       arrow(...m);
       continue;
     }
-    const y0 = y - 26;
-    const parts = [];
+    // Kotak alt dengan interaction heading (tab segilima kiri atas), bagian true di atas dan false di bawah garis putus-putus.
+    const fx = X0 - 80,
+      fw = W - 2 * X0 + 160,
+      y0 = y - 24,
+      parts = [];
+    y += 24;
     m.alt.forEach(([guard, list], k) => {
-      parts.push(y - 26);
-      T(X0 - 55, y - 6 + (k ? 0 : 14), guard, { anchor: 'start', size: 13 });
-      if (!k) y += 14;
+      parts.push(y - 28);
+      T(fx + 14, y - 4, guard, { anchor: 'start', size: 14 });
+      y += 22;
       list.forEach((mm) => arrow(...mm));
+      y += 6;
     });
-    const y1 = y - 20;
-    frames += `<rect x="${X0 - 62}" y="${y0}" width="${W - 2 * X0 + 124}" height="${y1 - y0}" fill="none" stroke="#000" stroke-width="1.2"/><path d="M${X0 - 62} ${y0 + 20} H${X0 - 22} L${X0 - 14} ${y0 + 12} V${y0}" fill="none" stroke="#000" stroke-width="1.2"/><text x="${X0 - 56}" y="${y0 + 15}" font-family="Arial" font-size="13">alt</text>`;
+    const y1 = y - 14;
+    frames += `<rect x="${fx}" y="${y0}" width="${fw}" height="${y1 - y0}" fill="none" stroke="#000" stroke-width="1.4"/>`;
+    frames += `<path d="M${fx} ${y0} H${fx + 86} V${y0 + 14} L${fx + 72} ${y0 + 28} H${fx} Z" fill="#fff" stroke="#000" stroke-width="1.4"/>`;
+    frames += `<text x="${fx + 34}" y="${y0 + 20}" font-family="Arial,Helvetica,sans-serif" font-size="15" text-anchor="middle">alt</text>`;
     parts
       .slice(1)
       .forEach(
         (py) =>
-          (frames += `<line x1="${X0 - 62}" y1="${py}" x2="${W - X0 + 62}" y2="${py}" stroke="#000" stroke-dasharray="6 5"/>`)
+          (frames += `<line x1="${fx}" y1="${py}" x2="${fx + fw}" y2="${py}" stroke="#000" stroke-width="1.2" stroke-dasharray="6 5"/>`)
       );
-    y += 6;
+    y += 8;
   }
-  const H = y + 20;
-  // Kepala lifeline: simbol BCE sesuai jenis, lalu garis hidup putus-putus.
+  const H = y + 24;
+  // Kepala lifeline: simbol sesuai jenis (aktor, boundary, control, entity, kotak), lalu garis hidup putus-putus.
   let head = '';
   life.forEach(([name, type], i) => {
     const x = xs[i],
-      cy = 48;
+      cy = 52;
     if (type === 'actor')
-      head += `<circle cx="${x}" cy="${cy - 22}" r="9" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M${x} ${cy - 13} V${cy + 10} M${x - 14} ${cy - 4} H${x + 14} M${x} ${cy + 10} L${x - 11} ${cy + 26} M${x} ${cy + 10} L${x + 11} ${cy + 26}" stroke="#000" stroke-width="1.5" fill="none"/>`;
+      head += `<circle cx="${x}" cy="${cy - 22}" r="9" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M${x} ${cy - 13} V${cy + 10} M${x - 14} ${cy - 4} H${x + 14} M${x} ${cy + 10} L${x - 11} ${cy + 26} M${x} ${cy + 10} L${x + 11} ${cy + 26}" fill="none" stroke="#000" stroke-width="1.5"/>`;
     if (type === 'boundary')
       head += `<circle cx="${x + 6}" cy="${cy}" r="18" fill="#fff" stroke="#000" stroke-width="1.5"/><path d="M${x - 22} ${cy - 18} V${cy + 18} M${x - 22} ${cy} H${x - 12}" stroke="#000" stroke-width="1.5"/>`;
     if (type === 'control')
@@ -169,13 +209,20 @@ function draw({ life, msgs }) {
       head += `<circle cx="${x}" cy="${cy}" r="18" fill="#fff" stroke="#000" stroke-width="1.5"/><line x1="${x - 18}" y1="${cy + 20}" x2="${x + 18}" y2="${cy + 20}" stroke="#000" stroke-width="1.5"/>`;
     if (type === 'box')
       head += `<rect x="${x - 58}" y="${cy - 20}" width="116" height="40" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
-    head += `<text x="${x}" y="${type === 'box' ? cy + 5 : cy + 46}" font-family="Arial,Helvetica,sans-serif" font-size="15" text-anchor="middle">${esc(name)}</text>`;
-    head += `<line x1="${x}" y1="${type === 'box' ? cy + 20 : cy + 54}" x2="${x}" y2="${H - 10}" stroke="#000" stroke-dasharray="4 4"/>`;
+    head += `<text x="${x}" y="${type === 'box' ? cy + 5 : cy + 50}" font-family="Arial,Helvetica,sans-serif" font-size="15" text-anchor="middle">${esc(name)}</text>`;
+    head += `<line x1="${x}" y1="${type === 'box' ? cy + 20 : cy + 58}" x2="${x}" y2="${H - 10}" stroke="#000" stroke-dasharray="4 4"/>`;
   });
-  const defs = `<defs><marker id="op" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path d="M1 1.5 L11 6 L1 10.5" fill="none" stroke="#000" stroke-width="1.5"/></marker></defs>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}<rect width="${W}" height="${H}" fill="#fff"/>${head}${frames}${s}</svg>`;
+  const defs =
+    `<defs>` +
+    `<marker id="fill" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto"><path d="M1 1.5 L11 6 L1 10.5 Z" fill="#000" stroke="#000" stroke-width="1"/></marker>` +
+    `<marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path d="M1 1.5 L11 6 L1 10.5" fill="none" stroke="#000" stroke-width="1.5"/></marker>` +
+    `</defs>`;
+  // Urutan gambar: lifeline, kotak alt, panah dan teks, terakhir activation bar agar berada di atas garis hidup.
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}<rect width="${W}" height="${H}" fill="#fff"/>${head}${frames}${s}${bars}</svg>`;
 }
+
 const out = process.argv[2] || 'docs/diagram';
+fs.mkdirSync(out, { recursive: true });
 for (const [code, d] of Object.entries(DIAGRAMS)) {
   const svg = draw(d);
   fs.writeFileSync(`${out}/sequence-${code}.svg`, svg);
