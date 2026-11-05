@@ -6,7 +6,6 @@ import './scroll-reveal.js';
 import './filter-pills.js';
 import './hero-float.js';
 import './card-tilt.js';
-import './story.js';
 import './home-carousel.js';
 import './gallery-lightbox.js';
 import './guide-toc.js';

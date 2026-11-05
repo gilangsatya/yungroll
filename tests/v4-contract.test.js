@@ -72,15 +72,15 @@ test('hero: copy rata kiri, CTA utama + rekomendasi; kanan lima foto melayang ot
   assert.doesNotMatch(js, /innerHTML/, 'tanpa innerHTML');
 });
 
-test('urutan beranda: hero → katalog → galeri → cerita; hanya galeri berpita gelap; tanpa keterangan tertulis di gambar', () => {
+test('urutan beranda: hero → katalog → galeri → rental; hanya galeri berpita gelap; tanpa keterangan tertulis di gambar', () => {
   const html = readPublic('index.html');
-  const order = ['aria-labelledby="heroTitle"', 'id="homeCatalog"', 'aria-labelledby="galleryTitle"', 'aria-labelledby="storyHeading"'].map((m) => html.indexOf(m));
+  const order = ['aria-labelledby="heroTitle"', 'id="homeCatalog"', 'aria-labelledby="galleryTitle"', 'aria-labelledby="rentalTitle"'].map((m) => html.indexOf(m));
   assert.ok(order.every((n) => n > 0), 'semua seksi ada');
-  assert.deepEqual([...order].sort((x, y) => x - y), order, 'urutan hero, katalog, galeri, cerita');
+  assert.deepEqual([...order].sort((x, y) => x - y), order, 'urutan hero, katalog, galeri, rental');
   const gal = html.match(/<section aria-labelledby="galleryTitle"[^]*?<\/section>/)[0];
   assert.doesNotMatch(gal, /carousel-caption|carousel-note|data-label|ASET DEMO/, 'galeri beranda tanpa caption/catatan');
   const main = html.match(/<main>([^]*)<\/main>/)[1];
-  assert.equal((main.match(/<section[^>]*v3-band-dark/g) || []).length, 1, 'satu pita gelap di beranda (galeri); cerita dan rental terang/kartu');
+  assert.equal((main.match(/<section[^>]*v3-band-dark/g) || []).length, 1, 'satu pita gelap di beranda (galeri); rental terang/kartu');
   const app = readPublic('js/app.js');
   const wall = app.match(/const wall=[^\n]*/)[0];
   assert.doesNotMatch(wall, /figcaption/, 'tembok galeri tanpa figcaption');
