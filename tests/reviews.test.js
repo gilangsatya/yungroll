@@ -15,7 +15,7 @@ class DB {
       bind(...v) { args.push(...v); return this; },
       async all() {
         if (sql.includes('FROM cameras')) return { results: [] };
-        if (sql.includes('FROM reviews WHERE published=1')) { need(); return { results: sorted().filter((r) => r.published).slice(0, 12).map(({ name, stars, body, product }) => ({ name, stars, body, product })) }; }
+        if (sql.includes('FROM reviews WHERE published=1')) { need(); return { results: sorted().filter((r) => r.published).slice(0, 12).map(({ name, stars, body, product, photo }) => ({ name, stars, body, product, photo })) }; }
         if (sql.includes('FROM reviews ORDER BY')) { need(); return { results: sorted().map((r) => ({ ...r })) }; }
         throw Error('Unexpected SQL all: ' + sql);
       },
@@ -29,8 +29,8 @@ class DB {
         if (sql.includes('INSERT INTO rate_limits')) { db.limits.set(args[0], (db.limits.get(args[0]) || 0) + 1); return { meta: { changes: 1 } }; }
         if (sql.includes('DELETE FROM admin_sessions')) { if (args.length === 1) db.sessions.delete(args[0]); return { meta: { changes: 1 } }; }
         if (sql.includes('INSERT INTO admin_sessions')) { db.sessions.set(args[0], { id: args[0], csrf: args[1], expires_at: args[2] }); return { meta: { changes: 1 } }; }
-        if (sql.includes('INSERT INTO reviews')) { need(); const [id, name, stars, body, product, published, t] = args; db.reviews.push({ id, name, stars, body, product, published, position: Math.max(0, ...db.reviews.map((r) => r.position)) + 1, created_at: t + String(++db.n).padStart(3, '0') }); return { meta: { changes: 1 } }; }
-        if (sql.includes('UPDATE reviews SET name=?')) { need(); const [name, stars, body, product, published, , id] = args; Object.assign(db.reviews.find((x) => x.id === id), { name, stars, body, product, published }); return { meta: { changes: 1 } }; }
+        if (sql.includes('INSERT INTO reviews')) { need(); const [id, name, stars, body, product, photo, published, t] = args; db.reviews.push({ id, name, stars, body, product, photo, published, position: Math.max(0, ...db.reviews.map((r) => r.position)) + 1, created_at: t + String(++db.n).padStart(3, '0') }); return { meta: { changes: 1 } }; }
+        if (sql.includes('UPDATE reviews SET name=?')) { need(); const [name, stars, body, product, photo, published, , id] = args; Object.assign(db.reviews.find((x) => x.id === id), { name, stars, body, product, photo, published }); return { meta: { changes: 1 } }; }
         if (sql.includes('UPDATE reviews SET position=?')) { need(); const r = db.reviews.find((x) => x.id === args[2]); if (r) r.position = args[0]; return { meta: { changes: 1 } }; }
         if (sql.includes('DELETE FROM reviews')) { need(); db.reviews = db.reviews.filter((x) => x.id !== args[0]); return { meta: { changes: 1 } }; }
         throw Error('Unexpected SQL run: ' + sql);
@@ -47,7 +47,7 @@ const send = (e, a, path, method, payload) => worker.fetch(req(path, method, pay
 const dataJs = async (e) => (await worker.fetch(new Request(base + '/data.js'), e, ctx)).text();
 
 test('validateReview: menerima data sah dan menolak nama, bintang, isi, dan unit yang tidak sesuai', () => {
-  assert.deepEqual(validateReview(good), { ...good, published: true });
+  assert.deepEqual(validateReview(good), { ...good, photo: '', published: true });
   assert.equal(validateReview({ ...good, published: false }).published, false);
   for (const bad of [{ name: 'A' }, { name: 'x'.repeat(41) }, { stars: 0 }, { stars: 6 }, { stars: 2.5 }, { stars: 'lima' }, { body: 'pendek' }, { body: 'x'.repeat(301) }, { product: 'x'.repeat(61) }]) assert.throws(() => validateReview({ ...good, ...bad }), /ulasan|Nama|Bintang|Isi|unit/i, JSON.stringify(bad).slice(0, 40));
   assert.throws(() => validateReview(null), /tidak valid/);
@@ -124,4 +124,16 @@ test('kontrak tampilan: bagian ulasan beranda tersembunyi bawaan, memakai esc(),
   assert.doesNotMatch(read('admin-reviews.js'), /innerHTML|outerHTML|insertAdjacentHTML/);
   assert.match(read('admin.html'), /id="reviewAdmin"/);
   assert.match(read('admin.html'), /<script src="admin-reviews\.js" defer><\/script>/);
+});
+
+test('foto ulasan: jalur aman tersimpan dan tampil di /data.js, jalur berbahaya ditolak, render kartu memakai esc() dan tombol thread X ada', async () => {
+  const e = env(), a = await login(e);
+  const ok = await send(e, a, '/api/admin/reviews', 'POST', { ...good, photo: 'uploads/0a1b2c3d-0000-4000-8000-0123456789ab.jpg' });
+  assert.equal(ok.status, 201);
+  assert.match(await dataJs(e), /"photo":"uploads\/0a1b2c3d-0000-4000-8000-0123456789ab\.jpg"/);
+  for (const bad of ['../etc/passwd', 'https://evil.test/x.jpg', 'uploads/x.svg']) assert.equal((await send(e, a, '/api/admin/reviews', 'POST', { ...good, photo: bad })).status, 400, bad);
+  const read = (p) => readFileSync(new URL('../public/' + p, import.meta.url), 'utf8');
+  const app = read('js/app.js'), block = app.slice(app.indexOf('window.YR_REVIEWS'), app.indexOf('===== 6. RENTAL'));
+  assert.ok(block.includes('esc(image(r.photo))'), 'foto ulasan lewat esc(image())');
+  assert.match(read('index.html'), /href="https:\/\/x\.com\/_yungroll\/status\/2012454741519761819" rel="noopener noreferrer" target="_blank"/);
 });

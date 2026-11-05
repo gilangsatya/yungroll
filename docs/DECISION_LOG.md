@@ -231,3 +231,9 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
 5.  TPDB belum memiliki sumber resmi dalam paket saat ini.
 6.  Tidak ada bukti email receipt telah benar-benar masuk Inbox atau
     website sudah Production.
+
+## D-036 — Kartu testimoni dengan foto review + tombol utas X (5 Nov 2026)
+- Keputusan pemilik: ulasan di beranda berupa kartu persegi panjang (username pembeli, screenshot review, bintang, deskripsi) dan tombol "Lihat semua testimoni di X" ke utas testimoni terpin (`https://x.com/_yungroll/status/2012454741519761819`). Memakai nama terbaru **yungroll**.
+- Fakta yang boleh tampil di bagian kepercayaan (diberikan pemilik, bukan hasil verifikasi sistem): berjualan di X sejak September 2019, lebih dari 1.100 pengikut. Perbarui teks dan `tests/x-trust.test.js` bila angka berubah.
+- Skema: migrasi `0007_review_photo.sql` (kolom `reviews.photo`, jalur `uploads/<uuid>.jpg|png|webp`). Wajib dijalankan sebelum deploy (`npm run db:remote`).
+- Privasi: sensor nomor HP, alamat, dan wajah pada screenshot sebelum diunggah.

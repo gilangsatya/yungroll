@@ -30,15 +30,16 @@ export function validateProduct(body,prior){
   // Foto kondisi dan hasil jepretan bersifat fleksibel: tidak ada jumlah minimum untuk publikasi (maks 4 kondisi, 6 hasil).
   return p;
 }
-// Validasi ulasan buatan admin: nama 2–40, bintang 1–5, isi 10–300, nama unit opsional (maks 60), terbit/sembunyi. prior = data lama untuk pembaruan sebagian.
+// Validasi ulasan buatan admin: nama/username 2–40, bintang 1–5, isi 10–300, nama unit opsional (maks 60), foto review opsional (jalur aman), terbit/sembunyi. prior = data lama untuk pembaruan sebagian.
 export function validateReview(body,prior){
   if(!body||typeof body!=='object'||Array.isArray(body))throw fail('Data ulasan tidak valid.');
-  const src={...prior,...body},name=string(src.name,40),text=string(src.body,300),product=string(src.product||'',60),stars=Number(src.stars);
+  const src={...prior,...body},name=string(src.name,40),text=string(src.body,300),product=string(src.product||'',60),stars=Number(src.stars),photo=src.photo==null?'':String(src.photo);
+  if(photo&&(!photo.startsWith('uploads/')||!safeMedia(photo)))throw fail('Foto ulasan tidak valid. Unggah JPG, PNG, atau WebP.');
   if(name.length<2||name.length>40)throw fail('Nama pemberi ulasan 2–40 karakter.');
   if(!Number.isInteger(stars)||stars<1||stars>5)throw fail('Bintang harus bilangan bulat 1 sampai 5.');
   if(text.length<10||text.length>300)throw fail('Isi ulasan 10–300 karakter.');
   if(product.length>60)throw fail('Nama unit maksimal 60 karakter.');
-  return {name,stars,body:text,product,published:body.published!==undefined?body.published===true:prior?!!prior.published:true};
+  return {name,stars,body:text,product,photo,published:body.published!==undefined?body.published===true:prior?!!prior.published:true};
 }
 export const paymentState=(s,f='accept')=>s==='settlement'||(s==='capture'&&f==='accept')?'paid':s==='capture'?'review':['cancel','deny','expire','failure','refund','partial_refund'].includes(s)?s:'pending';
 // Email bergaya "Flash Diary" (selaras dengan situs): latar kertas, kartu putih, titik REC oranye, judul serif, tombol WhatsApp oranye.

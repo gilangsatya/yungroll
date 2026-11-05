@@ -23,7 +23,7 @@ YUNGROLL/
 ├── src/            # worker.js (titik masuk), routes/ (api.js publik, visitor.js akun Google opsional, admin.js), lib/ (http.js, auth.js, google.js), integrations/ (midtrans, biteship, email), data/store.js, core.js (validasi + template email), rentals.js, seed-cameras.json
 ├── public/         # halaman toko + admin (index, shop, camera, checkout, rent, gallery, guide, admin*), css/ (base.css, style.css), js/ (app.js = logika, effects/ = efek tampilan), assets/ (fonts/ = font host sendiri), _headers (header keamanan aset statis), _redirects (/flash → /), robots.txt
 ├── tests/          # 13 file *.test.js (node:test, memakai mock; v3/v4-contract menjaga kontrak tampilan, security.test.js menjaga header/CSP/admin/unggahan)
-├── migrations/     # 0001_schema.sql … 0006_reviews.sql (D1)
+├── migrations/     # 0001_schema.sql … 0007_review_photo.sql (D1)
 ├── scripts/        # check-syntax.mjs (npm run check), local-config.mjs (config:init, config:check)
 ├── docs/           # handoff, snapshot, decision log, changelog, SRS
 ├── package.json, wrangler.jsonc, .dev.vars.example

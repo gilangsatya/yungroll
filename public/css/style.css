@@ -161,7 +161,7 @@ html.v3-menu-open{overflow:hidden}
 .v3 .footer-mark{display:flex;align-items:flex-start;padding-bottom:.12em;font-size:clamp(72px,22vw,200px);line-height:.8}
 .v3 .footer-mark::after{content:"";flex:none;width:.09em;height:.09em;margin:.12em 0 0 .03em;border-radius:50%;background:var(--flash)}
 .v3 .footer-brand>p:last-child{max-width:34ch;margin-top:20px;color:var(--on-dark-muted);font-size:15px;line-height:1.55}
-.v3 .footer-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.v3 .footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .v3 .footer-links>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .v3 .footer-links small{margin-bottom:8px;font:500 12px/1.4 var(--mono);letter-spacing:.08em;color:var(--on-dark-muted)}
 .v3 .footer-links a{display:inline-flex;align-items:center;min-height:44px;font:500 16px/1.2 var(--font);color:var(--on-dark);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:text-decoration-color 200ms var(--ease)}
@@ -803,8 +803,22 @@ html.v3-menu-open{overflow:hidden}
 .v3 .v3-reviews{display:grid;gap:16px;grid-template-columns:1fr}
 .v3 .v3-review{display:flex;flex-direction:column;gap:14px;margin:0;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
 .v3 .v3-review-stars{font-size:18px;letter-spacing:2px;color:var(--accent)}
+.v3 .v3-review-photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--line)}
+.v3 .v3-reviews-more{margin:28px 0 0;text-align:center}
 .v3 .v3-review blockquote{margin:0;font-size:16px;line-height:1.55;color:var(--ink)}
 .v3 .v3-review figcaption{display:flex;flex-direction:column;gap:2px;margin-top:auto;font-size:14px}
 .v3 .v3-review figcaption span{color:var(--muted)}
 @media (min-width:720px){.v3 .v3-reviews{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1024px){.v3 .v3-reviews{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Ikon X (Twitter) di navbar: ukuran dan hover sama dengan tombol cari. */
+.v3 .nav-social{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;color:var(--ink);transition:background-color 150ms var(--ease)}
+.v3 .nav-social:hover{background:var(--surface)}
+
+/* Bagian kepercayaan "Sudah dipercaya pembeli di X": kotak bergaris, teks kiri dan tombol kanan di layar lebar. */
+.v3 .v3-xtrust-box{display:grid;gap:20px;padding:28px;border:1px solid var(--line);border-radius:24px;background:var(--bg)}
+.v3 .v3-xtrust-box p:not(.eyebrow){max-width:56ch;margin:8px 0 0;color:var(--muted-strong)}
+.v3 .v3-xtrust-box .v3-btn{justify-self:start}
+.v3 .x-trust-note{margin-top:12px}
+.v3 .x-trust-note a{text-decoration:underline;text-underline-offset:3px}
+@media (min-width:720px){.v3 .v3-xtrust-box{grid-template-columns:1fr auto;align-items:center;padding:36px}.v3 .v3-xtrust-box .v3-btn{justify-self:end}}
