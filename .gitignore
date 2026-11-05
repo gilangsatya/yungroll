@@ -11,3 +11,6 @@ node_modules/
 *.sqlite-wal
 .DS_Store
 .wrangler/state/
+
+# berkas kunci sementara Word/Excel
+~$*
