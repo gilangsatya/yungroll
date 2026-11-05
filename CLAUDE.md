@@ -34,7 +34,7 @@ Jalankan `npm install` bila `node_modules` belum ada (diperlukan untuk `npm run 
 ## Teknologi
 - HTML/CSS/JS vanilla, Cloudflare Workers + Static Assets, D1 (`env.DB`), R2 (`env.PHOTOS`)
 - Integrasi: Biteship, Midtrans (Sandbox atau Production lewat `MIDTRANS_ENV`), Resend, tautan WhatsApp
-- Backend (`src/`) dipecah per tanggung jawab, tetapi barisnya **tetap padat** (satu baris per fungsi/rute) karena `tests/security.test.js` memeriksa teksnya. Ikuti gaya itu, jangan memformat ulang. Setiap modul dan fungsi memakai komentar penjelas bahasa Indonesia; tambahkan komentar yang sama untuk fungsi baru.
+- Backend (`src/`) dipecah per tanggung jawab. Seluruh JS diformat Prettier (`.prettierrc.json`: kutip tunggal, lebar 110, LF); jalankan `npx prettier --write` pada berkas JS yang diubah. Tes yang membaca teks sumber memakai pola sesuai format itu, jadi jangan ubah gaya tanpa menjalankan `npm test`. HTML/CSS tidak diformat otomatis (tes kontrak membaca teksnya). Setiap modul dan fungsi memakai komentar penjelas bahasa Indonesia; tambahkan komentar yang sama untuk fungsi baru.
 - Ketergantungan modul searah: `worker.js` → `routes/api.js` → `routes/admin.js` → `integrations/*`, `data/store.js` → `lib/*` → `core.js`. Jangan membuat impor yang berputar.
 - `public/js/app.js` satu IIFE dengan 9 bagian bernomor `=====`; tambah fitur baru di bagian yang sesuai.
 

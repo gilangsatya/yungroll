@@ -80,14 +80,13 @@ Urutan skrip di setiap halaman: `data.js` (dibuat worker, berisi data produk) â†
 | `filter-pills.js` | Pil filter (aria-pressed) |
 | `hero-float.js` | Hero beranda: lima foto acak per kategori (`js/hero-slides.js`), slide-in lalu berputar tiap 4,5 dtk, dijeda di luar layar |
 | `card-tilt.js` | Tilt kartu produk (hanya kursor halus) |
-| `story.js` | Cerita 4 langkah di beranda |
 | `home-carousel.js` | Carousel galeri beranda, otomatis 4 dtk, tombol Jeda |
 | `gallery-lightbox.js` | Lightbox halaman galeri |
 | `guide-toc.js` | Daftar isi panduan |
 | `buy-bar.js` | Bar beli menempel dan unit lain (detail kamera) |
 
 ## 4. Catatan jujur
-- Backend sudah dipecah per modul, tetapi **barisnya sengaja tetap padat** (satu baris per fungsi/rute) karena `tests/security.test.js` memeriksa teksnya. Setiap modul dan fungsi diberi komentar penjelas. Memformat ulang butuh tes yang tidak bergantung pada format; itu pekerjaan lanjutan.
+- Seluruh JS (`src/`, `public/js`, admin, `tests/`) diformat Prettier (5 Nov 2026): satu pernyataan per baris, aturan di `.prettierrc.json`. Tes yang membaca teks sumber (security, paid-popup, v4-contract, dll.) sudah disesuaikan pada pola teksnya. HTML dan CSS sengaja tidak diformat ulang karena tes kontrak membaca markup/CSS apa adanya. Setiap modul dan fungsi tetap diberi komentar penjelas bahasa Indonesia.
 - `js/app.js` masih satu berkas (IIFE) karena bagian-bagiannya berbagi variabel dan dijaga tes teks. Ia dibagi 9 bagian bernomor "=====".
 - Tes otomatis memakai mock; tidak membuktikan Biteship live, email masuk Inbox, atau kesiapan Production. Midtrans masih Sandbox.
 - Produk dan foto yang tampil adalah demo, bukan stok nyata.
