@@ -1,4 +1,4 @@
-/* Galeri beranda: tiga foto (tengah besar, dua samping kecil dan pudar) berputar otomatis tiap 4 detik.
+/* Galeri beranda: tiga foto (tengah besar, dua samping kecil dan pudar) berputar otomatis tiap 2 detik.
    Tanpa panah/titik. Dijeda lewat tombol Jeda, hover, di luar layar, atau tab tersembunyi; reduced motion: statis. */
 import { $, motionOk } from './core.js';
 
@@ -23,7 +23,7 @@ if (carousel && row) {
   const playing = () => autoplay && !userPaused && !hovered && onScreen && !document.hidden;
   function plan() {
     clearTimeout(timer);
-    timer = playing() ? setTimeout(() => { at = (at + 1) % n; render(); plan(); }, 4000) : 0;
+    timer = playing() ? setTimeout(() => { at = (at + 1) % n; render(); plan(); }, 2000) : 0;
   }
   if (autoplay && toggle) {
     toggle.hidden = false;

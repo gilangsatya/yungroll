@@ -39,6 +39,7 @@
     "BITESHIP_ITEM_WIDTH_CM": "15",
     "BITESHIP_ITEM_HEIGHT_CM": "12",
     "ENABLE_TEST_PAYMENT": "true",
-    "TURNSTILE_SITE_KEY": ""
+    "TURNSTILE_SITE_KEY": "",
+    "GOOGLE_CLIENT_ID": "958969181797-6lp4e0spnmg93ch75n5cjok08qi0vl7t.apps.googleusercontent.com"
   }
 }

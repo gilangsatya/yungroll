@@ -2,12 +2,13 @@
    Rute admin dilempar ke routes/admin.js. Alur checkout: shipping/rates (membuat quote) → create-checkout
    (hitung total di server, kunci quote, buat transaksi Midtrans, simpan order pending) → status/notification (verifikasi lunas). */
 import {epoch,err,id,json,limit,now,readJSON,requireSameOrigin} from '../lib/http.js';
-import {sha512} from '../lib/auth.js';
+import {sha512,visitorSession} from '../lib/auth.js';
 import {HOLD_MINUTES,checkAndSetPaid,createSnap,midtransConfigured,midtransEnv,midtransHosts} from '../integrations/midtrans.js';
 import {biteship,normalizeArea} from '../integrations/biteship.js';
 import {emailConfig,maybeReceipt} from '../integrations/email.js';
 import {getProduct,listProducts,orderPublic} from '../data/store.js';
 import {adminRoutes} from './admin.js';
+import {visitorApi} from './visitor.js';
 import {validateBuyer} from '../core.js';
 
 // Unit dianggap ditahan bila ada order checkout LUNAS atau order PENDING yang masih dalam masa tahan (HOLD_MINUTES + 2 menit selisih waktu).
@@ -17,6 +18,7 @@ const heldMessage=`Unit ini sedang dalam proses pembayaran pembeli lain. Coba la
 // Router API publik: mencocokkan path + metode lalu menjalankan logikanya; selain itu 404.
 export async function api(req,env,ctx,path,url){
  if(path.startsWith('/api/admin/'))return adminRoutes(req,env,path);
+ if(path==='/api/me'||path==='/api/my/orders'||path.startsWith('/api/auth/'))return visitorApi(req,env,path,url);
  if(path==='/api/security/config'&&req.method==='GET')return json({turnstileEnabled:Boolean(env.TURNSTILE_SITE_KEY&&env.TURNSTILE_SECRET_KEY),siteKey:env.TURNSTILE_SITE_KEY||null});
  if(path==='/api/health'&&req.method==='GET')return json({ok:true,version:'YUNGROLL v10.4 Cloudflare TEST',mode:midtransEnv(env)==='production'?'PRODUCTION':'SANDBOX ONLY',db:'D1',photos:'R2',midtransSandboxConfigured:midtransConfigured(env),biteshipConfigured:Boolean(env.BITESHIP_API_KEY&&!env.BITESHIP_API_KEY.startsWith('ISI_')),resendConfigured:emailConfig(env).missing.indexOf('RESEND_API_KEY')===-1,emailEnabled:env.ENABLE_SANDBOX_EMAIL==='true',emailReady:emailConfig(env).ready});
  if(path==='/api/catalog/products'&&req.method==='GET'){await limit(req,env,'catalog',60);return json({success:true,products:await listProducts(env)});}
@@ -58,6 +60,8 @@ export async function api(req,env,ctx,path,url){
   // Kunci stok: order pending dibuat LEBIH DULU secara atomik (hanya bila tidak ada order lunas/pending lain untuk unit ini), baru transaksi Midtrans dibuat.
   const reserved=await env.DB.prepare('INSERT INTO orders(order_id,kind,amount,product_id,product_name,buyer_name,buyer_phone,buyer_email,address,destination_area_id,shipping,status,created_at,updated_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS('+heldSql+')').bind(orderId,'checkout',amount,p.id,(p.brand+' '+p.model).slice(0,130),buyer.name,buyer.phone,buyer.email,buyer.address,quote.destination_area_id,quote.price,'pending',now(),now(),p.id,holdCutoff()).run();
   if(!reserved.meta?.changes){await env.DB.prepare('UPDATE shipping_quotes SET used_at=NULL WHERE id=?').bind(quote.id).run();throw err(heldMessage,409);}
+  // Pembeli yang login Google (opsional): tautkan pesanan ke akunnya. Kegagalan di sini tidak boleh menggagalkan checkout.
+  try{const vs=await visitorSession(req,env);if(vs)await env.DB.prepare('UPDATE orders SET visitor_id=? WHERE order_id=?').bind(vs.visitor_id,orderId).run();}catch{}
   let snap;try{snap=await createSnap(env,orderId,amount,[{id:p.id,price:p.price,name:(p.brand+' '+p.model).slice(0,50)},{id:'shipping',price:quote.price,name:'Ongkos kirim'}],buyer);}catch(e){await env.DB.prepare("UPDATE orders SET status='failed',updated_at=? WHERE order_id=?").bind(now(),orderId).run();throw e;}
   return json({success:true,orderId,amount,...snap},201);
  }

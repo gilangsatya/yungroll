@@ -265,3 +265,18 @@ aside.admin-note p{margin:0}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* Pengelola ulasan pembeli (admin): formulir + daftar kartu. */
+.review-admin-form{display:grid;gap:12px;margin:12px 0 24px}
+.review-admin-form label{display:grid;gap:6px}
+.review-admin-actions{display:flex;flex-wrap:wrap;gap:8px}
+.review-admin-title{margin:8px 0}
+.review-admin-list{display:grid;gap:12px}
+.review-admin-card{display:grid;gap:8px;padding:16px;border:1px solid var(--line,#e3e1da);border-radius:14px;background:#fff}
+.review-admin-card.is-hidden{opacity:.65;background:var(--paper,#f7f6f2)}
+.review-admin-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.review-admin-stars{color:var(--accent,#c2410c);letter-spacing:2px}
+.review-admin-body{margin:0;line-height:1.5}
+.review-admin-delete{color:#b42318;border-color:#b42318}
+.admin-badge{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border:1px solid var(--line,#e3e1da);border-radius:999px;font:500 12px/1 var(--mono)}
+.admin-badge.ok{border-color:#1e6b3a;color:#1e6b3a}

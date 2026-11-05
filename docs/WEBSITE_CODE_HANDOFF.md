@@ -62,9 +62,21 @@ lokal.
 -   `RECEIPT_FROM`
 -   `YUNGROLL_WA_NUMBER`
 -   `TURNSTILE_SECRET_KEY` bila anti-bot digunakan
+-   `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` untuk login Google opsional pengunjung (kosongkan = tombol Masuk tidak tampil)
 
 Jangan menyimpan key asli dalam Project Knowledge. Gunakan `.dev.vars`
 lokal.
+
+### Ulasan pembeli (D-035)
+
+Dikelola admin di tab "06 / Ulasan pembeli" pada dashboard. Terapkan `0006_reviews.sql` dengan `npm run db:local` dan `npm run db:remote` sebelum memakainya online. Rute: `GET/POST /api/admin/reviews`, `POST /api/admin/reviews/order`, `PATCH/DELETE /api/admin/reviews/:id` (`src/routes/admin.js`); tampil publik lewat `/data.js` (`reviewsDataJs` di `src/data/store.js`) dan dirender di `public/js/app.js`. Tes: `tests/reviews.test.js`.
+
+### Login Google opsional pengunjung (D-034)
+
+1.  Google Cloud Console → Credentials → OAuth client ID (Web application). Redirect URI: `https://yungroll.com/api/auth/google/callback`, versi `www`, alamat `workers.dev`, dan `http://localhost:8787/...` / `http://127.0.0.1:8787/...` untuk lokal. Scope hanya `openid email profile`.
+2.  `GOOGLE_CLIENT_ID` boleh ditaruh di `wrangler.jsonc` (`vars`); `GOOGLE_CLIENT_SECRET` hanya lewat `npx wrangler secret put GOOGLE_CLIENT_SECRET` (online) atau `.dev.vars` (lokal). Jangan ditempel ke chat atau dokumen.
+3.  Terapkan migration: `npm run db:local` dan `npm run db:remote` (`0005_visitors.sql`: tabel `visitors`, `visitor_sessions`, kolom `orders.visitor_id`).
+4.  Rute: `GET /api/auth/google/start`, `GET /api/auth/google/callback`, `GET /api/me`, `POST /api/auth/logout`, `GET /api/my/orders`, `DELETE /api/me` (`src/routes/visitor.js`, `src/lib/google.js`). Tes: `tests/visitor-login.test.js` (Google dan database tiruan).
 
 ## Tes email dan receipt
 

@@ -104,7 +104,7 @@ test('galeri beranda: pita gelap, tiga foto tanpa panah/titik, tombol bergaris k
   assert.match(css, /\.v3 \.v3-cslide\[data-pos="prev"\],\.v3 \.v3-cslide\[data-pos="next"\]\{opacity:\.\d+;scale:\.\d+\}/, 'samping kecil dan pudar');
   assert.match(css, /\.v3 \.v3-box-btn\{[^}]*min-height:48px;[^}]*border:1\.5px solid currentColor;border-radius:999px/, 'tombol bergaris berbentuk pil, ≥48px');
   const js = readPublic('js/effects/home-carousel.js');
-  assert.match(js, /4000/, 'ganti tiap 4 detik');
+  assert.match(js, /2000/, 'ganti tiap 2 detik (permintaan pemilik 2026-11-05)');
   assert.match(js, /motionOk\(\)/);
   assert.match(js, /IntersectionObserver/);
   assert.match(js, /visibilitychange/);

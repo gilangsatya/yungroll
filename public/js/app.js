@@ -20,6 +20,13 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileMenu();});
   document.addEventListener('click',e=>{if(mainNav?.classList.contains('is-open')&&!e.target.closest('.navbar'))closeMobileMenu();});
   function toast(message){const el=$('#toast');if(!el)return;el.textContent=message;el.classList.add('is-visible');clearTimeout(window._yrToast);window._yrToast=setTimeout(()=>el.classList.remove('is-visible'),3600);}
+  // Akun pengunjung OPSIONAL (login Google): tautan kecil di navbar. Bila login Google belum dikonfigurasi di server, tidak ada yang ditambahkan dan situs bekerja seperti biasa.
+  const meReady=fetch('/api/me',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  meReady.then(me=>{const tools=$('.nav-tools');if(!tools||!me||(!me.user&&!me.googleEnabled))return;const a=document.createElement('a');a.className='nav-account';
+    if(me.user){a.href='orders.html';a.textContent=me.user.name.split(' ')[0]||'Akun';a.setAttribute('aria-label','Pesanan saya — '+me.user.name);}
+    else{a.href='/api/auth/google/start?return='+encodeURIComponent(location.pathname+location.search);a.textContent='Masuk';a.setAttribute('aria-label','Masuk dengan Google (opsional)');}
+    tools.prepend(a);});
+  if(params.get('login')==='gagal')toast('Masuk dengan Google gagal. Coba lagi, atau lanjut belanja tanpa login.');
   // ===== 3. PENCARIAN GLOBAL: kotak cari di navbar menyaring window.YR_PRODUCTS (data dari /data.js) =====
   const searchModal=$('#site-search');
   $$('[data-search-open]').forEach(el=>el.addEventListener('click',()=>{if(!searchModal)return;searchModal.showModal();$('#global-search-input')?.focus();}));
@@ -71,6 +78,9 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
   ];
   const carouselPick=['photos/hasil-14.jpeg','photos/hasil-18.jpeg','photos/hasil-19.jpeg','photos/hasil-15.jpeg','photos/hasil-03.jpeg'];const homeRow=$('#homeGalleryRow');
   if(homeRow)homeRow.innerHTML=carouselPick.map(f=>{const p=galleryPhotos.find(x=>x.f===f);return `<li class="v3-cslide"><img src="${image(p.f)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"></li>`;}).join('');
+  // Ulasan pembeli di beranda: data window.YR_REVIEWS dari /data.js (dikelola admin lewat dashboard). Bagian tetap tersembunyi bila belum ada ulasan terbit.
+  const reviews=window.YR_REVIEWS||[],reviewBox=$('#reviewList');
+  if(reviewBox&&reviews.length){reviewBox.innerHTML=reviews.map(r=>`<figure class="v3-review"><div aria-label="${Number(r.stars)} dari 5 bintang" class="v3-review-stars" role="img">${'★'.repeat(r.stars)}${'☆'.repeat(5-r.stars)}</div><blockquote>${esc(r.body)}</blockquote><figcaption><strong>${esc(r.name)}</strong>${r.product?`<span>${esc(r.product)}</span>`:''}</figcaption></figure>`).join('');$('#reviews').hidden=false;}
   // ===== 6. RENTAL: daftar unit rental, informatif saja (pengajuan lewat WhatsApp ada di js/rent-request.js) =====
   // Rental availability is confirmed manually; do not render simulated calendar dates.
   const rentGrid=$('#rentalProducts');if(rentGrid){const search=$('#rentalSearch');const fb=pills($('#rentBrandPills'),uniq(rentals,'brand'),'All brands',()=>render());function render(){const r=rentals.filter(p=>fb.ok(p.brand)&&(p.brand+' '+p.model).toLowerCase().includes((search?.value||'').toLowerCase()));rentGrid.innerHTML=r.map(p=>`<article class="rental-card"><div class="rental-card-img"><img src="${image(p.img)}" alt="Foto ${esc(p.brand)} ${esc(p.model)}"><span data-status="${esc(p.status)}">${esc(p.status)}</span></div><div class="rental-card-text"><small>RENTAL / UNIT TERPISAH</small><h3>${esc(p.brand)} ${esc(p.model)}</h3><p>${rupiah(p.rate)} <span>/ hari · harga contoh</span></p>${p.shots?.length?`<div class="rental-card-shots">${p.shots.map(f=>`<img src="${image(f)}" alt="Hasil foto ${esc(p.brand)} ${esc(p.model)}" loading="lazy" decoding="async">`).join('')}</div>`:''}<a href="#rentalAvailability" class="outline-link">Info jadwal ↓</a></div></article>`).join('')||'<p>Tidak ada kamera rental yang cocok.</p>';}search?.addEventListener('input',render);render();}
@@ -120,6 +130,8 @@ const productCard=p=>`<article class="item-card"><a class="item-art" href="camer
     };
     const updateButtons=()=>{const cooling=Date.now()<cooldownUntil;payBtn.disabled=working||cooling||!sandboxReady||!p||p.status!=='Ready'||!selectedArea||!selectedRate;if(payHint&&!working&&!cooling)payHint.textContent=payHintText();};
     checkoutForm.addEventListener('input',updateButtons);updateButtons();
+    // Pembeli yang login Google: nama dan email terisi otomatis (boleh diubah). Pembeli tanpa login tidak terpengaruh sama sekali.
+    meReady.then(me=>{if(!me?.user)return;const f=n=>checkoutForm.elements.namedItem(n);for(const [n,v] of [['name',me.user.name],['email',me.user.email],['emailConfirm',me.user.email]])if(f(n)&&!f(n).value)f(n).value=v;const help=$('#emailHelp');if(help)help.textContent='Nama dan email terisi dari akun Google-mu (boleh diubah). Receipt dikirim ke email ini dan pesanan tercatat di Pesanan saya.';updateButtons();});
     function setCooldown(seconds){
       cooldownUntil=Date.now()+Math.min(3600,Math.max(1,Math.ceil(seconds)))*1000;
       if(cooldownTimer)clearInterval(cooldownTimer);

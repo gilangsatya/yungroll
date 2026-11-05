@@ -23,6 +23,14 @@ export async function heroConfig(env){try{const r=await env.DB.prepare('SELECT d
 export async function heroDataJs(env){const h=await heroConfig(env);return h?'window.YR_HERO = '+JSON.stringify(h.photos).replace(/</g,'\\u003c')+';\n':'';}
 // Memastikan foto hero yang diunggah benar-benar ada di R2.
 export async function validateHeroRefs(env,h){for(const x of new Set(h.photos.filter(s=>s.startsWith('uploads/')))){if(!(await env.PHOTOS.head(x)))throw err('Salah satu foto hero tidak ditemukan di Storage. Unggah ulang foto.');}}
+// Ulasan terbit untuk beranda (maks 12, urut posisi); kosong bila belum ada ulasan atau tabel belum dimigrasi.
+export async function publicReviews(env){try{const d=await env.DB.prepare('SELECT name,stars,body,product FROM reviews WHERE published=1 ORDER BY position ASC,created_at DESC LIMIT 12').all();return d.results||[];}catch{return [];}}
+// Mengubah ulasan terbit menjadi potongan JavaScript untuk /data.js (tanda < di-escape).
+export async function reviewsDataJs(env){const r=await publicReviews(env);return r.length?'window.YR_REVIEWS = '+JSON.stringify(r).replace(/</g,'\\u003c')+';\n':'';}
+// Semua ulasan untuk dashboard admin (termasuk yang disembunyikan).
+export async function listReviews(env){try{const d=await env.DB.prepare('SELECT id,name,stars,body,product,published,position,created_at FROM reviews ORDER BY position ASC,created_at DESC').all();return (d.results||[]).map(r=>({...r,published:!!r.published}));}catch{throw err('Tabel ulasan belum ada. Jalankan migrasi database (npm run db:local).',503);}}
+// Satu ulasan berdasarkan id; null bila tidak ada.
+export async function getReview(env,reviewId){try{const r=await env.DB.prepare('SELECT id,name,stars,body,product,published,position FROM reviews WHERE id=?').bind(reviewId).first();return r?{...r,published:!!r.published}:null;}catch{throw err('Tabel ulasan belum ada. Jalankan migrasi database (npm run db:local).',503);}}
 // Memastikan foto produk yang diunggah benar-benar ada di R2.
 export async function validatePhotoRefs(env,p){const paths=[p.img,...p.shots,...p.conditionPhotos.filter(Boolean)].filter(x=>x.startsWith('uploads/'));for(const x of new Set(paths)){if(!(await env.PHOTOS.head(x)))throw err('Salah satu foto tidak ditemukan di Storage. Unggah ulang foto.');}}
 // Bentuk order yang aman dikirim ke browser (tanpa email, alamat, atau nomor HP pembeli).

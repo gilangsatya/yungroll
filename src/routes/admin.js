@@ -5,8 +5,8 @@ import {epoch,err,id,isLocal,json,limit,now,readJSON,requireSameOrigin} from '..
 import {adminConfigured,adminSession,passwordMatches,requireAdmin,sessionCookie} from '../lib/auth.js';
 import {checkAndSetPaid} from '../integrations/midtrans.js';
 import {emailConfig,isValidEmail,maybeReceipt,sendResend} from '../integrations/email.js';
-import {getProduct,heroConfig,listProducts,orderPublic,quizConfig,updateProduct,validateHeroRefs,validatePhotoRefs,validateQuizRefs} from '../data/store.js';
-import {validateHero,validateProduct,validateQuiz,testEmailHTML} from '../core.js';
+import {getProduct,getReview,heroConfig,listProducts,listReviews,orderPublic,quizConfig,updateProduct,validateHeroRefs,validatePhotoRefs,validateQuizRefs} from '../data/store.js';
+import {validateHero,validateProduct,validateQuiz,validateReview,testEmailHTML} from '../core.js';
 
 // Tipe foto yang diizinkan dan ekstensinya.
 const types={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
@@ -39,6 +39,21 @@ export async function adminRoutes(req,env,path){
   return json({success:true,hero:h});
  }
  if(path==='/api/admin/hero'&&req.method==='DELETE'){try{await env.DB.prepare('DELETE FROM hero_config WHERE id=1').run();}catch{throw err('Tabel hero belum ada. Jalankan migrasi database (npm run db:local).',503);}return json({success:true});}
+ // Ulasan pembeli (dikelola admin): daftar, tambah, ubah/sembunyikan, urutan, hapus. Semua sesudah requireAdmin (tulis = sesi + CSRF + same-origin).
+ if(path==='/api/admin/reviews'&&req.method==='GET')return json({success:true,reviews:await listReviews(env)});
+ if(path==='/api/admin/reviews'&&req.method==='POST'){
+  const r=validateReview(await readJSON(req),null),rid=id('rv-'),t=now();
+  try{await env.DB.prepare('INSERT INTO reviews(id,name,stars,body,product,published,position,created_at,updated_at) SELECT ?,?,?,?,?,?,COALESCE(MAX(position),0)+1,?,? FROM reviews').bind(rid,r.name,r.stars,r.body,r.product,r.published?1:0,t,t).run();}catch{throw err('Tabel ulasan belum ada. Jalankan migrasi database (npm run db:local).',503);}
+  return json({success:true,review:await getReview(env,rid)},201);
+ }
+ if(path==='/api/admin/reviews/order'&&req.method==='POST'){
+  const ids=(await readJSON(req)).ids;if(!Array.isArray(ids)||ids.length>100||ids.some(x=>typeof x!=='string'||!/^rv-[\w-]{1,60}$/.test(x)))throw err('Urutan ulasan tidak valid.');
+  for(const [i,rid] of ids.entries())await env.DB.prepare('UPDATE reviews SET position=?,updated_at=? WHERE id=?').bind(i+1,now(),rid).run();
+  return json({success:true,reviews:await listReviews(env)});
+ }
+ const rv=path.match(/^\/api\/admin\/reviews\/(rv-[\w-]{1,60})$/);
+ if(rv&&req.method==='PATCH'){const prior=await getReview(env,rv[1]);if(!prior)throw err('Ulasan tidak ditemukan.',404);const r=validateReview(await readJSON(req),prior);await env.DB.prepare('UPDATE reviews SET name=?,stars=?,body=?,product=?,published=?,updated_at=? WHERE id=?').bind(r.name,r.stars,r.body,r.product,r.published?1:0,now(),rv[1]).run();return json({success:true,review:await getReview(env,rv[1])});}
+ if(rv&&req.method==='DELETE'){if(!await getReview(env,rv[1]))throw err('Ulasan tidak ditemukan.',404);await env.DB.prepare('DELETE FROM reviews WHERE id=?').bind(rv[1]).run();return json({success:true});}
  // Demo publish helper is exclusively for local sandbox testing and always requires admin session + CSRF.
  if(path==='/api/admin/demo/publish-one'&&req.method==='POST'){
   if(!isLocal(req))throw err('Publikasi cepat demo hanya tersedia di server lokal.',403);
