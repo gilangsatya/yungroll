@@ -394,7 +394,7 @@
     reviewBox.innerHTML = reviews
       .map(
         (r) =>
-          `<figure class="v3-review">${r.photo ? `<img alt="Screenshot ulasan dari ${esc(r.name)}" class="v3-review-photo" decoding="async" loading="lazy" src="${esc(image(r.photo))}">` : ''}<div aria-label="${Number(r.stars)} dari 5 bintang" class="v3-review-stars" role="img">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div><blockquote>${esc(r.body)}</blockquote><figcaption><strong>${esc(r.name)}</strong>${r.product ? `<span>${esc(r.product)}</span>` : ''}</figcaption></figure>`
+          `<figure class="v3-review"><div aria-label="${Number(r.stars)} dari 5 bintang" class="v3-review-stars" role="img">${'★'.repeat(r.stars)}${'☆'.repeat(5 - r.stars)}</div><blockquote>${esc(r.body)}</blockquote><figcaption><strong>${esc(r.name)}</strong>${r.product ? `<span>${esc(r.product)}</span>` : ''}</figcaption></figure>`
       )
       .join('');
     $('#reviews').hidden = false;

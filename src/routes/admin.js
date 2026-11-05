@@ -16,8 +16,7 @@ import {
   updateProduct,
   validateHeroRefs,
   validatePhotoRefs,
-  validateQuizRefs,
-  validateReviewPhoto
+  validateQuizRefs
 } from '../data/store.js';
 import { validateHero, validateProduct, validateQuiz, validateReview, testEmailHTML } from '../core.js';
 
@@ -129,12 +128,11 @@ export async function adminRoutes(req, env, path) {
     const r = validateReview(await readJSON(req), null),
       rid = id('rv-'),
       t = now();
-    await validateReviewPhoto(env, r.photo);
     try {
       await env.DB.prepare(
-        'INSERT INTO reviews(id,name,stars,body,product,photo,published,position,created_at,updated_at) SELECT ?,?,?,?,?,?,?,COALESCE(MAX(position),0)+1,?,? FROM reviews'
+        'INSERT INTO reviews(id,name,stars,body,product,published,position,created_at,updated_at) SELECT ?,?,?,?,?,?,COALESCE(MAX(position),0)+1,?,? FROM reviews'
       )
-        .bind(rid, r.name, r.stars, r.body, r.product, r.photo, r.published ? 1 : 0, t, t)
+        .bind(rid, r.name, r.stars, r.body, r.product, r.published ? 1 : 0, t, t)
         .run();
     } catch {
       throw err('Tabel ulasan belum ada. Jalankan migrasi database (npm run db:local).', 503);
@@ -160,11 +158,10 @@ export async function adminRoutes(req, env, path) {
     const prior = await getReview(env, rv[1]);
     if (!prior) throw err('Ulasan tidak ditemukan.', 404);
     const r = validateReview(await readJSON(req), prior);
-    await validateReviewPhoto(env, r.photo);
     await env.DB.prepare(
-      'UPDATE reviews SET name=?,stars=?,body=?,product=?,photo=?,published=?,updated_at=? WHERE id=?'
+      'UPDATE reviews SET name=?,stars=?,body=?,product=?,published=?,updated_at=? WHERE id=?'
     )
-      .bind(r.name, r.stars, r.body, r.product, r.photo, r.published ? 1 : 0, now(), rv[1])
+      .bind(r.name, r.stars, r.body, r.product, r.published ? 1 : 0, now(), rv[1])
       .run();
     return json({ success: true, review: await getReview(env, rv[1]) });
   }

@@ -35,7 +35,7 @@ class DB {
             results: sorted()
               .filter((r) => r.published)
               .slice(0, 12)
-              .map(({ name, stars, body, product, photo }) => ({ name, stars, body, product, photo }))
+              .map(({ name, stars, body, product }) => ({ name, stars, body, product }))
           };
         }
         if (sql.includes('FROM reviews ORDER BY')) {
@@ -72,14 +72,13 @@ class DB {
         }
         if (sql.includes('INSERT INTO reviews')) {
           need();
-          const [id, name, stars, body, product, photo, published, t] = args;
+          const [id, name, stars, body, product, published, t] = args;
           db.reviews.push({
             id,
             name,
             stars,
             body,
             product,
-            photo,
             published,
             position: Math.max(0, ...db.reviews.map((r) => r.position)) + 1,
             created_at: t + String(++db.n).padStart(3, '0')
@@ -88,10 +87,10 @@ class DB {
         }
         if (sql.includes('UPDATE reviews SET name=?')) {
           need();
-          const [name, stars, body, product, photo, published, , id] = args;
+          const [name, stars, body, product, published, , id] = args;
           Object.assign(
             db.reviews.find((x) => x.id === id),
-            { name, stars, body, product, photo, published }
+            { name, stars, body, product, published }
           );
           return { meta: { changes: 1 } };
         }
@@ -140,7 +139,7 @@ const send = (e, a, path, method, payload) =>
 const dataJs = async (e) => (await worker.fetch(new Request(base + '/data.js'), e, ctx)).text();
 
 test('validateReview: menerima data sah dan menolak nama, bintang, isi, dan unit yang tidak sesuai', () => {
-  assert.deepEqual(validateReview(good), { ...good, photo: '', published: true });
+  assert.deepEqual(validateReview(good), { ...good, published: true });
   assert.equal(validateReview({ ...good, published: false }).published, false);
   for (const bad of [
     { name: 'A' },
@@ -270,23 +269,16 @@ test('kontrak tampilan: bagian ulasan beranda tersembunyi bawaan, memakai esc(),
   assert.match(read('admin.html'), /<script src="admin-reviews\.js" defer><\/script>/);
 });
 
-test('foto ulasan: jalur aman tersimpan dan tampil di /data.js, jalur berbahaya ditolak, render kartu memakai esc() dan tombol thread X ada', async () => {
-  const e = env(),
-    a = await login(e);
-  const ok = await send(e, a, '/api/admin/reviews', 'POST', {
-    ...good,
-    photo: 'uploads/0a1b2c3d-0000-4000-8000-0123456789ab.jpg'
-  });
-  assert.equal(ok.status, 201);
-  assert.match(await dataJs(e), /"photo":"uploads\/0a1b2c3d-0000-4000-8000-0123456789ab\.jpg"/);
-  for (const bad of ['../etc/passwd', 'https://evil.test/x.jpg', 'uploads/x.svg'])
-    assert.equal((await send(e, a, '/api/admin/reviews', 'POST', { ...good, photo: bad })).status, 400, bad);
+test('kartu ulasan hanya teks (username + deskripsi): tanpa foto, esc() dipakai, dan tombol utas X ada', () => {
   const read = (p) => readFileSync(new URL('../public/' + p, import.meta.url), 'utf8');
   const app = read('js/app.js'),
     block = app.slice(app.indexOf('window.YR_REVIEWS'), app.indexOf('===== 6. RENTAL'));
-  assert.ok(block.includes('esc(image(r.photo))'), 'foto ulasan lewat esc(image())');
-  assert.match(
-    read('index.html'),
-    /href="https:\/\/x\.com\/_yungroll\/status\/2012454741519761819" rel="noopener noreferrer" target="_blank"/
+  assert.doesNotMatch(block, /<img|photo/, 'kartu ulasan tanpa gambar');
+  assert.doesNotMatch(read('admin-reviews.js'), /photo|upload/, 'form admin tanpa unggah foto');
+  assert.ok(
+    read('index.html').includes(
+      'href="https://x.com/_yungroll/status/2012454741519761819" rel="noopener noreferrer" target="_blank"'
+    ),
+    'tombol utas testimoni X'
   );
 });

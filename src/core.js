@@ -103,10 +103,7 @@ export function validateReview(body, prior) {
     name = string(src.name, 40),
     text = string(src.body, 300),
     product = string(src.product || '', 60),
-    stars = Number(src.stars),
-    photo = src.photo == null ? '' : String(src.photo);
-  if (photo && (!photo.startsWith('uploads/') || !safeMedia(photo)))
-    throw fail('Foto ulasan tidak valid. Unggah JPG, PNG, atau WebP.');
+    stars = Number(src.stars);
   if (name.length < 2 || name.length > 40) throw fail('Nama pemberi ulasan 2–40 karakter.');
   if (!Number.isInteger(stars) || stars < 1 || stars > 5)
     throw fail('Bintang harus bilangan bulat 1 sampai 5.');
@@ -117,7 +114,6 @@ export function validateReview(body, prior) {
     stars,
     body: text,
     product,
-    photo,
     published: body.published !== undefined ? body.published === true : prior ? !!prior.published : true
   };
 }

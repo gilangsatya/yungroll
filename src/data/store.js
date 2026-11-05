@@ -102,7 +102,7 @@ export async function validateHeroRefs(env, h) {
 export async function publicReviews(env) {
   try {
     const d = await env.DB.prepare(
-      'SELECT name,stars,body,product,photo FROM reviews WHERE published=1 ORDER BY position ASC,created_at DESC LIMIT 12'
+      'SELECT name,stars,body,product FROM reviews WHERE published=1 ORDER BY position ASC,created_at DESC LIMIT 12'
     ).all();
     return d.results || [];
   } catch {
@@ -118,7 +118,7 @@ export async function reviewsDataJs(env) {
 export async function listReviews(env) {
   try {
     const d = await env.DB.prepare(
-      'SELECT id,name,stars,body,product,photo,published,position,created_at FROM reviews ORDER BY position ASC,created_at DESC'
+      'SELECT id,name,stars,body,product,published,position,created_at FROM reviews ORDER BY position ASC,created_at DESC'
     ).all();
     return (d.results || []).map((r) => ({ ...r, published: !!r.published }));
   } catch {
@@ -129,7 +129,7 @@ export async function listReviews(env) {
 export async function getReview(env, reviewId) {
   try {
     const r = await env.DB.prepare(
-      'SELECT id,name,stars,body,product,photo,published,position FROM reviews WHERE id=?'
+      'SELECT id,name,stars,body,product,published,position FROM reviews WHERE id=?'
     )
       .bind(reviewId)
       .first();
@@ -137,11 +137,6 @@ export async function getReview(env, reviewId) {
   } catch {
     throw err('Tabel ulasan belum ada. Jalankan migrasi database (npm run db:local).', 503);
   }
-}
-// Memastikan foto ulasan yang diunggah benar-benar ada di R2.
-export async function validateReviewPhoto(env, photo) {
-  if (photo && photo.startsWith('uploads/') && !(await env.PHOTOS.head(photo)))
-    throw err('Foto ulasan tidak ditemukan di Storage. Unggah ulang foto.');
 }
 // Memastikan foto produk yang diunggah benar-benar ada di R2.
 export async function validatePhotoRefs(env, p) {
