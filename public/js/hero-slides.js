@@ -10,7 +10,7 @@ export const HERO_CATEGORIES = {
   suasana: f(22, 3, 5)
 };
 
-function shuffle(list, rand) {
+export function shuffle(list, rand = Math.random) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));

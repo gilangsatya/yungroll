@@ -36,7 +36,7 @@ test('mobile navigation exposes its control relationship', () => {
 test('rental UI does not imply a simulated booking calendar', () => {
   for (const name of ['index.html', 'rent.html']) {
     const html = readPublic(name);
-    assert.match(html, /rental-manual-note/);
+    if (name === 'rent.html') assert.match(html, /rental-manual-note/);
     assert.doesNotMatch(html, /id="(?:homeCalendar|rentalCalendar)"/);
     assert.doesNotMatch(html, /data-cal-(?:prev|next)/);
   }

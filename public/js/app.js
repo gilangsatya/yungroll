@@ -68,13 +68,26 @@
       a.setAttribute('aria-label', 'Pesanan saya — ' + me.user.name);
     } else {
       a.href = '/api/auth/google/start?return=' + encodeURIComponent(location.pathname + location.search);
-      a.textContent = 'Masuk';
+      a.classList.add('nav-account--cta');
+      const full = document.createElement('span'),
+        short = document.createElement('span');
+      full.className = 'nav-account-full';
+      full.textContent = 'Masuk dengan Google';
+      short.className = 'nav-account-short';
+      short.textContent = 'Masuk';
+      a.append(full, short);
       a.setAttribute('aria-label', 'Masuk dengan Google (opsional)');
     }
     tools.prepend(a);
   });
   if (params.get('login') === 'gagal')
     toast('Masuk dengan Google gagal. Coba lagi, atau lanjut belanja tanpa login.');
+  // Tautan WhatsApp di footer: tampil hanya bila nomor admin valid (window.YR_WA dari server).
+  const waFooter = $('[data-wa-link]');
+  if (waFooter && /^[0-9]{8,15}$/.test(String(window.YR_WA || ''))) {
+    waFooter.href = 'https://wa.me/' + window.YR_WA;
+    waFooter.hidden = false;
+  }
   // ===== 3. PENCARIAN GLOBAL: kotak cari di navbar menyaring window.YR_PRODUCTS (data dari /data.js) =====
   const searchModal = $('#site-search');
   $$('[data-search-open]').forEach((el) =>
@@ -398,6 +411,29 @@
       )
       .join('');
     $('#reviews').hidden = false;
+  }
+  // Kotak rental di beranda: satu foto unit rental yang bergantian otomatis (4 detik), disertai nama dan harga per hari.
+  const rentalImg = $('#rentalSlideImg'),
+    rentalLine = $('#rentalSlideLine');
+  if (rentalImg && rentalLine && rentals.length) {
+    let at = 0;
+    const show = () => {
+      const u = rentals[at];
+      rentalImg.src = image(u.img);
+      rentalImg.alt = 'Foto ' + u.brand + ' ' + u.model;
+      rentalLine.textContent = u.brand + ' ' + u.model + ' · ' + rupiah(u.rate) + ' / hari';
+    };
+    show();
+    if (rentals.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      setInterval(() => {
+        if (document.hidden) return;
+        rentalImg.classList.add('is-swap');
+        setTimeout(() => {
+          at = (at + 1) % rentals.length;
+          show();
+          rentalImg.classList.remove('is-swap');
+        }, 250);
+      }, 4000);
   }
   // ===== 6. RENTAL: daftar unit rental, informatif saja (pengajuan lewat WhatsApp ada di js/rent-request.js) =====
   // Rental availability is confirmed manually; do not render simulated calendar dates.

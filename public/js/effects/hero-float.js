@@ -1,11 +1,11 @@
-/* Hero beranda: lima foto melayang yang masuk dengan animasi slide-in lalu berputar otomatis tiap 4,5 detik ala coverflow
+/* Hero beranda: lima foto melayang yang masuk dengan animasi slide-in lalu berputar otomatis tiap 4 detik ala coverflow
    (tengah besar, dua samping kecil dan miring). Tidak interaktif (aria-hidden + inert).
-   Foto dari pengaturan admin (window.YR_HERO, tepat 5) bila ada; tanpa itu, diacak per kategori tiap muat halaman
+   Foto dari pengaturan admin (window.YR_HERO, tepat 5) bila ada, urutannya diacak tiap muat halaman; tanpa itu, diacak per kategori tiap muat halaman
    (js/hero-slides.js). Melayang = animasi CSS; modul ini mengisi foto, memasang kelas is-ready (memicu slide-in),
    menggeser posisi (data-pos), dan menjeda saat hero di luar layar atau tab tersembunyi.
    Reduced motion: transisi mati lewat CSS, foto langsung di posisi akhir dan tidak berputar. */
 import { $, $$, motionOk } from './core.js';
-import { pickHeroPhotos } from '../hero-slides.js';
+import { pickHeroPhotos, shuffle } from '../hero-slides.js';
 
 const hero = $('[data-hero]');
 const float = $('[data-hero-float]');
@@ -14,7 +14,7 @@ if (hero && float) {
   const n = cards.length;
   const images = cards.map((card) => $('[data-float-photo]', card));
   const configured = window.YR_HERO;
-  (Array.isArray(configured) && configured.length === n ? configured : pickHeroPhotos())
+  (Array.isArray(configured) && configured.length === n ? shuffle(configured) : pickHeroPhotos())
     .slice(0, n)
     .forEach((name, i) => {
       images[i].src = 'assets/' + encodeURIComponent(name).replace(/%2F/gi, '/');
@@ -44,7 +44,7 @@ if (hero && float) {
           at = (at + 1) % n;
           render();
           plan();
-        }, 4500)
+        }, 4000)
       : 0;
   };
   const sync = () => {

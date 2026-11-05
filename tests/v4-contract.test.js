@@ -165,7 +165,7 @@ test('hero: copy rata kiri, CTA utama + rekomendasi; kanan lima foto melayang ot
   assert.match(js, /IntersectionObserver/, 'dijeda saat di luar layar');
   assert.match(js, /visibilitychange/, 'dijeda saat tab tersembunyi');
   assert.match(js, /motionOk\(\)/, 'reduced motion: tidak berputar');
-  assert.match(js, /4500/, 'ganti tiap 4,5 detik');
+  assert.match(js, /4000/, 'ganti tiap 4 detik');
   assert.doesNotMatch(js, /innerHTML/, 'tanpa innerHTML');
 });
 
