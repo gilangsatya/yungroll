@@ -800,25 +800,27 @@ html.v3-menu-open{overflow:hidden}
 .v3 .account-cta{margin-top:16px}
 
 /* Ulasan pembeli di beranda: kartu bergaris, satu kolom di HP, dua di tablet, tiga di layar lebar; warna hanya dari token v3. */
-.v3 .v3-reviews{display:grid;gap:16px;grid-template-columns:1fr}
-.v3 .v3-review{display:flex;flex-direction:column;gap:14px;margin:0;padding:24px;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
+.v3 .v3-reviews{column-count:1;column-gap:16px}
+.v3 .v3-review{display:flex;flex-direction:column;gap:12px;margin:0 0 16px;padding:16px;break-inside:avoid;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
 .v3 .v3-review-stars{font-size:18px;letter-spacing:2px;color:var(--accent)}
-.v3 .v3-review-photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--line)}
+.v3 .v3-review-photo{display:block;width:100%;height:auto;border-radius:12px;background:var(--line)}
 .v3 .v3-reviews-more{margin:28px 0 0;text-align:center}
 .v3 .v3-review blockquote{margin:0;font-size:16px;line-height:1.55;color:var(--ink)}
 .v3 .v3-review figcaption{display:flex;flex-direction:column;gap:2px;margin-top:auto;font-size:14px}
 .v3 .v3-review figcaption span{color:var(--muted)}
-@media (min-width:720px){.v3 .v3-reviews{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1024px){.v3 .v3-reviews{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:720px){.v3 .v3-reviews{column-count:2}}
+@media (min-width:1100px){.v3 .v3-reviews{column-count:3}}
 
 /* Ikon X (Twitter) di navbar: ukuran dan hover sama dengan tombol cari. */
 .v3 .nav-social{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;color:var(--ink);transition:background-color 150ms var(--ease)}
 .v3 .nav-social:hover{background:var(--surface)}
 
 /* Bagian kepercayaan "Sudah dipercaya pembeli di X": kotak bergaris, teks kiri dan tombol kanan di layar lebar. */
-.v3 .v3-xtrust-box{display:grid;gap:20px;padding:28px;border:1px solid var(--line);border-radius:24px;background:var(--bg)}
+.v3 .v3-xtrust{padding-block:32px 0}
+.v3 .v3-xtrust .v3-h2{font-size:clamp(24px,3vw,32px)}
+.v3 .v3-xtrust-box{display:grid;gap:16px;padding:22px 24px;border:1px solid var(--line);border-radius:24px;background:var(--bg)}
 .v3 .v3-xtrust-box p:not(.eyebrow){max-width:56ch;margin:8px 0 0;color:var(--muted-strong)}
 .v3 .v3-xtrust-box .v3-btn{justify-self:start}
 .v3 .x-trust-note{margin-top:12px}
 .v3 .x-trust-note a{text-decoration:underline;text-underline-offset:3px}
-@media (min-width:720px){.v3 .v3-xtrust-box{grid-template-columns:1fr auto;align-items:center;padding:36px}.v3 .v3-xtrust-box .v3-btn{justify-self:end}}
+@media (min-width:720px){.v3 .v3-xtrust-box{grid-template-columns:1fr auto;align-items:center;padding:24px 32px}.v3 .v3-xtrust-box .v3-btn{justify-self:end}}
