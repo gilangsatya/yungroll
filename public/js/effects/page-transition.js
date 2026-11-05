@@ -1,7 +1,7 @@
-/* Transisi halaman: meredam AbortError saat view transition dilewati. */
+/* Transisi halaman: redam AbortError waktu view transition dilewati. */
 /* ---------- Transisi halaman (@view-transition di CSS) ----------
-   Browser melewati transisi bila tab tersembunyi atau navigasi terlalu cepat; tangani
-   promise-nya agar tidak muncul "AbortError: Transition was skipped" di konsol. */
+   Browser melewati transisi kalau tab disembunyikan atau navigasi terlalu cepat; promise-nya ditangkap
+   biar nggak muncul "AbortError: Transition was skipped" di konsol. */
 const quietTransition = (e) => {
   const vt = e.viewTransition;
   if (!vt) return;

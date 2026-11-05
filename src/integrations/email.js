@@ -1,10 +1,10 @@
-/* Email receipt lewat Resend: cek konfigurasi, kirim, dan alur pengiriman receipt setelah order lunas.
-   Pencegah email ganda: maybeReceipt() "merebut" order dengan UPDATE ... WHERE receipt_status IN (...) lalu
-   mengirim dengan Idempotency-Key. Status bayar (orders.status) dan status receipt (orders.receipt_status) terpisah. */
+/* Email receipt lewat Resend: cek config, kirim, dan alur kirim receipt setelah order lunas.
+   Biar email nggak dobel: maybeReceipt() "merebut" order dulu lewat UPDATE ... WHERE receipt_status IN (...), baru kirim pakai Idempotency-Key.
+   Status bayar (orders.status) dan status receipt (orders.receipt_status) dipisah. */
 import { err, id, now } from '../lib/http.js';
 import { receiptHTML, validWANumber } from '../core.js';
 
-// Format email yang wajar (6–120 karakter, ada @ dan domain).
+// Format email yang wajar (6-120 karakter, ada @ dan domain).
 export function isValidEmail(value) {
   return (
     typeof value === 'string' &&
@@ -13,7 +13,7 @@ export function isValidEmail(value) {
     /^[^\s@<>]+@(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/.test(value)
   );
 }
-// Memeriksa apakah email siap kirim: API key, pengirim, nomor WA, dan saklar ENABLE_SANDBOX_EMAIL.
+// Cek email siap kirim atau belum: API key, pengirim, nomor WA, dan saklar ENABLE_SANDBOX_EMAIL.
 export function emailConfig(env) {
   const api =
     typeof env.RESEND_API_KEY === 'string' &&
@@ -32,7 +32,7 @@ export function emailConfig(env) {
   ].filter(Boolean);
   return { ready: missing.length === 0, missing, enabled, waConfigured: wa, senderConfigured: from };
 }
-// Mengirim satu email lewat Resend dengan Idempotency-Key; error dijelaskan dalam bahasa Indonesia.
+// Kirim satu email lewat Resend pakai Idempotency-Key; error dijelaskan pakai bahasa Indonesia.
 export async function sendResend(env, { to, subject, html, idempotencyKey }) {
   let res;
   try {
@@ -72,7 +72,7 @@ export async function sendResend(env, { to, subject, html, idempotencyKey }) {
   }
   return data.id;
 }
-// Mengirim receipt bila order LUNAS: rebut dulu (status sending) agar tidak terkirim ganda, lalu catat hasilnya.
+// Kirim receipt kalau order LUNAS: rebut dulu (status sending) biar nggak terkirim dobel, baru catat hasilnya.
 export async function maybeReceipt(env, orderId, force = false) {
   const order = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?').bind(orderId).first();
   if (!order || order.kind !== 'checkout' || order.status !== 'paid' || !order.buyer_email) return;

@@ -1,7 +1,7 @@
-/* Tilt 3D kartu produk dan foto detail. */
+/* Kartu produk dan foto detail miring 3D sedikit. */
 import { root, finePointer, motionOk, schedule, lerp, clamp } from './core.js';
 
-/* ---------- Tilt 3D kartu produk dan foto detail (maks 2°, hanya kursor) ---------- */
+/* ---------- Tilt 3D kartu produk dan foto detail (maks 2°, cuma kalau pakai kursor) ---------- */
 if (motionOk() && finePointer.matches) {
   const selector = '.item-card, .detail-visual';
   const states = new WeakMap();

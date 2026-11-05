@@ -1,15 +1,15 @@
-/* Autentikasi admin: password, sesi di database, cookie, dan token CSRF.
-   Alur login: cocokkan password (passwordMatches) → buat sesi di tabel admin_sessions → kirim cookie HttpOnly.
-   Setiap aksi tulis admin memanggil requireAdmin(req, env, true): cek sesi + token CSRF + same-origin. */
+/* Login admin: password, sesi di database, cookie, dan token CSRF.
+   Alurnya: cocokkan password (passwordMatches) → bikin sesi di tabel admin_sessions → kirim cookie HttpOnly.
+   Setiap aksi tulis admin lewat requireAdmin(req, env, true): cek sesi + token CSRF + same-origin. */
 import { cookieValue, epoch, err, isLocal, requireSameOrigin } from './http.js';
 
-// Membuat header Set-Cookie sesi admin (HttpOnly, SameSite=Strict, Secure di server online).
+// Bikin header Set-Cookie sesi admin (HttpOnly, SameSite=Strict, Secure di server online).
 export function sessionCookie(req, sid = '', clear = false) {
   const local = isLocal(req),
     name = local ? 'yr_admin_dev' : '__Host-yr_admin';
   return `${name}=${sid}; Path=/; HttpOnly; SameSite=Strict; ${local ? '' : 'Secure; '}Max-Age=${clear ? 0 : 28800}`;
 }
-// Mencari sesi admin yang masih berlaku di database dari cookie; null bila tidak ada.
+// Cari sesi admin yang masih berlaku di database lewat cookie; null kalau nggak ada.
 export async function adminSession(req, env) {
   const sid = cookieValue(req, isLocal(req) ? 'yr_admin_dev' : '__Host-yr_admin');
   if (!/^[a-f0-9-]{36}$/.test(sid)) return null;
@@ -17,7 +17,7 @@ export async function adminSession(req, env) {
     .bind(sid, epoch())
     .first();
 }
-// Penjaga rute admin. write=true (aksi tulis) juga wajib: same-origin + token CSRF yang cocok.
+// Penjaga rute admin. Kalau write=true (aksi tulis), wajib juga same-origin dan token CSRF yang cocok.
 export async function requireAdmin(req, env, write = false) {
   const s = await adminSession(req, env);
   if (!s) throw err('Sesi habis. Silakan login.', 401);
@@ -27,20 +27,20 @@ export async function requireAdmin(req, env, write = false) {
   }
   return s;
 }
-// ---- Sesi PENGUNJUNG (login Google opsional): terpisah dari sesi admin. Cookie SameSite=Lax agar tetap terkirim saat kembali dari Google. ----
+// ---- Sesi pengunjung (login Google opsional): dipisah dari sesi admin. Cookie SameSite=Lax biar tetap kekirim waktu balik dari Google. ----
 const VISITOR_TTL = 14 * 86400;
-// Nama cookie sesi pengunjung (awalan __Host- di server online) dan cookie sementara OAuth (state, nonce, halaman tujuan).
+// Nama cookie sesi pengunjung (pakai awalan __Host- di server online) dan cookie sementara OAuth (state, nonce, halaman tujuan).
 const visitorName = (req) => (isLocal(req) ? 'yr_visitor_dev' : '__Host-yr_visitor'),
   oauthName = (req) => (isLocal(req) ? 'yr_oauth_dev' : '__Host-yr_oauth');
-// Header Set-Cookie sesi pengunjung (HttpOnly, SameSite=Lax, Secure di server online); clear=true menghapusnya.
+// Header Set-Cookie sesi pengunjung (HttpOnly, SameSite=Lax, Secure di online); clear=true buat menghapus.
 export function visitorCookie(req, sid = '', clear = false) {
   return `${visitorName(req)}=${sid}; Path=/; HttpOnly; SameSite=Lax; ${isLocal(req) ? '' : 'Secure; '}Max-Age=${clear ? 0 : VISITOR_TTL}`;
 }
-// Header Set-Cookie sementara OAuth (10 menit); nilai di-encode agar aman di cookie.
+// Header Set-Cookie sementara buat OAuth (10 menit); nilainya di-encode biar aman.
 export function oauthCookie(req, value = '', clear = false) {
   return `${oauthName(req)}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Lax; ${isLocal(req) ? '' : 'Secure; '}Max-Age=${clear ? 0 : 600}`;
 }
-// Membaca cookie OAuth sementara (state|nonce|tujuan); string kosong bila tidak ada.
+// Baca cookie OAuth sementara (state|nonce|tujuan); string kosong kalau nggak ada.
 export function oauthValue(req) {
   try {
     return decodeURIComponent(cookieValue(req, oauthName(req)));
@@ -48,9 +48,9 @@ export function oauthValue(req) {
     return '';
   }
 }
-// Masa berlaku sesi pengunjung dalam milidetik (dipakai saat membuat sesi).
+// Masa berlaku sesi pengunjung dalam milidetik.
 export const visitorTtlMs = VISITOR_TTL * 1000;
-// Mencari sesi pengunjung yang masih berlaku; null bila tidak login. Tidak menyentuh database bila tidak ada cookie.
+// Cari sesi pengunjung yang masih berlaku; null kalau belum login. Kalau nggak ada cookie, database nggak disentuh.
 export async function visitorSession(req, env) {
   const sid = cookieValue(req, visitorName(req));
   if (!/^[a-f0-9-]{36}$/.test(sid)) return null;
@@ -60,7 +60,7 @@ export async function visitorSession(req, env) {
     .bind(sid, epoch())
     .first();
 }
-// Penjaga rute akun: wajib login; aksi tulis juga wajib same-origin + token CSRF pengunjung (header x-visitor-csrf).
+// Penjaga rute akun: wajib login; aksi tulis juga wajib same-origin dan token CSRF pengunjung (header x-visitor-csrf).
 export async function requireVisitor(req, env, write = false) {
   const s = await visitorSession(req, env);
   if (!s) throw err('Silakan masuk dengan Google dulu.', 401);
@@ -71,14 +71,14 @@ export async function requireVisitor(req, env, write = false) {
   }
   return s;
 }
-// Hash SHA-512 teks (dipakai membandingkan password dan memeriksa tanda tangan webhook).
+// Hash SHA-512 sebuah teks (buat banding password dan cek tanda tangan webhook).
 export async function sha512(value) {
   const data = new TextEncoder().encode(value);
   return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-512', data)))
     .map((x) => x.toString(16).padStart(2, '0'))
     .join('');
 }
-// Membandingkan password dengan cara waktu-konstan (hash dulu, lalu XOR) supaya sulit ditebak.
+// Banding password dengan cara waktu-konstan (hash dulu lalu XOR) biar susah ditebak.
 export async function passwordMatches(candidate, correct) {
   if (typeof candidate !== 'string' || candidate.length > 300 || typeof correct !== 'string') return false;
   const [a, b] = await Promise.all([sha512(candidate), sha512(correct)]);
@@ -86,7 +86,7 @@ export async function passwordMatches(candidate, correct) {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
-// Apakah password admin sudah diatur dan cukup panjang (10 karakter lokal, 14 online).
+// Cek password admin sudah diatur dan cukup panjang (10 karakter di lokal, 14 di online).
 export function adminConfigured(env, req) {
   const minimum = req && isLocal(req) ? 10 : 14;
   return Boolean(

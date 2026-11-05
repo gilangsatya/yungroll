@@ -1,5 +1,5 @@
 /* Galeri beranda: tiga foto (tengah besar, dua samping kecil dan pudar) berputar otomatis tiap 2 detik.
-   Tanpa panah/titik. Dijeda lewat tombol Jeda, hover, di luar layar, atau tab tersembunyi; reduced motion: statis. */
+   Nggak ada panah/titik. Bisa dijeda lewat tombol Jeda, hover, saat di luar layar, atau tab disembunyikan; reduced motion: diam. */
 import { $, motionOk } from './core.js';
 
 const carousel = $('[data-carousel]');
@@ -9,7 +9,7 @@ if (carousel && row) {
   const n = slides.length;
   const toggle = $('[data-carousel-toggle]', carousel);
   let at = 0;
-  // Posisi relatif terhadap foto aktif: center, next (kanan), prev (kiri), off (tersembunyi).
+  // Posisi relatif ke foto aktif: center, next (kanan), prev (kiri), off (sembunyi).
   const render = () =>
     slides.forEach((s, i) => {
       const d = (i - at + n) % n;

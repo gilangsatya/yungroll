@@ -1,7 +1,7 @@
 /* Pemilih kamera "Which result do you like?" (ES module, tanpa dependency).
-   Alur: foto hasil jepretan tanpa keterangan (pilih satu atau lebih) → rekomendasi unit. Hanya terbuka dari tombol
-   [data-quiz-open] ("Get a recommendation"); tidak tampil otomatis. Data dari window.YR_QUIZ (admin) atau contoh di quiz-data.js; skor di quiz-logic.js.
-   Jawaban hanya hidup di halaman ini; tidak dikirim ke server. Keterangan foto (label) hanya untuk admin, tidak ditampilkan. */
+   Alurnya: foto hasil jepretan tanpa keterangan (pilih satu atau lebih) → rekomendasi unit. Cuma terbuka dari tombol
+   [data-quiz-open] ("Get a recommendation"); nggak muncul otomatis. Data dari window.YR_QUIZ (admin) atau contoh di quiz-data.js; skor di quiz-logic.js.
+   Jawaban cuma hidup di halaman ini; nggak dikirim ke server. Keterangan foto (label) cuma buat admin, nggak ditampilkan. */
 import defaults from './quiz-data.js';
 import { recommend } from './quiz-logic.js';
 
@@ -35,7 +35,7 @@ function close() {
   if (!root) return;
   const leaving = root;
   root = null;
-  // Lembar meluncur ke atas dulu (CSS .is-leaving), lalu dilepas; reduced motion: langsung.
+  // Lembar meluncur ke atas dulu (CSS .is-leaving), baru dilepas; reduced motion: langsung.
   if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     leaving.classList.add('is-leaving');
     setTimeout(() => leaving.remove(), 850);
@@ -158,7 +158,7 @@ function open(from) {
       body.append(
         el('p', 'quiz-note', 'Pemetaan foto ke kamera masih contoh, belum klaim karakter kamera sebenarnya.')
       );
-    /* Setelah rekomendasi cukup menutup kuis: pengunjung tetap di halaman tempat ia membukanya. Katalog tersedia lewat tautan. */
+    /* Setelah rekomendasi cukup tutup kuis: pengunjung tetap di halaman tempat dia membukanya. Katalog ada lewat tautan. */
     const all = el('a', 'quiz-all v3-link', 'See all cameras');
     all.href = 'shop.html';
     body.append(all);

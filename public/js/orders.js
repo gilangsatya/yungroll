@@ -1,5 +1,5 @@
-// YUNGROLL — HALAMAN "PESANAN SAYA" (akun pengunjung opsional, login Google). Hanya membaca /api/me dan /api/my/orders; tidak ada data pribadi lain di browser.
-// Satu fungsi (IIFE); aman dimuat di halaman mana pun karena langsung berhenti bila #ordersBox tidak ada.
+// YUNGROLL: halaman "Pesanan saya" (akun pengunjung opsional, login Google). Cuma baca /api/me dan /api/my/orders; nggak ada data pribadi lain di browser.
+// Satu fungsi (IIFE); aman dimuat di halaman mana pun karena langsung berhenti kalau #ordersBox nggak ada.
 (() => {
   'use strict';
   const box = document.getElementById('ordersBox');
@@ -27,7 +27,7 @@
     failed: 'Receipt gagal dikirim',
     not_sent: 'Receipt belum dikirim'
   };
-  // Membuat satu elemen dengan teks (textContent, bukan innerHTML) supaya isi pesanan tidak bisa menyisipkan HTML.
+  // Bikin satu elemen berisi teks (textContent, bukan HTML mentah) supaya isi pesanan nggak bisa menyisipkan HTML.
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;

@@ -1,7 +1,7 @@
-/* Detail kamera: bar beli menempel dan strip unit lain. */
+/* Detail kamera: bar beli yang nempel dan daftar unit lain. */
 import { root, $ } from './core.js';
 
-/* Detail kamera: bar beli menempel + unit lain. Hanya membaca DOM hasil app.js dan window.YR_PRODUCTS. */
+/* Detail kamera: bar beli nempel + unit lain. Cuma baca DOM hasil app.js dan window.YR_PRODUCTS. */
 const detailMount = $('#productDetail');
 if (detailMount) {
   const nf = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });

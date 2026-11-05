@@ -1,8 +1,8 @@
-/* Akses data (D1 dan R2): produk kamera, konfigurasi kuis, dan pengecekan foto.
-   Katalog publik hanya membaca produk published=1. Detail produk disimpan sebagai JSON di kolom data_json. */
+/* Akses data ke D1 dan R2: produk kamera, config kuis dan hero, serta ulasan.
+   Katalog publik cuma baca produk yang published=1. Detail produk disimpan sebagai JSON di kolom data_json. */
 import { err, now } from '../lib/http.js';
 
-// Mengubah satu baris tabel cameras menjadi objek produk (menggabungkan kolom dengan data_json).
+// Ubah satu baris tabel cameras jadi objek produk (gabung kolom biasa + data_json).
 const mapRow = (r) => {
   if (!r) return null;
   const j = JSON.parse(r.data_json);
@@ -16,18 +16,18 @@ const mapRow = (r) => {
     updatedAt: r.updated_at
   };
 };
-// Daftar produk. all=false hanya yang terbit (published=1), untuk pengunjung.
+// Daftar produk. all=false berarti cuma yang tayang (published=1), buat pengunjung.
 export async function listProducts(env, all = false) {
   const d = await env.DB.prepare(
     'SELECT * FROM cameras ' + (all ? '' : 'WHERE published=1 ') + 'ORDER BY created_at ASC,id ASC'
   ).all();
   return (d.results || []).map(mapRow);
 }
-// Satu produk berdasarkan id.
+// Ambil satu produk lewat id.
 export async function getProduct(env, productId) {
   return mapRow(await env.DB.prepare('SELECT * FROM cameras WHERE id=?').bind(productId).first());
 }
-// Menyimpan produk ke D1: INSERT bila baru (id acak), UPDATE bila sudah ada.
+// Simpan produk ke D1: INSERT kalau baru (id acak), UPDATE kalau sudah ada.
 export async function updateProduct(env, p, isNew = false) {
   const datetime = now();
   if (isNew) {
@@ -56,7 +56,7 @@ export async function updateProduct(env, p, isNew = false) {
       .run();
   return getProduct(env, p.id);
 }
-// Membaca konfigurasi kuis dari tabel quiz_config; null bila belum diatur atau tabel belum ada.
+// Baca config kuis dari quiz_config; null kalau belum diatur atau tabel belum ada.
 export async function quizConfig(env) {
   try {
     const r = await env.DB.prepare('SELECT data_json FROM quiz_config WHERE id=1').first();
@@ -65,19 +65,19 @@ export async function quizConfig(env) {
     return null;
   }
 }
-// Mengubah konfigurasi kuis menjadi potongan JavaScript untuk /data.js (tanda < di-escape).
+// Ubah config kuis jadi potongan JS buat /data.js (tanda < di-escape).
 export async function quizDataJs(env) {
   const q = await quizConfig(env);
   return q ? 'window.YR_QUIZ = ' + JSON.stringify(q).replace(/</g, '\\u003c') + ';\n' : '';
 }
-// Memastikan foto kuis yang diunggah benar-benar ada di R2.
+// Pastikan foto kuis yang diupload memang ada di R2.
 export async function validateQuizRefs(env, q) {
   for (const x of new Set(q.photos.map((p) => p.src).filter((s) => s.startsWith('uploads/')))) {
     if (!(await env.PHOTOS.head(x)))
       throw err('Salah satu foto kuis tidak ditemukan di Storage. Unggah ulang foto.');
   }
 }
-// Membaca konfigurasi hero beranda dari tabel hero_config; null bila belum diatur atau tabel belum ada (beranda memakai foto contoh acak).
+// Baca config hero dari hero_config; null kalau belum diatur (beranda pakai foto contoh acak).
 export async function heroConfig(env) {
   try {
     const r = await env.DB.prepare('SELECT data_json FROM hero_config WHERE id=1').first();
@@ -86,19 +86,19 @@ export async function heroConfig(env) {
     return null;
   }
 }
-// Mengubah konfigurasi hero menjadi potongan JavaScript untuk /data.js (tanda < di-escape).
+// Ubah config hero jadi potongan JS buat /data.js (tanda < di-escape).
 export async function heroDataJs(env) {
   const h = await heroConfig(env);
   return h ? 'window.YR_HERO = ' + JSON.stringify(h.photos).replace(/</g, '\\u003c') + ';\n' : '';
 }
-// Memastikan foto hero yang diunggah benar-benar ada di R2.
+// Pastikan foto hero yang diupload memang ada di R2.
 export async function validateHeroRefs(env, h) {
   for (const x of new Set(h.photos.filter((s) => s.startsWith('uploads/')))) {
     if (!(await env.PHOTOS.head(x)))
       throw err('Salah satu foto hero tidak ditemukan di Storage. Unggah ulang foto.');
   }
 }
-// Ulasan terbit untuk beranda (maks 12, urut posisi); kosong bila belum ada ulasan atau tabel belum dimigrasi.
+// Ulasan yang tayang buat beranda (maks 12, urut posisi); kosong kalau belum ada atau tabel belum dimigrasi.
 export async function publicReviews(env) {
   try {
     const d = await env.DB.prepare(
@@ -109,12 +109,12 @@ export async function publicReviews(env) {
     return [];
   }
 }
-// Mengubah ulasan terbit menjadi potongan JavaScript untuk /data.js (tanda < di-escape).
+// Ubah ulasan tayang jadi potongan JS buat /data.js (tanda < di-escape).
 export async function reviewsDataJs(env) {
   const r = await publicReviews(env);
   return r.length ? 'window.YR_REVIEWS = ' + JSON.stringify(r).replace(/</g, '\\u003c') + ';\n' : '';
 }
-// Semua ulasan untuk dashboard admin (termasuk yang disembunyikan).
+// Semua ulasan buat dashboard admin, termasuk yang disembunyikan.
 export async function listReviews(env) {
   try {
     const d = await env.DB.prepare(
@@ -125,7 +125,7 @@ export async function listReviews(env) {
     throw err('Tabel ulasan belum ada. Jalankan migrasi database (npm run db:local).', 503);
   }
 }
-// Satu ulasan berdasarkan id; null bila tidak ada.
+// Satu ulasan lewat id; null kalau nggak ada.
 export async function getReview(env, reviewId) {
   try {
     const r = await env.DB.prepare(
@@ -138,7 +138,7 @@ export async function getReview(env, reviewId) {
     throw err('Tabel ulasan belum ada. Jalankan migrasi database (npm run db:local).', 503);
   }
 }
-// Memastikan foto produk yang diunggah benar-benar ada di R2.
+// Pastikan foto produk yang diupload memang ada di R2.
 export async function validatePhotoRefs(env, p) {
   const paths = [p.img, ...p.shots, ...p.conditionPhotos.filter(Boolean)].filter((x) =>
     x.startsWith('uploads/')
@@ -148,7 +148,7 @@ export async function validatePhotoRefs(env, p) {
       throw err('Salah satu foto tidak ditemukan di Storage. Unggah ulang foto.');
   }
 }
-// Bentuk order yang aman dikirim ke browser (tanpa email, alamat, atau nomor HP pembeli).
+// Bentuk order yang aman dikirim ke browser (tanpa email, alamat, dan nomor HP pembeli).
 export function orderPublic(o) {
   return {
     orderId: o.order_id,

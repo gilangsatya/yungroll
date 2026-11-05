@@ -1,6 +1,6 @@
-/* Rute /api/admin/*: login, produk, unggah foto, kuis, email uji, dan pemantauan order.
-   Urutan penting: rute 'session' dan 'login' boleh tanpa sesi; SESUDAH baris "const s=await requireAdmin(...)"
-   semua rute wajib sesi (dan CSRF untuk metode selain GET). Tes keamanan memeriksa urutan ini. */
+/* Rute /api/admin/*: login, produk, upload foto, kuis, email uji, dan pantau order.
+   Urutannya penting: rute 'session' dan 'login' boleh tanpa sesi; SETELAH baris requireAdmin semua rute wajib sesi
+   (dan CSRF untuk metode selain GET). Tes keamanan memeriksa urutan ini. */
 import { epoch, err, id, isLocal, json, limit, now, readJSON, requireSameOrigin } from '../lib/http.js';
 import { adminConfigured, adminSession, passwordMatches, requireAdmin, sessionCookie } from '../lib/auth.js';
 import { checkAndSetPaid } from '../integrations/midtrans.js';
@@ -20,9 +20,9 @@ import {
 } from '../data/store.js';
 import { validateHero, validateProduct, validateQuiz, validateReview, testEmailHTML } from '../core.js';
 
-// Tipe foto yang diizinkan dan ekstensinya.
+// Tipe foto yang boleh dan ekstensinya.
 const types = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
-// Memeriksa isi file (magic bytes JPEG/PNG/WebP), bukan hanya klaim tipe dari browser.
+// Cek isi file (magic bytes JPEG/PNG/WebP), bukan cuma percaya tipe yang diklaim browser.
 function validImage(buffer, type) {
   const b = new Uint8Array(buffer);
   return type === 'image/jpeg'
@@ -35,7 +35,7 @@ function validImage(buffer, type) {
           String.fromCharCode(...b.slice(8, 12)) === 'WEBP'
         : false;
 }
-// Semua rute /api/admin/*. Sebelum baris requireAdmin hanya session dan login yang boleh tanpa sesi.
+// Semua rute /api/admin/*. Sebelum baris requireAdmin cuma 'session' dan 'login' yang boleh tanpa sesi.
 export async function adminRoutes(req, env, path) {
   if (path === '/api/admin/session' && req.method === 'GET') {
     const s = await adminSession(req, env);
@@ -121,7 +121,7 @@ export async function adminRoutes(req, env, path) {
     }
     return json({ success: true });
   }
-  // Ulasan pembeli (dikelola admin): daftar, tambah, ubah/sembunyikan, urutan, hapus. Semua sesudah requireAdmin (tulis = sesi + CSRF + same-origin).
+  // Ulasan pembeli (dikelola admin): daftar, tambah, ubah/sembunyikan, urutan, hapus. Semuanya setelah requireAdmin (tulis = sesi + CSRF + same-origin).
   if (path === '/api/admin/reviews' && req.method === 'GET')
     return json({ success: true, reviews: await listReviews(env) });
   if (path === '/api/admin/reviews' && req.method === 'POST') {
@@ -170,7 +170,7 @@ export async function adminRoutes(req, env, path) {
     await env.DB.prepare('DELETE FROM reviews WHERE id=?').bind(rv[1]).run();
     return json({ success: true });
   }
-  // Demo publish helper is exclusively for local sandbox testing and always requires admin session + CSRF.
+  // Helper publish demo cuma buat uji lokal dan selalu butuh sesi admin + CSRF.
   if (path === '/api/admin/demo/publish-one' && req.method === 'POST') {
     if (!isLocal(req)) throw err('Publikasi cepat demo hanya tersedia di server lokal.', 403);
     const b = await readJSON(req),
@@ -271,7 +271,7 @@ export async function adminRoutes(req, env, path) {
     await limit(req, env, 'admin-verify-order', 10, 60_000);
     const order = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?').bind(verify[1]).first();
     if (!order || order.kind !== 'checkout') throw err('Order checkout tidak ditemukan.', 404);
-    const updated = await checkAndSetPaid(env, order); // server-side verified via Midtrans, never trust browser-paid flag
+    const updated = await checkAndSetPaid(env, order); // status dicek ke Midtrans di server, nggak percaya flag dari browser
     if (updated.status === 'paid') await maybeReceipt(env, order.order_id);
     const fresh = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?').bind(order.order_id).first();
     return json({

@@ -1,4 +1,4 @@
-/* Titik masuk efek tampilan (ES module, tanpa build). Satu file per fitur; peta di docs/CODE_MAP.md. */
+/* Titik masuk efek tampilan (ES module, tanpa build). Satu file per fitur; peta ada di docs/CODE_MAP.md. */
 import './core.js';
 import './page-transition.js';
 import './navbar.js';

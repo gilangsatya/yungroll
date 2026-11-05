@@ -1,6 +1,6 @@
 'use strict';
-/* Editor kuis "Bantu saya memilih kamera" di dashboard admin. Ramah layar HP (iPhone): kartu bertumpuk, tombol besar.
-   Hanya memakai API admin yang sudah dilindungi sesi + CSRF (/api/admin/quiz, /api/admin/upload). Tanpa innerHTML. */
+/* Editor kuis "Bantu saya memilih kamera" di dashboard admin. Enak dipakai di HP (iPhone): kartu bertumpuk, tombol besar.
+   Cuma pakai API admin yang sudah dijaga sesi + CSRF (/api/admin/quiz, /api/admin/upload). Nggak menyisipkan HTML mentah. */
 (() => {
   const root = document.getElementById('quizAdmin');
   if (!root) return;
@@ -49,7 +49,7 @@
     try {
       d = await r.json();
     } catch (_) {
-      /* respons bukan JSON */
+      /* balasannya bukan JSON */
     }
     if (!r.ok) throw Error(d.error || 'Permintaan gagal.');
     return d;
@@ -68,7 +68,7 @@
     try {
       d = await r.json();
     } catch (_) {
-      /* respons bukan JSON */
+      /* balasannya bukan JSON */
     }
     if (!r.ok) throw Error(d.error || 'Gagal mengunggah foto.');
     return d.img;

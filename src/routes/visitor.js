@@ -1,5 +1,5 @@
 /* Rute akun pengunjung (OPSIONAL): login Google, sesi, profil singkat, riwayat pesanan, dan hapus akun.
-   Checkout TIDAK mewajibkan login; login hanya mengisi data checkout otomatis dan menautkan pesanan ke akun. Dipanggil dari routes/api.js. */
+   Checkout nggak mewajibkan login; login cuma mengisi data checkout otomatis dan menautkan pesanan ke akun. Dipanggil dari routes/api.js. */
 import { epoch, err, id, json, limit, now, requireSameOrigin } from '../lib/http.js';
 import {
   oauthCookie,
@@ -12,7 +12,7 @@ import {
 import { googleAuthUrl, googleExchange, googleReady } from '../lib/google.js';
 import { orderPublic } from '../data/store.js';
 
-// Hanya jalur situs sendiri yang boleh jadi tujuan setelah login (mencegah open redirect).
+// Cuma jalur situs sendiri yang boleh jadi tujuan setelah login (biar nggak jadi open redirect).
 const safeReturn = (r) => (typeof r === 'string' && /^\/(?!\/)[\w\-./?=&%#]*$/.test(r) ? r : '/');
 // Balasan pengalihan 302 dengan satu atau lebih header Set-Cookie.
 const redirect = (location, cookies = []) => {
@@ -20,7 +20,7 @@ const redirect = (location, cookies = []) => {
   for (const c of cookies) h.append('set-cookie', c);
   return new Response(null, { status: 302, headers: h });
 };
-// Router akun: mengembalikan Response untuk jalur akun; jalur lain → 404 JSON.
+// Router akun: kembalikan Response buat jalur akun; jalur lain → 404 JSON.
 export async function visitorApi(req, env, path, url) {
   if (path === '/api/me' && req.method === 'GET') {
     const s = await visitorSession(req, env);
@@ -90,7 +90,7 @@ export async function visitorApi(req, env, path, url) {
       orders: (d.results || []).map((o) => ({ ...orderPublic(o), productName: o.product_name || '' }))
     });
   }
-  // Hapus akun: sesi dan data akun dihapus, pesanan TETAP ada (catatan transaksi) tetapi tidak lagi tertaut ke akun.
+  // Hapus akun: sesi dan data akun dihapus, pesanan TETAP ada (catatan transaksi) tapi nggak tertaut lagi ke akun.
   if (path === '/api/me' && req.method === 'DELETE') {
     const s = await requireVisitor(req, env, true);
     await env.DB.batch([

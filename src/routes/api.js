@@ -1,6 +1,6 @@
-/* Rute /api/* untuk pengunjung: katalog, wilayah, ongkir, checkout Midtrans, webhook, dan cek status order.
-   Rute admin dilempar ke routes/admin.js. Alur checkout: shipping/rates (membuat quote) → create-checkout
-   (hitung total di server, kunci quote, buat transaksi Midtrans, simpan order pending) → status/notification (verifikasi lunas). */
+/* Rute /api/* buat pengunjung: katalog, wilayah, ongkir, checkout Midtrans, webhook, dan cek status order.
+   Rute admin dioper ke routes/admin.js. Alur checkout: shipping/rates (bikin quote) → create-checkout
+   (hitung total di server, kunci quote, bikin transaksi Midtrans, simpan order pending) → status/notification (verifikasi lunas). */
 import { epoch, err, id, json, limit, now, readJSON, requireSameOrigin } from '../lib/http.js';
 import { sha512, visitorSession } from '../lib/auth.js';
 import {
@@ -18,12 +18,12 @@ import { adminRoutes } from './admin.js';
 import { visitorApi } from './visitor.js';
 import { validateBuyer } from '../core.js';
 
-// Unit dianggap ditahan bila ada order checkout LUNAS atau order PENDING yang masih dalam masa tahan (HOLD_MINUTES + 2 menit selisih waktu).
+// Unit dianggap ditahan kalau ada order checkout LUNAS atau order PENDING yang masih dalam masa tahan (HOLD_MINUTES + 2 menit selisih waktu).
 const heldSql =
   "SELECT 1 FROM orders WHERE product_id=? AND kind='checkout' AND (status='paid' OR (status='pending' AND created_at>?))";
 const holdCutoff = () => new Date(Date.now() - (HOLD_MINUTES + 2) * 60000).toISOString();
 const heldMessage = `Unit ini sedang dalam proses pembayaran pembeli lain. Coba lagi dalam ${HOLD_MINUTES} menit.`;
-// Router API publik: mencocokkan path + metode lalu menjalankan logikanya; selain itu 404.
+// Router API publik: cocokkan path dan metode lalu jalankan logikanya; selain itu 404.
 export async function api(req, env, ctx, path, url) {
   if (path.startsWith('/api/admin/')) return adminRoutes(req, env, path);
   if (path === '/api/me' || path === '/api/my/orders' || path.startsWith('/api/auth/'))
@@ -66,13 +66,11 @@ export async function api(req, env, ctx, path, url) {
       success: true,
       message: 'Biteship merespons.',
       availableServiceCount: a.length,
-      sampleServices: a
-        .slice(0, 5)
-        .map((x) => ({
-          courierName: x.courier_name,
-          courierCode: x.courier_code,
-          serviceName: x.courier_service_name
-        }))
+      sampleServices: a.slice(0, 5).map((x) => ({
+        courierName: x.courier_name,
+        courierCode: x.courier_code,
+        serviceName: x.courier_service_name
+      }))
     });
   }
   if (path === '/api/areas' && req.method === 'GET') {
@@ -204,7 +202,7 @@ export async function api(req, env, ctx, path, url) {
       .bind(epoch(), quote.id, epoch())
       .run();
     if (!consumed.meta?.changes) throw err('Quote ongkir sudah digunakan. Cek ongkir ulang.', 409);
-    // Kunci stok: order pending dibuat LEBIH DULU secara atomik (hanya bila tidak ada order lunas/pending lain untuk unit ini), baru transaksi Midtrans dibuat.
+    // Kunci stok: order pending dibuat DULUAN secara atomik (cuma kalau belum ada order lunas/pending lain buat unit ini), baru transaksi Midtrans dibuat.
     const reserved = await env.DB.prepare(
       'INSERT INTO orders(order_id,kind,amount,product_id,product_name,buyer_name,buyer_phone,buyer_email,address,destination_area_id,shipping,status,created_at,updated_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS(' +
         heldSql +
@@ -233,7 +231,7 @@ export async function api(req, env, ctx, path, url) {
       await env.DB.prepare('UPDATE shipping_quotes SET used_at=NULL WHERE id=?').bind(quote.id).run();
       throw err(heldMessage, 409);
     }
-    // Pembeli yang login Google (opsional): tautkan pesanan ke akunnya. Kegagalan di sini tidak boleh menggagalkan checkout.
+    // Kalau pembeli login Google (opsional), tautkan pesanan ke akunnya. Kalau gagal di sini, checkout jangan sampai gagal.
     try {
       const vs = await visitorSession(req, env);
       if (vs)
@@ -294,8 +292,8 @@ export async function api(req, env, ctx, path, url) {
     const order = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?').bind(match[1]).first();
     if (!order) throw err('Order tidak ditemukan.', 404);
     const updated = await checkAndSetPaid(env, order);
-    // Await receipt processing on the explicit status-check path so the buyer sees the real email result,
-    // rather than a stale not_sent value returned before the background task updates D1.
+    // Proses receipt ditunggu di jalur cek status ini biar pembeli lihat hasil email yang sebenarnya,
+    // bukan nilai not_sent lama yang terkirim sebelum tugas latar belakang memperbarui D1.
     if (updated.status === 'paid') await maybeReceipt(env, order.order_id);
     const o = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?').bind(order.order_id).first();
     const mail = emailConfig(env);

@@ -1,7 +1,5 @@
-/* Fungsi murni (tanpa database/jaringan) sehingga mudah diuji dan dijelaskan.
-   Isi: validasi pembeli (validateBuyer) dan produk (validateProduct), validasi kuis (validateQuiz), status bayar Midtrans → status internal
-   (paymentState), pengaman teks HTML (escapeHTML), dan dua template email (receiptHTML, testEmailHTML).
-   Dipakai oleh src/routes/*, src/integrations/email.js, dan tes di tests/core.test.js dan tests/email-flow.test.js. */
+/* Fungsi-fungsi murni (nggak nyentuh database atau jaringan), jadi gampang dites dan gampang dijelaskan.
+   Isi: validasi pembeli, produk, kuis, dan ulasan; ubah status Midtrans jadi status internal; escape HTML; dua template email. */
 export const fail = (message, status = 400) => Object.assign(new Error(message), { status });
 export const string = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max + 1) : '');
 export const escapeHTML = (s) =>
@@ -10,7 +8,7 @@ export const escapeHTML = (s) =>
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
   );
 export const rupiah = (n) => 'Rp' + new Intl.NumberFormat('id-ID').format(n);
-// Nama file gambar aman: foto terunggah (uploads/<uuid>.ext) atau aset statis bawaan (cameras/, photos/, atau tanpa folder).
+// Nama file gambar yang aman: foto upload (uploads/<uuid>.ext) atau aset bawaan (cameras/, photos/).
 export const safeMedia = (name) =>
   typeof name === 'string' &&
   name.length <= 180 &&
@@ -93,10 +91,10 @@ export function validateProduct(body, prior) {
   };
   if (p.condition.length > 4000 || !p.category || p.category.length > 50)
     throw fail('Deskripsi kondisi terlalu panjang atau data kamera tidak valid.');
-  // Foto kondisi dan hasil jepretan bersifat fleksibel: tidak ada jumlah minimum untuk publikasi (maks 4 kondisi, 6 hasil).
+  // Jumlah foto nggak ada minimumnya, cuma dibatasi maksimal (4 kondisi, 6 hasil jepretan).
   return p;
 }
-// Validasi ulasan buatan admin: nama/username 2–40, bintang 1–5, isi 10–300, nama unit opsional (maks 60), foto review opsional (jalur aman), terbit/sembunyi. prior = data lama untuk pembaruan sebagian.
+// Validasi ulasan dari admin: nama 2-40, bintang 1-5, isi 10-300, unit boleh kosong (maks 60). prior = data lama kalau cuma update sebagian.
 export function validateReview(body, prior) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('Data ulasan tidak valid.');
   const src = { ...prior, ...body },
@@ -125,8 +123,8 @@ export const paymentState = (s, f = 'accept') =>
       : ['cancel', 'deny', 'expire', 'failure', 'refund', 'partial_refund'].includes(s)
         ? s
         : 'pending';
-// Email bergaya "Flash Diary" (selaras dengan situs): latar kertas, kartu putih, titik REC oranye, judul serif, tombol WhatsApp oranye.
-// Tata letak tabel + style inline agar tahan di Gmail/Outlook; font web tidak dijamin dimuat, jadi selalu ada fallback.
+// Email receipt bergaya sama kayak situs: latar krem, kartu putih, titik REC oranye.
+// Pakai tabel dan style inline biar tampil benar di Gmail dan Outlook; font ada fallback-nya.
 const EMAIL_FONT = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif",
   EMAIL_SERIF = "'Instrument Serif',Georgia,'Times New Roman',serif",
   EMAIL_MONO = "'DM Mono',ui-monospace,Menlo,Consolas,monospace";
@@ -147,7 +145,7 @@ export function receiptHTML(order, waNumber, sandbox = true) {
     );
   const line = (label, value, strong = false) =>
     `<tr><td style="padding:13px 0;border-bottom:1px solid #E3E1DA;color:#66645D;font-size:14px">${escapeHTML(label)}</td><td style="padding:13px 0;border-bottom:1px solid #E3E1DA;text-align:right;font-weight:600;font-size:${strong ? '18px' : '14px'};color:#141414">${escapeHTML(value)}</td></tr>`;
-  // Rincian kamera + ongkir hanya bila nilai ongkir dari server masuk akal; selain itu cukup total.
+  // Rincian kamera dan ongkir ditampilkan cuma kalau ongkir dari server masuk akal, kalau nggak ya total saja.
   const ship = Number(order.shipping),
     split = Number.isSafeInteger(ship) && ship > 0 && ship < order.amount;
   const rows =
@@ -161,7 +159,7 @@ export function receiptHTML(order, waNumber, sandbox = true) {
 }
 export const validWANumber = (value) => /^62[0-9]{9,13}$/.test(String(value || ''));
 
-// Safe preview/test email: intentionally NOT a receipt and NOT proof of purchase.
+// Email percobaan: sengaja BUKAN receipt dan bukan bukti pembelian.
 export function testEmailHTML(waNumber) {
   const message = encodeURIComponent(
     'Halo yungroll! Saya sedang menguji tautan customer support dari email percobaan.'
@@ -176,7 +174,7 @@ export function testEmailHTML(waNumber) {
   );
 }
 
-// Konfigurasi kuis "Bantu saya memilih kamera" dari admin. Menolak data berbahaya; tidak ada jumlah minimum.
+// Config kuis "Bantu saya memilih kamera" dari admin. Data aneh ditolak, jumlah minimum nggak ada.
 const QUIZ_TEXT_KEYS = [
   'title',
   'firstTime',
@@ -232,7 +230,7 @@ export function validateQuiz(body) {
   }
   return { demo: false, brands, photos, texts };
 }
-// Konfigurasi foto hero beranda dari admin: tepat 5 foto (jumlah kartu melayang tetap), berurutan sesuai pilihan admin.
+// Config foto hero beranda dari admin: harus pas 5 foto (kartu yang melayang jumlahnya tetap).
 export function validateHero(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('Data hero tidak valid.');
   const photos = body.photos ?? [];

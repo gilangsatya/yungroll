@@ -1,8 +1,8 @@
 /* Lightbox foto di halaman galeri. */
 import { $$, $ } from './core.js';
 
-/* ---------- Galeri: setiap foto jadi tombol perbesar, lightbox dengan keyboard dan swipe ----------
-   app.js merender <figure class="gallery-cell">; gambar dibungkus tombol agar bisa difokus. */
+/* ---------- Galeri: tiap foto jadi tombol perbesar, lightbox bisa pakai keyboard dan swipe ----------
+   app.js merender <figure class="gallery-cell">; gambarnya dibungkus tombol biar bisa difokus. */
 const wall = $('[data-gallery-wall]');
 const galleryBox = $('#galleryLightbox');
 if (wall && galleryBox?.showModal) {
@@ -51,7 +51,7 @@ if (wall && galleryBox?.showModal) {
       step(-1);
     }
   });
-  // Klik di luar panel (backdrop) menutup lightbox.
+  // Klik di luar panel (backdrop) nutup lightbox.
   galleryBox.addEventListener('click', (e) => {
     const r = galleryBox.getBoundingClientRect();
     if (

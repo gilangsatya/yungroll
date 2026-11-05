@@ -1,10 +1,10 @@
-/* Login Google untuk pengunjung (OpenID Connect, alur authorization code). Situs TIDAK menerima atau menyimpan password; scope hanya openid, email, profile.
-   Alur: googleAuthUrl → Google → /api/auth/google/callback → googleExchange (tukar code, periksa penerbit, audiens, kedaluwarsa, nonce, email terverifikasi). */
+/* Login Google buat pengunjung (OpenID Connect, alur authorization code). Situs nggak menerima atau menyimpan password; scope cuma openid, email, profile.
+   Alurnya: googleAuthUrl → Google → /api/auth/google/callback → googleExchange (tukar code, cek penerbit, audiens, kedaluwarsa, nonce, email terverifikasi). */
 import { err } from './http.js';
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth',
   TOKEN_URL = 'https://oauth2.googleapis.com/token';
-// Login Google aktif bila Client ID dan Client Secret terpasang (bukan nilai contoh ISI_/GANTI_).
+// Login Google aktif kalau Client ID dan Client Secret sudah dipasang (bukan nilai contoh ISI_/GANTI_).
 export const googleReady = (env) =>
   Boolean(
     env.GOOGLE_CLIENT_ID &&
@@ -13,7 +13,7 @@ export const googleReady = (env) =>
   );
 // Alamat callback = origin permintaan + jalur tetap; harus sama persis dengan yang didaftarkan di Google Cloud Console.
 export const googleRedirectUri = (req) => new URL(req.url).origin + '/api/auth/google/callback';
-// URL halaman persetujuan Google; state melawan CSRF login, nonce mengikat id_token ke permintaan ini.
+// URL halaman persetujuan Google; state buat melawan CSRF login, nonce mengikat id_token ke permintaan ini.
 export function googleAuthUrl(env, req, state, nonce) {
   return (
     AUTH_URL +
@@ -29,7 +29,7 @@ export function googleAuthUrl(env, req, state, nonce) {
     })
   );
 }
-// Mengurai isi (payload) id_token; token diterima langsung dari endpoint token Google lewat TLS, bukan dari browser.
+// Urai isi (payload) id_token; token diterima langsung dari endpoint token Google lewat TLS, bukan dari browser.
 function jwtPayload(token) {
   try {
     const b = String(token || '')
@@ -41,7 +41,7 @@ function jwtPayload(token) {
     throw err('Respons Google tidak valid.', 502);
   }
 }
-// Menukar code dengan identitas pengguna {sub,email,name}; semua pemeriksaan gagal → error 4xx (bukan 5xx) agar pengguna kembali ke halaman dengan pesan.
+// Tukar code jadi identitas pengguna {sub, email, name}; kalau ada pemeriksaan gagal → error 4xx (bukan 5xx) biar pengguna balik ke halaman dengan pesan.
 export async function googleExchange(env, req, code, nonce) {
   const res = await fetch(TOKEN_URL, {
     method: 'POST',

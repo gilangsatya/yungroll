@@ -1,4 +1,4 @@
-/* Alat bersama untuk semua efek: pemilih DOM, deteksi gerak/kursor, dan satu requestAnimationFrame. */
+/* Alat bersama buat semua efek: pemilih DOM, deteksi gerak/kursor, dan satu requestAnimationFrame. */
 export const root = document.documentElement;
 root.classList.add('v3-js');
 export const $ = (q, r = document) => r.querySelector(q);
@@ -7,7 +7,7 @@ export const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 export const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 export const motionOk = () => !reduceMotion.matches;
 
-/* Satu requestAnimationFrame bersama. Tugas mengembalikan true bila masih perlu frame berikutnya. */
+/* Satu requestAnimationFrame dipakai bareng. Tugas mengembalikan true kalau masih butuh frame berikutnya. */
 const tasks = new Set();
 let frame = 0;
 const loop = (time) => {

@@ -1,6 +1,6 @@
-/* Foto hero beranda (murni, tanpa DOM, bisa diuji di Node).
-   Foto contoh dikelompokkan per kategori; tiap muat halaman diambil SATU foto acak dari tiap kategori,
-   dengan urutan kategori diacak (kategori pertama = foto tengah). Hasilnya lima foto dari lima kategori. */
+/* Pilih foto hero beranda (murni, tanpa DOM, bisa dites di Node).
+   Foto contoh dikelompokkan per kategori; tiap halaman dimuat diambil SATU foto acak dari tiap kategori,
+   urutan kategorinya diacak (kategori pertama = foto tengah). Hasilnya lima foto dari lima kategori. */
 const f = (...nums) => nums.map((n) => `photos/hasil-${String(n).padStart(2, '0')}.jpeg`);
 export const HERO_CATEGORIES = {
   pantai: f(20, 10, 18, 13, 4, 9, 8, 6, 2),

@@ -1,6 +1,6 @@
-/* Logika rekomendasi kuis (murni, tanpa DOM, bisa diuji di Node).
-   Skor tiap unit: +3 bila unit itu menghasilkan foto yang dipilih, +1 bila mereknya sama dengan foto,
-   +2 bila sesuai merek favorit. Bila merek favorit dipilih, unit merek lain tidak ikut direkomendasikan. */
+/* Logika rekomendasi kuis (murni, tanpa DOM, bisa dites di Node).
+   Skor tiap unit: +3 kalau unit itu menghasilkan foto yang dipilih, +1 kalau mereknya sama dengan foto,
+   +2 kalau sesuai merek favorit. Kalau merek favorit dipilih, unit merek lain nggak ikut direkomendasikan. */
 export function recommend(photos, products, pickedIds, brand, limit = 3) {
   const picked = photos.filter((p) => pickedIds.includes(p.id));
   const ready = products.filter((p) => p.status === 'Ready');

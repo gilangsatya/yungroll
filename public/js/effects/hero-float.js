@@ -1,9 +1,8 @@
-/* Hero beranda: lima foto melayang yang masuk dengan animasi slide-in lalu berputar otomatis tiap 4 detik ala coverflow
-   (tengah besar, dua samping kecil dan miring). Tidak interaktif (aria-hidden + inert).
-   Foto dari pengaturan admin (window.YR_HERO, tepat 5) bila ada, urutannya diacak tiap muat halaman; tanpa itu, diacak per kategori tiap muat halaman
-   (js/hero-slides.js). Melayang = animasi CSS; modul ini mengisi foto, memasang kelas is-ready (memicu slide-in),
-   menggeser posisi (data-pos), dan menjeda saat hero di luar layar atau tab tersembunyi.
-   Reduced motion: transisi mati lewat CSS, foto langsung di posisi akhir dan tidak berputar. */
+/* Hero beranda: lima foto melayang yang masuk pakai animasi slide-in lalu berputar otomatis tiap 4 detik (gaya coverflow:
+   tengah besar, dua samping kecil dan miring). Kartunya nggak bisa diklik (aria-hidden + inert).
+   Foto dari pengaturan admin (window.YR_HERO, pas 5) kalau ada, urutannya diacak tiap halaman dimuat; kalau nggak, diacak per kategori
+   (js/hero-slides.js). Melayang = animasi CSS; file ini mengisi foto, memasang kelas is-ready (memicu slide-in), menggeser posisi
+   (data-pos), dan menjeda saat hero di luar layar atau tab disembunyikan. Reduced motion: transisi mati lewat CSS, foto langsung di posisi akhir. */
 import { $, $$, motionOk } from './core.js';
 import { pickHeroPhotos, shuffle } from '../hero-slides.js';
 
@@ -19,8 +18,8 @@ if (hero && float) {
     .forEach((name, i) => {
       images[i].src = 'assets/' + encodeURIComponent(name).replace(/%2F/gi, '/');
     });
-  // Slide-in dimulai setelah foto tengah siap (maks. 700 ms) agar yang masuk bukan kotak kosong.
-  // offsetWidth memaksa keadaan awal (di luar layar) dihitung dulu sehingga kelas berikutnya menjadi transisi; tanpa rAF agar tetap jalan di tab latar belakang.
+  // Slide-in mulai setelah foto tengah siap (maks 700 ms) biar yang masuk bukan kotak kosong.
+  // offsetWidth memaksa keadaan awal (di luar layar) dihitung dulu biar kelas berikutnya jadi transisi; nggak pakai rAF supaya tetap jalan di tab latar belakang.
   const start = () => {
     void float.offsetWidth;
     float.classList.add('is-ready');
@@ -30,7 +29,7 @@ if (hero && float) {
   let at = 0,
     onScreen = true,
     timer = 0;
-  // Posisi relatif terhadap foto aktif: center, next (kanan), prev (kiri), off (tersembunyi).
+  // Posisi relatif ke foto aktif: center, next (kanan), prev (kiri), off (sembunyi).
   const render = () =>
     cards.forEach((card, i) => {
       const d = (i - at + n) % n;

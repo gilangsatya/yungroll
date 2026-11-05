@@ -1,7 +1,7 @@
-/* Halaman panduan: daftar isi menandai bagian yang dibaca. */
+/* Halaman panduan: daftar isi menandai bagian yang lagi dibaca. */
 import { $$ } from './core.js';
 
-/* ---------- Panduan: tandai bagian yang sedang dibaca di daftar isi ---------- */
+/* ---------- Panduan: tandai bagian yang lagi dibaca di daftar isi ---------- */
 const tocLinks = $$('.v3-toc a[href^="#"]');
 if (tocLinks.length && 'IntersectionObserver' in window) {
   const linkOf = new Map(tocLinks.map((a) => [a.hash.slice(1), a]));

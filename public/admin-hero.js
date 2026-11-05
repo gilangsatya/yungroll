@@ -1,6 +1,6 @@
 'use strict';
-/* Editor foto hero beranda (carousel 5 foto melayang) di dashboard admin. Ramah layar HP: kartu bertumpuk, tombol besar.
-   Hanya memakai API admin yang sudah dilindungi sesi + CSRF (/api/admin/hero, /api/admin/upload). Tanpa innerHTML. */
+/* Editor foto hero beranda (5 foto melayang) di dashboard admin. Enak dipakai di HP: kartu bertumpuk, tombol besar.
+   Cuma pakai API admin yang sudah dijaga sesi + CSRF (/api/admin/hero, /api/admin/upload). Nggak menyisipkan HTML mentah. */
 (() => {
   const root = document.getElementById('heroAdmin');
   if (!root) return;
@@ -40,7 +40,7 @@
     try {
       d = await r.json();
     } catch (_) {
-      /* respons bukan JSON */
+      /* balasannya bukan JSON */
     }
     if (!r.ok) throw Error(d.error || 'Permintaan gagal.');
     return d;
@@ -59,7 +59,7 @@
     try {
       d = await r.json();
     } catch (_) {
-      /* respons bukan JSON */
+      /* balasannya bukan JSON */
     }
     if (!r.ok) throw Error(d.error || 'Gagal mengunggah foto.');
     return d.img;

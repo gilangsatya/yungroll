@@ -1,8 +1,8 @@
-/* Ongkos kirim Biteship: panggilan API dan penyederhanaan data wilayah.
-   API key hanya di server (env.BITESHIP_API_KEY), tidak pernah dikirim ke browser. */
+/* Ongkir Biteship: panggil API dan sederhanakan data wilayah.
+   API key cuma ada di server (env.BITESHIP_API_KEY), nggak pernah dikirim ke browser. */
 import { err } from '../lib/http.js';
 
-// Pemanggil dasar API Biteship (token di server, batas waktu 15 detik, error disederhanakan).
+// Pemanggil dasar API Biteship (token di server, timeout 15 detik, error disederhanakan).
 export async function biteship(env, route, method = 'GET', body) {
   const key = (env.BITESHIP_API_KEY || '').trim().replace(/^Bearer\s+/i, '');
   if (!key || key.startsWith('ISI_')) throw err('Token Biteship belum diatur.', 503);
@@ -35,7 +35,7 @@ export async function biteship(env, route, method = 'GET', body) {
   }
   return d;
 }
-// Menyederhanakan satu wilayah Biteship menjadi id, nama, kode pos, dan wilayah administratif.
+// Sederhanakan satu wilayah Biteship jadi id, nama, kode pos, dan wilayah administratif.
 export function normalizeArea(a) {
   return {
     id: String(a.id || ''),

@@ -1,11 +1,11 @@
-/* Elemen muncul (fade + naik) saat di-scroll. */
+/* Elemen muncul (fade + naik) waktu di-scroll. */
 import { $$, motionOk } from './core.js';
 
-/* ---------- Reveal saat scroll: fade + naik 24px, stagger 60ms, sekali jalan ----------
-   Hanya elemen yang masih di bawah layar yang disembunyikan, jadi tidak ada kedipan
-   dan konten tetap terlihat bila JS gagal. */
+/* ---------- Reveal saat scroll: fade + naik 24px, jeda 60ms antar elemen, sekali jalan ----------
+   Cuma elemen yang masih di bawah layar yang disembunyikan, jadi nggak ada kedipan
+   dan konten tetap kelihatan kalau JS gagal. */
 const revealItems = [...$$('[data-reveal]')];
-/* Semua seksi: kepala dan blok isi muncul berurutan; grid kartu muncul per kartu. */
+/* Semua seksi: kepala dan isi muncul berurutan; grid kartu muncul per kartu. */
 $$('main .v3-section .content-wrap > *, .v3-matte-stage').forEach((el) => {
   if (!el.hasAttribute('data-reveal')) {
     el.setAttribute('data-reveal', '');

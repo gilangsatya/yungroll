@@ -1,8 +1,8 @@
-// YUNGROLL — LOGIKA TOKO (katalog, detail, rental, pencarian, checkout Midtrans Sandbox). Efek tampilan ada di js/effects.js; peta lengkap di docs/CODE_MAP.md.
-// Berkas ini satu fungsi besar (IIFE) yang dibagi menjadi 9 bagian bernomor "=====". Cari nomor bagiannya untuk menemukan fitur.
+// YUNGROLL: logika toko (katalog, detail, rental, pencarian, checkout Midtrans). Efek tampilan ada di js/effects/, peta lengkap di docs/CODE_MAP.md.
+// File ini satu fungsi besar (IIFE) yang dibagi jadi 9 bagian bernomor "=====". Cari nomor bagiannya buat nemu fitur.
 (() => {
   'use strict';
-  // ===== 1. ALAT KECIL: pemilih elemen $ dan $$, format rupiah, esc() pengaman teks, alamat gambar =====
+  // ===== 1. ALAT KECIL: pemilih elemen $ dan $$, format rupiah, esc() buat amankan teks, alamat gambar =====
   const $ = (q, root = document) => root.querySelector(q),
     $$ = (q, root = document) => [...root.querySelectorAll(q)];
   const products = window.YR_PRODUCTS || [],
@@ -23,7 +23,7 @@
     if (a.closest('.footer')) return;
     a.href = goHome;
   });
-  // In each design, keep navigation consistent with the selected homepage.
+  // Di semua desain, navigasi dijaga sama dengan beranda yang dipilih.
   $$('.nav-main a').forEach((a) => {
     if (a.classList.contains('active')) a.setAttribute('aria-current', 'page');
   });
@@ -53,7 +53,7 @@
     clearTimeout(window._yrToast);
     window._yrToast = setTimeout(() => el.classList.remove('is-visible'), 3600);
   }
-  // Akun pengunjung OPSIONAL (login Google): tautan kecil di navbar. Bila login Google belum dikonfigurasi di server, tidak ada yang ditambahkan dan situs bekerja seperti biasa.
+  // Akun pengunjung OPSIONAL (login Google): tautan kecil di navbar. Kalau login Google belum disetel di server, nggak ada yang ditambahkan dan situs jalan seperti biasa.
   const meReady = fetch('/api/me', { credentials: 'same-origin' })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
@@ -82,7 +82,7 @@
   });
   if (params.get('login') === 'gagal')
     toast('Masuk dengan Google gagal. Coba lagi, atau lanjut belanja tanpa login.');
-  // Tautan WhatsApp di footer: tampil hanya bila nomor admin valid (window.YR_WA dari server).
+  // Tautan WhatsApp di footer: tampil cuma kalau nomor admin valid (window.YR_WA dari server).
   const waFooter = $('[data-wa-link]');
   if (waFooter && /^[0-9]{8,15}$/.test(String(window.YR_WA || ''))) {
     waFooter.href = 'https://wa.me/' + window.YR_WA;
@@ -115,10 +115,10 @@
         .join('') || '<p>Masukkan nama merek atau model untuk melihat saran kamera.</p>';
   });
   // ===== 4. KATALOG: pil filter, kartu produk, pencarian dan urutan (beranda dan halaman katalog) =====
-  // Kartu tanpa kotak: foto di atas putih, lalu label unit, nama, harga, dan status sebagai teks kecil bertitik warna.
+  // Kartu tanpa kotak: foto di atas putih, di bawahnya label unit, nama, harga, dan status (teks kecil bertitik warna).
   const uniq = (arr, k) =>
     [...new Set(arr.map((p) => p[k]).filter(Boolean))].sort((x, y) => String(x).localeCompare(String(y)));
-  /* Pil filter dinamis (merek/warna) dari data unit; satu pilihan aktif, 'all' = semua. */
+  /* Pil filter (merek/warna) dibuat dari data unit; cuma satu yang aktif, 'all' = semua. */
   function pills(node, values, all, onPick) {
     if (!node) return { ok: () => true, reset() {} };
     let cur = 'all';
@@ -221,7 +221,7 @@
     render();
   }
   // ===== 5. GALERI: daftar foto contoh, carousel beranda, tembok galeri =====
-  // Foto contoh hasil jepretan digicam (assets/photos/). Dimensi dipakai agar tembok galeri tidak bergeser saat gambar termuat.
+  // Foto contoh hasil jepretan digicam (assets/photos/). Ukurannya dicatat biar tembok galeri nggak geser waktu gambar baru muncul.
   const galleryPhotos = [
     {
       f: 'photos/hasil-19.jpeg',
@@ -400,7 +400,7 @@
         return `<li class="v3-cslide"><img src="${image(p.f)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"></li>`;
       })
       .join('');
-  // Ulasan pembeli di beranda: data window.YR_REVIEWS dari /data.js (dikelola admin lewat dashboard). Bagian tetap tersembunyi bila belum ada ulasan terbit.
+  // Ulasan pembeli di beranda: data window.YR_REVIEWS dari /data.js (diatur admin lewat dashboard). Bagiannya tetap sembunyi kalau belum ada ulasan tayang.
   const reviews = window.YR_REVIEWS || [],
     reviewBox = $('#reviewList');
   if (reviewBox && reviews.length) {
@@ -412,7 +412,7 @@
       .join('');
     $('#reviews').hidden = false;
   }
-  // Kotak rental di beranda: satu foto unit rental yang bergantian otomatis (4 detik), disertai nama dan harga per hari.
+  // Kotak rental di beranda: satu foto unit rental yang gantian otomatis (4 detik), lengkap dengan nama dan harga per hari.
   const rentalImg = $('#rentalSlideImg'),
     rentalLine = $('#rentalSlideLine');
   if (rentalImg && rentalLine && rentals.length) {
@@ -435,8 +435,8 @@
         }, 250);
       }, 4000);
   }
-  // ===== 6. RENTAL: daftar unit rental, informatif saja (pengajuan lewat WhatsApp ada di js/rent-request.js) =====
-  // Rental availability is confirmed manually; do not render simulated calendar dates.
+  // ===== 6. RENTAL: daftar unit rental, cuma informasi (pengajuan lewat WhatsApp ada di js/rent-request.js) =====
+  // Ketersediaan rental dikonfirmasi manual, jadi nggak ada kalender tanggal palsu.
   const rentGrid = $('#rentalProducts');
   if (rentGrid) {
     const search = $('#rentalSearch');
@@ -467,7 +467,7 @@
       )
       .join('');
   // ===== 7. DETAIL KAMERA: info unit, foto kondisi, hasil jepretan, lightbox =====
-  // Detailed unit gallery and lightbox (arrow keys + swipe for mobile).
+  // Galeri detail unit dan lightbox (tombol panah dan swipe di HP).
   let lightboxImages = [],
     lightboxAt = 0;
   const lightbox = $('#lightbox');
@@ -540,8 +540,8 @@
     },
     { passive: true }
   );
-  // ===== 8. CHECKOUT (Midtrans Sandbox). Urutan: (a) cari wilayah → (b) hitung ongkir → (c) bayar → (d) cek status. Harga, ongkir, dan status lunas SELALU dari server; browser hanya mengirim id produk dan id quote ongkir =====
-  // Checkout / Midtrans SANDBOX ONLY. Client callbacks never prove payment success.
+  // ===== 8. CHECKOUT (Midtrans). Urutannya: (a) cari wilayah → (b) hitung ongkir → (c) bayar → (d) cek status. Harga, ongkir, dan status lunas SELALU dari server; browser cuma kirim id produk dan id quote ongkir =====
+  // Checkout cuma lewat Midtrans; callback di browser nggak pernah dianggap bukti bayar.
   const checkoutForm = $('#checkoutForm');
   if (checkoutForm) {
     const p = products.find((v) => v.id === params.get('product'));
@@ -591,7 +591,7 @@
       card.innerHTML = `<div class="checkout-product"><img src="${image(p.img)}" alt="Unit kamera"><div><strong>${esc(p.brand)} ${esc(p.model)}</strong><span>1 UNIT KAMERA</span><a href="shop.html">Ganti kamera</a></div></div>`;
       subtotal.textContent = total.textContent = rupiah(p.price);
     }
-    // (pembantu) Membaca balasan JSON server; error server diubah menjadi pesan yang bisa ditampilkan
+    // (pembantu) Baca balasan JSON server; error server diubah jadi pesan yang bisa ditampilkan
     async function apiJson(response) {
       const contentType = response.headers.get('content-type') || '';
       if (!contentType.includes('application/json'))
@@ -608,7 +608,7 @@
       }
       return data;
     }
-    // Petunjuk di bawah tombol bayar menyebut langkah yang masih kurang, bukan kalimat statis.
+    // Petunjuk di bawah tombol bayar menyebut langkah yang masih kurang, bukan kalimat tetap.
     const payHint = $('#payHint');
     const buyerReady = () => {
       const f = (n) => checkoutForm.elements.namedItem(n);
@@ -636,7 +636,7 @@
     };
     checkoutForm.addEventListener('input', updateButtons);
     updateButtons();
-    // Pembeli yang login Google: nama dan email terisi otomatis (boleh diubah). Pembeli tanpa login tidak terpengaruh sama sekali.
+    // Kalau pembeli login Google, nama dan email terisi otomatis (boleh diubah). Pembeli tanpa login nggak terpengaruh.
     meReady.then((me) => {
       if (!me?.user) return;
       const f = (n) => checkoutForm.elements.namedItem(n);
@@ -687,7 +687,7 @@
       resetRateOnly();
       resultBox.innerHTML = '<p>Ongkir perlu dihitung ulang setelah wilayah tujuan berubah.</p>';
     };
-    // (pembantu) Memuat Snap.js Midtrans (popup bayar), hanya dari alamat Midtrans yang diizinkan (Sandbox atau Production)
+    // (pembantu) Muat Snap.js Midtrans (popup bayar), cuma dari alamat Midtrans yang diizinkan (Sandbox atau Production).
     async function loadSnap(clientKey, url) {
       if (window.snap?.pay) return;
       if (!/^https:\/\/app(\.sandbox)?\.midtrans\.com\/snap\/snap\.js$/.test(url))
@@ -741,7 +741,7 @@
       .catch((e) => {
         configMessage.textContent = e.message;
       });
-    // (a) Cari wilayah: ketik minimal 3 huruf → GET /api/areas (Biteship) → pengguna memilih satu hasil
+    // (a) Cari wilayah: ketik minimal 3 huruf → GET /api/areas (Biteship) → pengguna pilih satu hasil
     area?.addEventListener('input', () => {
       const q = area.value.trim();
       reset();
@@ -785,7 +785,7 @@
         }
       }, 360);
     });
-    // (b) Hitung ongkir: POST /api/shipping/rates hanya mengirim id produk + id wilayah; server membuat quote ongkir berlaku 3 menit
+    // (b) Hitung ongkir: POST /api/shipping/rates cuma kirim id produk + id wilayah; server bikin quote ongkir yang berlaku 3 menit
     getRates?.addEventListener('click', async () => {
       if (!p) return;
       if (!selectedArea) {
@@ -839,12 +839,12 @@
         getRates.textContent = 'Segarkan ongkir';
       }
     });
-    // (d) Status pembayaran: tampilkan pesan, lalu tanya server yang menanyakan ke Midtrans (browser tidak dipercaya)
+    // (d) Status pembayaran: tampilkan pesan, lalu tanya server yang nanya ke Midtrans (browser nggak dipercaya)
     function show(text, style = '') {
       message.className = 'payment-status ' + style;
       message.textContent = text;
     }
-    // (e) Popup "pembayaran berhasil": hanya dipanggil setelah server memverifikasi LUNAS ke Midtrans, lalu pindah ke Beranda.
+    // (e) Popup "pembayaran berhasil": baru muncul setelah server memverifikasi LUNAS ke Midtrans, lalu pindah ke Beranda.
     let paidShown = false;
     function showPaidPopup(orderId) {
       if (paidShown) return;
@@ -906,7 +906,7 @@
         show(`Status belum dapat diverifikasi: ${e.message}. Order: ${orderId}.`, 'payment-pending');
       }
     }
-    // (c) Bayar: POST /api/midtrans/create-checkout → server membuat transaksi → buka popup Snap. Hasil popup BUKAN bukti lunas
+    // (c) Bayar: POST /api/midtrans/create-checkout → server bikin transaksi → buka popup Snap. Hasil popup BUKAN bukti lunas
     async function startPayment(route, body) {
       if (working || !sandboxReady) return;
       working = true;
@@ -972,7 +972,7 @@
       ?.addEventListener('input', () =>
         checkoutForm.elements.namedItem('emailConfirm').setCustomValidity('')
       );
-    // Kirim form: validasi bawaan browser, email diketik dua kali, peringatan salah ketik domain (gmial.com → gmail.com)
+    // Kirim form: validasi bawaan browser, email diketik dua kali, dan peringatan salah ketik domain (gmial.com → gmail.com)
     checkoutForm.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!p || !selectedArea || !selectedRate) {
@@ -1018,7 +1018,7 @@
         turnstileToken: window.yrTurnstileToken || ''
       });
     });
-    // Anti-bot Cloudflare Turnstile: hanya dimuat bila site key diatur di server
+    // Anti-bot Cloudflare Turnstile: cuma dimuat kalau site key diatur di server
     fetch('/api/security/config', { cache: 'no-store' })
       .then((r) => r.json())
       .then((cfg) => {
@@ -1044,7 +1044,7 @@
     updateButtons();
   }
   // ===== 9. EFEK MUNCUL SAAT SCROLL (versi ringan; efek utama ada di js/effects/scroll-reveal.js) =====
-  // Scroll-trigger reveal uses progressive enhancement and respects reduced motion.
+  // Efek muncul saat scroll dipasang bertahap dan menghormati pengaturan kurangi gerak.
   const reveals = $$(
     '.item-card,.section-top,.lower-split,.guide-preview,.hero-duo,.gallery-cell,.guide-block'
   );

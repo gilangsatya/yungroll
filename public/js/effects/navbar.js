@@ -1,7 +1,7 @@
-/* Navbar menyusut saat scroll dan menu HP lembar penuh. */
+/* Navbar mengecil waktu scroll dan menu HP layar penuh. */
 import { root, $$, $, schedule } from './core.js';
 
-/* ---------- Navbar: menyusut setelah scroll 40px ---------- */
+/* ---------- Navbar: mengecil setelah scroll 40px ---------- */
 const navbar = $('.navbar');
 const menuToggle = $('[data-mobile-toggle]');
 const mainNav = $('#mainNav');
@@ -20,9 +20,9 @@ if (navbar) {
   updateNav();
 }
 
-/* ---------- Menu HP lembar penuh ----------
-   app.js mengatur aria-expanded, kelas is-open, dan Esc. Modul ini menambah
-   kunci scroll, inert untuk konten di belakang, label, dan pengembalian fokus. */
+/* ---------- Menu HP layar penuh ----------
+   app.js mengatur aria-expanded, kelas is-open, dan Esc. File ini menambah
+   kunci scroll, inert buat konten di belakang, label, dan balikin fokus. */
 if (menuToggle && mainNav) {
   const behind = $$('main, .footer');
   let wasOpen = false;
@@ -39,7 +39,7 @@ if (menuToggle && mainNav) {
     wasOpen = open;
   };
   new MutationObserver(sync).observe(menuToggle, { attributes: true, attributeFilter: ['aria-expanded'] });
-  // Bila layar melebar ke ukuran desktop saat menu terbuka, tutup menu.
+  // Kalau layar melebar jadi ukuran desktop waktu menu terbuka, menu ditutup.
   matchMedia('(min-width: 960px)').addEventListener('change', (e) => {
     if (e.matches && menuOpen()) menuToggle.click();
   });

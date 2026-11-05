@@ -1,5 +1,5 @@
-/* Halaman login admin: cek sesi (GET /api/admin/session); bila sudah login langsung ke dashboard,
-   bila belum kirim password (POST /api/admin/login). Cookie sesi dibuat server (HttpOnly), bukan oleh skrip ini. */
+/* Halaman login admin: cek sesi (GET /api/admin/session); kalau sudah login langsung ke dashboard,
+   kalau belum kirim password (POST /api/admin/login). Cookie sesi dibuat server (HttpOnly), bukan oleh skrip ini. */
 'use strict';
 (async () => {
   const form = document.getElementById('loginForm'),

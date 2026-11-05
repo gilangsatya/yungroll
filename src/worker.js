@@ -1,5 +1,5 @@
 /* TITIK MASUK Cloudflare Worker: setiap permintaan lewat fetch() di bawah.
-   /api/*  → routes/api.js         | /data.js → data katalog dinamis | /admin.html → wajib sesi
+   /api/* → routes/api.js | /data.js → data katalog dinamis | /admin.html → wajib sesi
    /checkout → CSP khusus Midtrans | /assets/uploads/* → foto dari R2 | selain itu → file statis di folder public/
    Semua respons dibungkus security() (header keamanan). Peta lengkap: docs/CODE_MAP.md. */
 import { API_CSP, CHECKOUT_CSP, PAGE_CSP, err, safeError, security } from './lib/http.js';

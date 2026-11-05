@@ -1,9 +1,9 @@
-/* Data kuis "Which result do you like?". Nanti diisi dari dashboard admin (window.YR_QUIZ menimpa data ini).
-   Pemetaan foto → unit di bawah mengikuti contoh hasil foto pada data demo, BUKAN klaim kamera pemotret sebenarnya. */
+/* Data kuis "Which result do you like?". Nanti bisa diisi dari dashboard admin (window.YR_QUIZ menimpa data ini).
+   Pemetaan foto → unit di bawah mengikuti contoh hasil foto di data demo, BUKAN klaim kamera yang memotret. */
 export default {
   demo: true,
   brands: ['Canon', 'Sony', 'Nikon', 'Fujifilm'],
-  /* products = id unit yang menghasilkan foto itu (nilai 3), brand = merek yang sama (nilai 1). label hanya untuk admin, tidak tampil ke pengunjung. */
+  /* products = id unit yang menghasilkan foto itu (nilai 3), brand = merek yang sama (nilai 1). label cuma buat admin, nggak tampil ke pengunjung. */
   photos: [
     {
       id: 'p1',

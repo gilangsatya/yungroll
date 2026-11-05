@@ -1,6 +1,6 @@
 /* Pengajuan rental: kalender pilih tanggal ambil/kembali → formulir → pesan WhatsApp siap kirim.
-   Rental tetap INFORMATIF: tidak ada booking, pembayaran, atau penyimpanan data di server. Ketersediaan dikonfirmasi admin lewat WhatsApp.
-   Nomor WhatsApp admin dari window.YR_WA (diisi worker dari YUNGROLL_WA_NUMBER, hanya bila valid). */
+   Rental tetap cuma INFORMASI: nggak ada booking, pembayaran, atau data yang disimpan di server. Ketersediaan dikonfirmasi admin lewat WhatsApp.
+   Nomor WhatsApp admin dari window.YR_WA (diisi worker dari YUNGROLL_WA_NUMBER, cuma kalau valid). */
 (() => {
   const cal = document.getElementById('rentCal');
   const form = document.getElementById('rentForm');
@@ -143,7 +143,7 @@
     const wa = String(window.YR_WA || '');
     if (!/^62\d{9,13}$/.test(wa))
       return message('Kontak WhatsApp admin belum diatur. Coba lagi nanti.', true);
-    const days = Math.max(1, Math.round((parse(end) - parse(start)) / 86400000)); // 1 hari = ambil hari ini, kembali besoknya jam yang sama (bukan hitung tanggal inklusif)
+    const days = Math.max(1, Math.round((parse(end) - parse(start)) / 86400000)); // 1 hari = ambil hari ini, balik besoknya jam yang sama (bukan hitung tanggal inklusif)
     const note = form.elements.note.value.trim();
     const text = [
       'Halo Yungroll.',

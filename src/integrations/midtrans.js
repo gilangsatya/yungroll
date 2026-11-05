@@ -1,19 +1,19 @@
-/* Pembayaran Midtrans (Sandbox atau Production): membuat transaksi (Snap) dan memverifikasi status ke server Midtrans.
-   Prinsip utama: status LUNAS tidak pernah dipercaya dari browser. checkAndSetPaid() bertanya langsung ke Midtrans
-   (server ke server), mencocokkan order_id dan nominal, baru menyimpan status ke database. */
+/* Pembayaran Midtrans (Sandbox atau Production): bikin transaksi (Snap) dan cek status ke server Midtrans.
+   Prinsipnya: status LUNAS nggak pernah dipercaya dari browser. checkAndSetPaid() nanya langsung ke Midtrans (server ke server),
+   cocokkan order_id dan nominal, baru simpan status ke database. */
 import { err, now } from '../lib/http.js';
 import { paymentState } from '../core.js';
 
-// Lingkungan Midtrans: 'sandbox' (bawaan) atau 'production' hanya bila MIDTRANS_ENV=production. Kunci harus cocok dengan lingkungannya.
+// Lingkungan Midtrans: 'sandbox' (bawaan), atau 'production' cuma kalau MIDTRANS_ENV=production. Kuncinya harus cocok.
 export const midtransEnv = (env) => (env.MIDTRANS_ENV === 'production' ? 'production' : 'sandbox');
 const HOSTS = {
   sandbox: { app: 'https://app.sandbox.midtrans.com', api: 'https://api.sandbox.midtrans.com' },
   production: { app: 'https://app.midtrans.com', api: 'https://api.midtrans.com' }
 };
 export const midtransHosts = (env) => HOSTS[midtransEnv(env)];
-// Lama (menit) satu unit ditahan untuk satu pembeli; transaksi Snap kedaluwarsa pada waktu yang sama.
+// Berapa menit satu unit ditahan buat satu pembeli; transaksi Snap kedaluwarsa di waktu yang sama.
 export const HOLD_MINUTES = 15;
-// Apakah kunci Midtrans sudah diisi dengan format yang sesuai lingkungan (SB-Mid-... untuk Sandbox, Mid-... untuk Production).
+// Cek kunci Midtrans sudah diisi sesuai lingkungannya (SB-Mid-... buat Sandbox, Mid-... buat Production).
 export function midtransConfigured(env) {
   const prod = midtransEnv(env) === 'production',
     server = env.MIDTRANS_SERVER_KEY || '',
@@ -24,7 +24,7 @@ export function midtransConfigured(env) {
     ![server, client].some((x) => /ISI_|TEMPEL_|GANTI_/i.test(x))
   );
 }
-// Pemanggil dasar API Midtrans (Basic Auth memakai server key, batas waktu 15 detik).
+// Pemanggil dasar API Midtrans (Basic Auth pakai server key, timeout 15 detik).
 async function midtrans(url, method, env, body) {
   if (!midtransConfigured(env))
     throw err('Isi kedua key Midtrans yang sesuai lingkungan di konfigurasi server.', 503);
@@ -60,7 +60,7 @@ async function midtrans(url, method, env, body) {
   }
   return d;
 }
-// Membuat transaksi Snap: total item harus sama dengan nominal; mengembalikan token untuk popup bayar. Transaksi kedaluwarsa sama dengan masa tahan unit.
+// Bikin transaksi Snap: total item harus sama dengan nominal; hasilnya token buat popup bayar.
 export async function createSnap(env, orderId, amount, items, buyer) {
   const total = items.reduce((sum, it) => sum + it.price, 0);
   if (total !== amount || !Number.isSafeInteger(amount) || amount < 1000 || amount > 1000000000)
@@ -81,7 +81,7 @@ export async function createSnap(env, orderId, amount, items, buyer) {
     throw err('Token Midtrans tidak lengkap.', 502);
   return { token: d.token, redirectUrl: d.redirect_url };
 }
-// Menanyakan status transaksi ke Midtrans dan memastikan order_id dan nominalnya cocok.
+// Tanya status transaksi ke Midtrans dan pastikan order_id dan nominalnya cocok.
 async function getMidtransStatus(env, order) {
   const p = await midtrans(
     midtransHosts(env).api + '/v2/' + encodeURIComponent(order.order_id) + '/status',
@@ -99,7 +99,7 @@ export async function checkAndSetPaid(env, order) {
   await env.DB.prepare('UPDATE orders SET status=?,updated_at=? WHERE order_id=?')
     .bind(state, now(), order.order_id)
     .run();
-  // Unit tunggal: begitu LUNAS terverifikasi, kamera otomatis Sold (idempoten; unit yang sudah Sold tidak disentuh).
+  // Unit cuma satu: begitu LUNAS terverifikasi, kamera langsung Sold (aman diulang; yang sudah Sold nggak disentuh).
   if (state === 'paid' && order.product_id)
     await env.DB.prepare("UPDATE cameras SET status='Sold',updated_at=? WHERE id=? AND status<>'Sold'")
       .bind(now(), order.product_id)

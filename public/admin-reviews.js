@@ -1,6 +1,6 @@
 'use strict';
-/* Pengelola ulasan pembeli di dashboard admin: tambah, ubah, sembunyikan/terbitkan, urutkan, hapus.
-   Hanya memakai API admin yang dilindungi sesi + CSRF (/api/admin/reviews). Teks selalu lewat textContent (tanpa menyisipkan HTML). */
+/* Pengelola ulasan pembeli di dashboard admin: tambah, ubah, sembunyikan/tampilkan, urutkan, hapus.
+   Cuma pakai API admin yang dijaga sesi + CSRF (/api/admin/reviews). Teks selalu lewat textContent (nggak menyisipkan HTML). */
 (() => {
   const root = document.getElementById('reviewAdmin');
   if (!root) return;
@@ -30,7 +30,7 @@
     try {
       d = await r.json();
     } catch (_) {
-      /* respons bukan JSON */
+      /* balasannya bukan JSON */
     }
     if (!r.ok) throw Error(d.error || 'Permintaan gagal.');
     return d;

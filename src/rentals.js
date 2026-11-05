@@ -1,5 +1,5 @@
-// Data unit rental (informatif saja, harga contoh). Dikirim ke browser lewat /data.js sebagai window.YR_RENTALS. Tidak ada booking atau pembayaran.
-// "shots" = foto hasil jepretan unit ini sebagai referensi (dipakai ulang dari foto produk brand/model yang sama di seed-cameras.json), bukan stok nyata.
+// Data unit rental (cuma informasi, harga contoh). Dikirim ke browser lewat /data.js sebagai window.YR_RENTALS. Nggak ada booking atau pembayaran.
+// "shots" = foto hasil jepretan sebagai referensi (dipakai ulang dari foto produk dengan brand/model sama di seed-cameras.json), bukan stok nyata.
 export const rentals = [
   {
     id: 'rent-a620',

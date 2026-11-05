@@ -1,5 +1,5 @@
-/* Dashboard admin ("Backstage"): daftar kamera, editor produk (dialog), unggah foto, uji email, dan pemantauan order Sandbox.
-   Alur: cek sesi → ambil token CSRF → semua aksi tulis mengirim header x-admin-csrf ke /api/admin/* (lihat src/routes/admin.js).
+/* Dashboard admin ("Backstage"): daftar kamera, editor produk (dialog), upload foto, uji email, dan pantau order.
+   Alurnya: cek sesi → ambil token CSRF → semua aksi tulis kirim header x-admin-csrf ke /api/admin/* (lihat src/routes/admin.js).
    Endpoint yang dipakai: products (daftar/simpan/arsip), upload (foto ke R2), email/config dan email/test, orders (verifikasi Midtrans dan kirim ulang receipt), logout.
    Editor kuis ada di admin-quiz.js. */
 'use strict';
@@ -126,7 +126,7 @@
     $('#countHold').textContent = p.filter((x) => x.published && x.status === 'On hold').length;
     $('#countSold').textContent = p.filter((x) => x.published && x.status === 'Sold').length;
     $('#countArchived').textContent = p.filter((x) => x.status === 'Sold').length;
-    // Arsip = seluruh kamera berstatus Sold (terbit atau tidak); Draft = belum dipublikasikan, apapun statusnya.
+    // Arsip = semua kamera berstatus Sold (tayang atau nggak); Draft = belum dipublikasikan, apa pun statusnya.
     const matchFilter = (x) =>
       filter === 'all'
         ? true

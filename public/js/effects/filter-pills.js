@@ -1,8 +1,8 @@
-/* Pil filter: aria-pressed mengikuti kelas .active. */
+/* Pil filter: aria-pressed ikut kelas .active. */
 import { $$ } from './core.js';
 
-/* ---------- Pil filter: status tekan untuk pembaca layar ----------
-   app.js hanya memindahkan kelas .active; aria-pressed mengikuti kelas itu. */
+/* ---------- Pil filter: status tekan buat pembaca layar ----------
+   app.js cuma memindah kelas .active; aria-pressed ikut kelas itu. */
 $$('.filter-pills .pill').forEach((pill) => {
   const sync = () => pill.setAttribute('aria-pressed', String(pill.classList.contains('active')));
   sync();
