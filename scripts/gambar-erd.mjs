@@ -99,7 +99,8 @@ const orders = [
   ['', 'receipt_status'],
   ['', 'receipt_message'],
   ['', 'created_at'],
-  ['', 'updated_at']
+  ['', 'updated_at'],
+  ['**', 'visitor_id']
 ];
 const attempts = [
   ['**', 'order_id'],

@@ -1,6 +1,6 @@
 // Menggambar Use Case Diagram website YUNGROLL per pengguna (Gambar 1 dan 2 SRS), mengikuti contoh dosen "use case diagram pengguna musyrif":
 // satu aktor di kiri, use case berbentuk elips, tanpa kotak sistem, dan relasi <<include>> (garis putus-putus tanpa panah) ke Login bila fitur memerlukan login.
-// Pengunjung tidak login, sehingga diagramnya tanpa Login. Daftar fitur diambil dari scripts/srs-spec.json.
+// Pengunjung tidak wajib login (P-009 opsional), sehingga diagramnya tanpa Login. Daftar fitur diambil dari scripts/srs-spec.json.
 // Pakai: node scripts/gambar-usecase.mjs docs/diagram   (menulis usecase-pengunjung.* dan usecase-admin.*)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -71,28 +71,29 @@ const uc = (code, x, y, rx, ry, max) => {
 
 const diagrams = {
   pengunjung: () => {
-    const codes = ['P-001', 'P-002', 'P-003', 'P-004', 'P-005', 'P-006', 'P-007', 'P-008'];
+    const codes = ['P-001', 'P-002', 'P-003', 'P-004', 'P-005', 'P-006', 'P-007', 'P-008', 'P-009'];
     const left = codes.map((c, i) => uc(c, 640, 90 + i * 120, 330, 52, 40));
     return render({
-      actorLabel: { x: 130, y: 400, label: 'Pengunjung' },
+      actorLabel: { x: 130, y: 450, label: 'Pengunjung' },
       left,
       right: [],
       includes: [],
-      size: [1050, 90 + 7 * 120 + 90]
+      size: [1050, 90 + 8 * 120 + 90]
     });
   },
   admin: () => {
-    const left = [uc('YGR-002', 600, 130, 300, 62, 34), uc('YGR-003', 600, 380, 300, 62, 34)];
-    const right = [{ ...uc('YGR-001', 1130, 255, 150, 62, 20), lines: ['Login Admin', '(YGR-001)'] }];
+    const left = [uc('YGR-002', 600, 130, 300, 62, 34), uc('YGR-003', 600, 330, 300, 62, 34), uc('YGR-004', 600, 530, 300, 62, 34)];
+    const right = [{ ...uc('YGR-001', 1130, 330, 150, 62, 20), lines: ['Login Admin', '(YGR-001)'] }];
     return render({
-      actorLabel: { x: 130, y: 255, label: 'Admin\nYUNGROLL' },
+      actorLabel: { x: 130, y: 330, label: 'Admin\nYUNGROLL' },
       left,
       right,
       includes: [
         ['YGR-002', 'YGR-001'],
-        ['YGR-003', 'YGR-001']
+        ['YGR-003', 'YGR-001'],
+        ['YGR-004', 'YGR-001']
       ],
-      size: [1330, 520]
+      size: [1330, 700]
     });
   }
 };

@@ -45,7 +45,7 @@ Jalankan `npm install` bila `node_modules` belum ada (diperlukan untuk `npm run 
 4. Rental hanya informatif di MVP. Jangan menambah booking/pembayaran otomatis tanpa persetujuan eksplisit.
 5. Midtrans: bawaan **Sandbox** (kunci berawalan `SB-Mid-`). Production hanya aktif bila `MIDTRANS_ENV=production` dengan kunci `Mid-server-`/`Mid-client-` yang dipasang pemilik di konfigurasi server (3 Nov 2026). Jangan menyimpan atau menampilkan kunci; jangan mengklaim Production terbukti sebelum tes transaksi nyata dilaporkan pemilik.
 6. Tes mock/unit tidak membuktikan Biteship live, Inbox delivery, webhook publik, kompatibilitas browser/perangkat, atau kesiapan Production.
-7. Pertahankan ID fitur SRS (Revisi 10, keputusan pemilik 3 Nov 2026): **P-001 sampai P-008** untuk Pengunjung dan **YGR-001 sampai YGR-003** untuk Admin YUNGROLL. Kode lama YGR-001 sampai YGR-009 sudah tidak dipakai di SRS.
+7. Pertahankan ID fitur SRS (Revisi 10, keputusan pemilik 3 Nov 2026): **P-001 sampai P-009** untuk Pengunjung dan **YGR-001 sampai YGR-004** untuk Admin YUNGROLL (P-009 Masuk dengan Google opsional dan YGR-004 Mengelola Ulasan Pembeli ditambah atas keputusan pemilik 5 Nov 2026). Kode lama YGR-001 sampai YGR-009 sudah tidak dipakai di SRS.
 8. Patch kecil dan terarah. Jangan mendesain ulang arah visual (v3 Apple-clean, lihat `docs/UI_UX_BASELINE.md`) atau mengubah scope/skema tanpa menjelaskan dampaknya dan meminta persetujuan untuk perubahan besar. Tag `<script src="data.js">` wajib tetap: `/data.js` adalah rute dinamis worker.
 9. Jalankan `npm run check` dan `npm test` bila tersedia. Laporkan persis apa yang dijalankan dan hasil sebenarnya.
 10. Periksa interaksi nyata, validasi, aksesibilitas, dan kondisi gagal. Tampilan yang terlihat bukan bukti fungsi.

@@ -237,3 +237,7 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
 - Fakta yang boleh tampil di bagian kepercayaan (diberikan pemilik, bukan hasil verifikasi sistem): berjualan di X sejak September 2019, lebih dari 1.100 pengikut. Perbarui teks dan `tests/x-trust.test.js` bila angka berubah.
 - Skema: migrasi `0007_review_photo.sql` (kolom `reviews.photo`, jalur `uploads/<uuid>.jpg|png|webp`). Wajib dijalankan sebelum deploy (`npm run db:remote`).
 - Privasi: sensor nomor HP, alamat, dan wajah pada screenshot sebelum diunggah.
+
+## D-037 — SRS memuat P-009 dan YGR-004 (5 Nov 2026)
+- Keputusan pemilik: SRS dilengkapi agar sesuai website. P-009 Masuk dengan Google (opsional) dan YGR-004 Mengelola Ulasan Pembeli ditambah; ID lama tidak berubah.
+- Dampak: Tabel 2, kebutuhan fungsional, use case diagram dan deskripsi, activity diagram, ERD (dua gambar), struktur tabel, ketentuan data, validasi AT-18 dan AT-19, batasan. Generator: scripts/gambar-usecase.mjs, gambar-activity.mjs, gambar-erd.mjs, gambar-erd-pengunjung.mjs, srs-spec.json.
