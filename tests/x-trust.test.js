@@ -64,11 +64,16 @@ test('checkout: baris rekam jejak X berupa elemen terpisah dari #payHint (yang t
   assert.ok(hint && !hint.includes('x.com'), 'payHint tidak memuat tautan (akan tertimpa JS)');
 });
 
-test('teks kepercayaan hanya memuat fakta dari pemilik (sejak September 2019, 1.100 pengikut), tanpa klaim penjualan atau nama lama', () => {
+test('teks kepercayaan hanya memuat fakta dari pemilik (sejak September 2019, 1K followers, 6K posts dari profil X asli), tanpa klaim penjualan atau nama lama', () => {
   const trust = read('index.html').match(/<section aria-labelledby="xTrustTitle"[^]*?<\/section>/)?.[0] || '';
   const text = trust.replace(/<[^>]+>/g, ' ');
   assert.match(text, /September 2019/);
-  assert.match(text, /1\.100 pengikut/);
-  assert.doesNotMatch(text.replace(/September 2019|1\.100/g, ''), /\d/, 'tidak ada angka klaim lain');
-  assert.doesNotMatch(text, /yungaus|terjual|followers|\+/i);
+  assert.match(text, /1K followers/);
+  assert.match(text, /6K posts/);
+  assert.doesNotMatch(
+    text.replace(/September 2019|1K followers|6K posts/g, ''),
+    /\d/,
+    'tidak ada angka klaim lain'
+  );
+  assert.doesNotMatch(text, /yungaus|terjual|\+/i);
 });
