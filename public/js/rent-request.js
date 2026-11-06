@@ -24,11 +24,14 @@
   const DAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
   const MAX_MONTHS_AHEAD = 6;
   const pad = (n) => String(n).padStart(2, '0');
+  // Ubah objek Date jadi kunci teks "2026-11-06" (dipakai buat nyimpen/bandingin tanggal di state).
   const key = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  // Kebalikan dari key(): ubah "2026-11-06" balik jadi objek Date.
   const parse = (k) => {
     const [y, m, d] = k.split('-').map(Number);
     return new Date(y, m - 1, d);
   };
+  // Format tanggal buat ditampilkan ke pengguna, misal "6 Nov 2026".
   const pretty = (k) => {
     const d = parse(k);
     return `${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`;
@@ -50,11 +53,13 @@
   const fStart = form.elements.start;
   const fEnd = form.elements.end;
   const say = form.querySelector('[data-rent-msg]');
+  // Tampilin pesan status (error warna merah, oke warna normal) di bawah formulir.
   const message = (text, bad) => {
     say.textContent = text;
     say.dataset.state = bad ? 'error' : 'ok';
   };
 
+  // Gambar ulang kalender bulan yang lagi dibuka: tombol navigasi bulan, grid tanggal, dan tandai tanggal ambil/kembali yang dipilih.
   function draw() {
     cal.replaceChildren();
     const head = el('div', 'rent-cal-head');
@@ -126,6 +131,7 @@
   const select = form.elements.camera;
   rentals.forEach((r) => select.append(new Option(`${r.brand} ${r.model}`, `${r.brand} ${r.model}`)));
 
+  // Kirim pengajuan: validasi semua isian dulu, baru susun teks pesan dan buka WhatsApp (nggak ada yang disimpan di server).
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const name = form.elements.name.value.trim();

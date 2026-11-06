@@ -48,6 +48,7 @@
       return {};
     }
   };
+  // Belum login: tampilin ajakan masuk dengan Google (atau pemberitahuan kalau fitur ini belum diaktifkan server).
   function showLogin(googleEnabled) {
     box.replaceChildren();
     actions.hidden = true;
@@ -66,6 +67,7 @@
       box.append(a);
     }
   }
+  // Sudah login: tampilin daftar pesanan akun ini, plus tombol logout dan hapus akun.
   function showOrders(user, orders, csrf) {
     box.replaceChildren(el('p', 'account-note', 'Masuk sebagai ' + user.name + ' (' + user.email + ').'));
     if (!orders.length)
@@ -129,6 +131,7 @@
       else toast((await json(r)).error || 'Gagal menghapus akun.');
     };
   }
+  // Jalan begitu halaman dibuka: cek status login dulu (/api/me), baru ambil daftar pesanan kalau memang sudah login.
   (async () => {
     try {
       const me = await json(await fetch('/api/me', { credentials: 'same-origin' }));

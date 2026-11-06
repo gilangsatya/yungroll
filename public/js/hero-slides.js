@@ -10,6 +10,7 @@ export const HERO_CATEGORIES = {
   suasana: f(22, 3, 5)
 };
 
+// Acak urutan daftar (algoritma Fisher-Yates); rand bisa diganti pas tes biar hasilnya bisa ditebak.
 export function shuffle(list, rand = Math.random) {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {
@@ -19,6 +20,7 @@ export function shuffle(list, rand = Math.random) {
   return a;
 }
 
+// Ambil 5 foto hero: urutan kategori diacak, lalu satu foto acak diambil dari tiap kategori.
 export function pickHeroPhotos(rand = Math.random) {
   return shuffle(Object.keys(HERO_CATEGORIES), rand).map((cat) => {
     const list = HERO_CATEGORIES[cat];

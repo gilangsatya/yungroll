@@ -15,12 +15,14 @@ const shell = () => [...document.querySelectorAll('body > header, body > main, b
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const MAX_PICK = 3;
 
+// Bikin satu elemen HTML dengan class dan teks opsional (helper kecil biar nggak nulis document.createElement berulang-ulang).
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
   if (text !== undefined) n.textContent = text;
   return n;
 };
+// Bikin tombol <button> lengkap sama event click-nya.
 const button = (cls, text, onClick) => {
   const b = el('button', cls, text);
   b.type = 'button';
@@ -69,6 +71,7 @@ function open(from) {
   document.documentElement.classList.add('quiz-open');
   shell().forEach((n) => n.setAttribute('inert', ''));
 
+  // Atur tombol bawah (bar) kuis: teks tombol lanjut, aktif/nonaktif, teks petunjuk, dan tombol kembali (kalau ada).
   const setBar = ({ label, disabled = false, hintText = '', onBack, onNext }) => {
     hint.textContent = hintText;
     next.textContent = label;
@@ -87,6 +90,7 @@ function open(from) {
     return { wrap, h };
   };
 
+  // Langkah 1: pengunjung pilih 1-3 foto yang disuka (nggak ada label/keterangan biar nggak mengarahkan pilihan).
   function stepPick() {
     body.replaceChildren();
     const { wrap, h } = head(T.pickTitle, T.pickHint);
@@ -132,6 +136,7 @@ function open(from) {
     h.focus({ preventScroll: true });
   }
 
+  // Langkah 2: hitung rekomendasi (recommend() di quiz-logic.js) dari foto yang dipilih, tampilkan daftar kamera yang cocok.
   function stepResult() {
     body.replaceChildren();
     const { wrap, h } = head(T.resultTitle, T.resultHint || '');
