@@ -65,7 +65,7 @@
     if (me.user) {
       a.href = 'orders.html';
       a.textContent = me.user.name.split(' ')[0] || 'Akun';
-      a.setAttribute('aria-label', 'Pesanan saya — ' + me.user.name);
+      a.setAttribute('aria-label', 'My orders — ' + me.user.name);
     } else {
       // Belum login: tombolnya cuma ikon orang (bukan pil warna) biar gak lebih menonjol dari logo, mengikuti gaya Apple.
       a.href = '/api/auth/google/start?return=' + encodeURIComponent(location.pathname + location.search);
@@ -646,7 +646,7 @@
       const help = $('#emailHelp');
       if (help)
         help.textContent =
-          'Nama dan email terisi dari akun Google-mu (boleh diubah). Receipt dikirim ke email ini dan pesanan tercatat di Pesanan saya.';
+          'Nama dan email terisi dari akun Google-mu (boleh diubah). Receipt dikirim ke email ini dan pesanan tercatat di halaman My Orders.';
       updateButtons();
     });
     function setCooldown(seconds) {

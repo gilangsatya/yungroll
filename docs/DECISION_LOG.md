@@ -241,3 +241,9 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
 ## D-037 — SRS memuat P-009 dan YGR-004 (5 Nov 2026)
 - Keputusan pemilik: SRS dilengkapi agar sesuai website. P-009 Masuk dengan Google (opsional) dan YGR-004 Mengelola Ulasan Pembeli ditambah; ID lama tidak berubah.
 - Dampak: Tabel 2, kebutuhan fungsional, use case diagram dan deskripsi, activity diagram, ERD (dua gambar), struktur tabel, ketentuan data, validasi AT-18 dan AT-19, batasan. Generator: scripts/gambar-usecase.mjs, gambar-activity.mjs, gambar-erd.mjs, gambar-erd-pengunjung.mjs, srs-spec.json.
+
+## D-038 — Aturan bahasa teks tampilan: judul Inggris, deskripsi Indonesia (6 Nov 2026)
+- Keputusan pemilik: judul/heading (h1/h2, eyebrow, label tombol singkat) pakai Inggris; deskripsi/kalimat penjelasan pakai Indonesia tanpa campur bahasa, mengikuti gaya ringan (iBox/Apple/Gojek).
+- Diterapkan: hero beranda (deskripsi dirapikan, tidak campur Inggris), judul "Trusted by buyers on X." (dulu Indonesia), "My orders" (dulu "Pesanan saya", footer+title+h1+aria-label+pesan terkait), rent.html "Choose a camera"/"Pick your date", checkout.html empat judul langkah (Buyer details, Shipping address, Order notifications, Sandbox payment), gallery.html lead paragraph (dulu Inggris), camera.html keterangan white balance (dulu campur Inggris + typo "di sesuaikan").
+- Tombol "Masuk" di navbar (login Google opsional) diubah dari pil warna jadi ikon orang polos (ukuran sama dengan ikon X/search), karena fiturnya opsional dan sebelumnya terlalu dominan dibanding logo di HP. Search tetap dipertahankan karena P-002 fitur inti, bukan dihapus.
+- Tidak diubah: admin dashboard (internal, bukan bagian desain publik V3), nama fitur SRS/dokumen akademik.

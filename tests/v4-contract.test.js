@@ -87,8 +87,8 @@ test('hero: copy rata kiri, CTA utama + rekomendasi; kanan lima foto melayang ot
   assert.match(hero, /<h1 class="v3-display v3-enter" id="heroTitle">Choose Your Own Vibes<\/h1>/);
   assert.match(
     hero,
-    /<p class="v3-hero-sub v3-enter">Kami menyediakan kurasi digicam terbaik based on your preference\.<\/p>/,
-    'teks hero buatan pemilik (2026-11-02)'
+    /<p class="v3-hero-sub v3-enter">Kami kurasi digicam bekas berkualitas, sesuai gaya kamu\.<\/p>/,
+    'teks hero direvisi pemilik (2026-11-06): judul Inggris, deskripsi Indonesia tanpa campur bahasa'
   );
   assert.match(
     hero,

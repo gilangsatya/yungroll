@@ -43,7 +43,7 @@ test('beranda: bagian kepercayaan X selalu tampil (tidak tersembunyi), tautan di
   const html = read('index.html');
   const trust = html.match(/<section aria-labelledby="xTrustTitle"[^]*?<\/section>/)?.[0] || '';
   assert.ok(trust && !/\shidden/.test(trust), 'bagian kepercayaan ada dan tidak hidden');
-  assert.match(trust, /Sudah dipercaya pembeli di X/);
+  assert.match(trust, /Trusted by buyers on X/);
   const reviews = html.match(/<section aria-labelledby="reviewsTitle"[^]*?<\/section>/)?.[0] || '';
   assert.ok(reviews.includes(X), 'tautan rekam jejak di bagian ulasan');
   assert.ok(

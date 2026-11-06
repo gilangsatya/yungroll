@@ -52,12 +52,12 @@ test('teks galeri dan detail buatan pemilik berada di dalam paragraf (tidak ters
   const gallery = readPublic('gallery.html');
   assert.match(
     gallery,
-    /<h1 class="v3-h1" id="pageTitle">Small camera for every moments<\/h1><p class="v3-lead">get your best moment and result with only one small camera<\/p>/
+    /<h1 class="v3-h1" id="pageTitle">Small camera for every moments<\/h1><p class="v3-lead">Momen terbaik kamu, cukup dengan satu kamera kecil\.<\/p>/
   );
   const camera = readPublic('camera.html');
   assert.match(
     camera,
-    /id="sampleTitle">Results\.<\/h2><\/div><p>Hasil tone warna foto yang warm \/ cold bisa di sesuaikan di white balance settings<\/p>/
+    /id="sampleTitle">Results\.<\/h2><\/div><p>Tone warna hasil foto bisa disesuaikan lewat pengaturan white balance di kamera\.<\/p>/
   );
   for (const [name, html] of [
     ['gallery.html', gallery],
