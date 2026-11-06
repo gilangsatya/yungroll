@@ -259,3 +259,10 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
 
 ## D-041 — SRS: tambah widget X ke daftar layanan eksternal (6 Nov 2026)
 - Bukan fitur baru (tidak ada perubahan use case/diagram/tabel), tapi Bab 3.3 dan 3.4 SRS menyebut layanan eksternal secara lengkap. Widget Follow resmi X (platform.twitter.com) yang ditambah ke Beranda (D-039) ditambahkan ke daftar "layanan pendukung" (3.3.c) dan "karakteristik komunikasi" (3.4, butir baru e) agar SRS tetap sesuai source. File: SRS v6.
+
+## D-042 — Tambah Physical Model ERD (Gambar 18), sesuai instruksi "opsi b" (6 Nov 2026)
+- Riset: level ERD standar yang diajarkan (konseptual/Chen, logis, fisik) dicek via web search sebelum membuat.
+- Temuan: Gambar 16-17 yang sudah ada levelnya konseptual (notasi Chen: entitas kotak, atribut elips, relasi belah ketupat) — bukan physical model. Opsi b instruksi dosen minta keduanya: ERD + physical model ERD (2 gambar) + struktur tabel (1 tabel/deliverable).
+- Ditambahkan: Gambar 18 "Physical Model ERD Database YUNGROLL (D1)" — kotak tabel berisi daftar kolom+tipe data langsung, notasi crow's foot. Generator baru: scripts/gambar-erd-fisik.mjs. Gambar 18 (Class Diagram) dan seterusnya digeser jadi Gambar 19-21.
+- Bonus: ditemukan dan dibenerin kalimat pembuka ERD (sebelum Gambar 16) yang salah menyebut notasi — sebelumnya menjelaskan notasi crow's foot/kotak-kolom padahal Gambar 16-17 aslinya notasi Chen (elips). Sekarang kalimat itu menjelaskan notasi masing-masing gambar dengan benar.
+- File: SRS v7.
