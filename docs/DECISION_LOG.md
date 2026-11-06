@@ -256,3 +256,6 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
 
 ## D-040 — Angka kepercayaan X dibulatkan gaya "1K" (6 Nov 2026)
 - Keputusan pemilik: "1.100 pengikut" diganti gaya ringkas "1K followers"; ditambah jumlah post "6K posts". Data asli dicek langsung dari profil x.com/_yungroll (6.011 posts, 1.126 followers) sebelum dibulatkan.
+
+## D-041 — SRS: tambah widget X ke daftar layanan eksternal (6 Nov 2026)
+- Bukan fitur baru (tidak ada perubahan use case/diagram/tabel), tapi Bab 3.3 dan 3.4 SRS menyebut layanan eksternal secara lengkap. Widget Follow resmi X (platform.twitter.com) yang ditambah ke Beranda (D-039) ditambahkan ke daftar "layanan pendukung" (3.3.c) dan "karakteristik komunikasi" (3.4, butir baru e) agar SRS tetap sesuai source. File: SRS v6.
