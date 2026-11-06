@@ -144,11 +144,14 @@
       }
     };
   }
+  // Satu kartu produk (foto, status Ready/On hold/Sold, merek+model, harga, tombol detail).
   const productCard = (p) =>
     `<article class="item-card"><a class="item-art" href="camera.html?id=${encodeURIComponent(p.id)}" tabindex="-1" aria-hidden="true"><img src="${image(p.img)}" loading="lazy" alt=""></a><div class="card-data"><span class="state-label" data-status="${esc(p.status)}">${p.status === 'Ready' ? 'Ready' : p.status === 'Sold' ? 'Sold' : 'On hold'}</span><h3>${esc(p.brand)} ${esc(p.model)}</h3><span class="card-price">${rupiah(p.price)}</span><a class="v3-box-btn card-cta" href="camera.html?id=${encodeURIComponent(p.id)}">View details<span class="visually-hidden"> ${esc(p.brand)} ${esc(p.model)}</span></a></div></article>`;
+  // Render daftar kartu produk ke sebuah wadah (dipakai katalog mini beranda dan halaman shop).
   function mountProducts(node, arr) {
     if (node) node.innerHTML = arr.map(productCard).join('');
   }
+  // Katalog mini di beranda: cari + filter merek/warna + urut harga (versi ringkas dari halaman shop penuh).
   const finder = $('#homeProducts');
   if (finder) {
     const search = $('#homeSearch'),
@@ -172,6 +175,7 @@
     sort.addEventListener('change', update);
     update();
   }
+  // Halaman katalog penuh (shop.html): sama kayak katalog mini, ditambah filter harga dan filter lanjutan yang bisa dibuka-tutup.
   const shop = $('#shopProducts');
   if (shop) {
     const search = $('#shopSearch'),
@@ -382,6 +386,7 @@
       alt: 'Pria berambut ikal duduk di depan kafe menyantap pizza di atas piring'
     }
   ];
+  // 5 foto pilihan buat carousel "Bring into your lifestyle" di beranda (subset dari galleryPhotos di atas).
   const carouselPick = [
     'photos/hasil-14.jpeg',
     'photos/hasil-18.jpeg',
@@ -455,6 +460,7 @@
     search?.addEventListener('input', render);
     render();
   }
+  // Tembok galeri penuh (gallery.html): semua foto contoh ditampilkan jadi grid, bisa diklik buat diperbesar.
   const wall = $('#galleryWall');
   if (wall)
     wall.innerHTML = galleryPhotos
@@ -502,12 +508,14 @@
       );
     }
   }
+  // Tampilin foto yang lagi aktif di lightbox beserta hitungan "2 / 8".
   function showLightbox() {
     const img = $('#lightboxImage');
     if (!img) return;
     img.src = lightboxImages[lightboxAt];
     $('#lightboxCount').textContent = `${lightboxAt + 1} / ${lightboxImages.length}`;
   }
+  // Pindah ke foto berikutnya/sebelumnya di lightbox (delta +1 atau -1), muter balik ke awal/akhir kalau sampai ujung.
   function advance(delta) {
     if (!lightboxImages.length) return;
     lightboxAt = (lightboxAt + delta + lightboxImages.length) % lightboxImages.length;
@@ -607,6 +615,7 @@
     }
     // Petunjuk di bawah tombol bayar menyebut langkah yang masih kurang, bukan kalimat tetap.
     const payHint = $('#payHint');
+    // Cek semua field data pembeli udah valid dan email+konfirmasinya sama persis.
     const buyerReady = () => {
       const f = (n) => checkoutForm.elements.namedItem(n);
       return (
@@ -625,6 +634,7 @@
         ? 'Semua siap. Periksa ringkasan pesanan, lalu bayar.'
         : 'Data lengkap. Menunggu koneksi Midtrans…';
     };
+    // Nyala/matiin tombol Bayar sesuai kelengkapan data, lagi proses apa nggak, dan lagi cooldown apa nggak; sekalian update teks petunjuknya.
     const updateButtons = () => {
       const cooling = Date.now() < cooldownUntil;
       payBtn.disabled =
@@ -649,6 +659,7 @@
           'Nama dan email terisi dari akun Google-mu (boleh diubah). Receipt dikirim ke email ini dan pesanan tercatat di halaman My Orders.';
       updateButtons();
     });
+    // Kunci tombol Bayar sementara (hitung mundur) kalau server bilang kena rate limit, biar nggak diklik berulang-ulang.
     function setCooldown(seconds) {
       cooldownUntil = Date.now() + Math.min(3600, Math.max(1, Math.ceil(seconds))) * 1000;
       if (cooldownTimer) clearInterval(cooldownTimer);
@@ -671,12 +682,14 @@
       tick();
       cooldownTimer = setInterval(tick, 1000);
     }
+    // Batalkan pilihan layanan ongkir yang sebelumnya dipilih (wilayah tujuannya tetap), total balik ke harga kamera doang.
     const resetRateOnly = () => {
       selectedRate = null;
       shipping.textContent = 'Belum dipilih';
       if (p) total.textContent = rupiah(p.price);
       updateButtons();
     };
+    // Reset total: wilayah tujuan DAN pilihan ongkir sama-sama dibatalkan (dipanggil kalau pembeli ganti wilayah).
     const reset = () => {
       rateSeq++;
       selectedArea = null;
@@ -699,6 +712,7 @@
       });
       if (!window.snap?.pay) throw Error('Snap.js tidak aktif. Periksa pengaturan browser.');
     }
+    // Ambil konfigurasi Midtrans dari server (client key + Sandbox/Production) begitu halaman checkout dibuka, lalu siapin Snap.js.
     fetch(endpoint, { cache: 'no-store' })
       .then(apiJson)
       .then(async (cfg) => {
@@ -819,6 +833,7 @@
             )
             .join('') +
           '<p class="checkout-hint">Quote berlaku 3 menit. Periksa kembali jika kedaluwarsa.</p>';
+        // Simpan pilihan layanan ongkir yang diklik, update tampilan ongkir dan total.
         const setRate = (i) => {
           selectedRate = prices[i];
           shipping.textContent = rupiah(selectedRate.price);
@@ -868,6 +883,7 @@
       go.focus();
       setTimeout(() => location.assign('/'), 5000);
     }
+    // Tanya status terbaru ke server (yang nanya ke Midtrans); kalau lunas, tampilin pesan + info status receipt, lalu munculin popup berhasil.
     async function checkStatus(orderId) {
       show(`Memeriksa status langsung dari ${modeName}…`);
       try {
