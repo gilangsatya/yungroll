@@ -67,15 +67,12 @@
       a.textContent = me.user.name.split(' ')[0] || 'Akun';
       a.setAttribute('aria-label', 'Pesanan saya — ' + me.user.name);
     } else {
+      // Belum login: tombolnya cuma ikon orang (bukan pil warna) biar gak lebih menonjol dari logo, mengikuti gaya Apple.
       a.href = '/api/auth/google/start?return=' + encodeURIComponent(location.pathname + location.search);
       a.classList.add('nav-account--cta');
-      const full = document.createElement('span'),
-        short = document.createElement('span');
-      full.className = 'nav-account-full';
-      full.textContent = 'Masuk dengan Google';
-      short.className = 'nav-account-short';
-      short.textContent = 'Masuk';
-      a.append(full, short);
+      a.title = 'Masuk dengan Google';
+      a.innerHTML =
+        '<svg aria-hidden="true" focusable="false" height="20" viewBox="0 0 24 24" width="20"><circle cx="12" cy="8" fill="none" r="3.6" stroke="currentColor" stroke-width="1.8"></circle><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path></svg>';
       a.setAttribute('aria-label', 'Masuk dengan Google (opsional)');
     }
     tools.prepend(a);

@@ -3951,34 +3951,22 @@ html.v3-menu-open {
 .v3 .rent-split .v3-section-head {
   margin-bottom: 18px;
 }
-/* Tombol "Masuk" di navbar: pil aksen agar jelas; "Masuk dengan Google" di layar lebar, "Masuk" saja di HP.
-   Di HP dibuat lebih kecil (bukan 44px bawaan .nav-account) supaya tidak lebih dominan dari logo dan ikon di sebelahnya. */
+/* Tombol "Masuk" di navbar (belum login): ikon orang polos, ukuran dan gaya sama dengan .nav-social (ikon X),
+   bukan pil warna, biar tidak lebih menonjol dari logo — sama di HP maupun layar lebar. */
 .v3 .nav-account--cta {
   max-width: none;
-  min-height: 36px;
-  padding: 0 14px;
-  font-size: 13px;
-  background: var(--accent);
-  color: var(--accent-ink);
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
 }
 .v3 .nav-account--cta:hover {
-  background: var(--ink);
-}
-.v3 .nav-account--cta .nav-account-full {
-  display: none;
-}
-@media (min-width: 720px) {
-  .v3 .nav-account--cta {
-    min-height: 44px;
-    padding: 0 16px;
-    font-size: 14px;
-  }
-  .v3 .nav-account--cta .nav-account-full {
-    display: inline;
-  }
-  .v3 .nav-account--cta .nav-account-short {
-    display: none;
-  }
+  background: var(--surface);
 }
 
 /* Hero: tombol kecil "View more" di bawah kartu tengah, menuju galeri. Berada di luar wadah foto (yang tak interaktif). */
