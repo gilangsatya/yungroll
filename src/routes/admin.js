@@ -37,6 +37,7 @@ function validImage(buffer, type) {
 }
 // Semua rute /api/admin/*. Sebelum baris requireAdmin cuma 'session' dan 'login' yang boleh tanpa sesi.
 export async function adminRoutes(req, env, path) {
+  // Cek status login: dipanggil dashboard admin pas dibuka, buat tau udah login apa belum (dan csrf-nya kalau udah).
   if (path === '/api/admin/session' && req.method === 'GET') {
     const s = await adminSession(req, env);
     return json({
@@ -45,6 +46,7 @@ export async function adminRoutes(req, env, path) {
       ...(s ? { csrf: s.csrf } : {})
     });
   }
+  // Login admin: cek password, bikin sesi baru + token CSRF, dibatasi 6x percobaan per 15 menit biar nggak di-brute-force.
   if (path === '/api/admin/login' && req.method === 'POST') {
     requireSameOrigin(req);
     await limit(req, env, 'admin-login', 6, 15 * 60 * 1000);
@@ -66,15 +68,20 @@ export async function adminRoutes(req, env, path) {
       .run();
     return json({ success: true, csrf }, 200, { 'set-cookie': sessionCookie(req, sid) });
   }
+  // Dari sini ke bawah WAJIB sesi admin valid; kalau metodenya bukan GET, wajib token CSRF juga (requireAdmin yang ngecek).
   const s = await requireAdmin(req, env, req.method !== 'GET');
+  // Logout: hapus sesi dari database dan hapus cookie-nya di browser.
   if (path === '/api/admin/logout' && req.method === 'POST') {
     await env.DB.prepare('DELETE FROM admin_sessions WHERE id=?').bind(s.id).run();
     return json({ success: true }, 200, { 'set-cookie': sessionCookie(req, '', true) });
   }
+  // Daftar semua kamera (termasuk yang Draft) buat tabel di dashboard admin.
   if (path === '/api/admin/products' && req.method === 'GET')
     return json({ success: true, products: await listProducts(env, true) });
+  // Ambil konfigurasi kuis rekomendasi yang lagi aktif (buat diedit di dashboard).
   if (path === '/api/admin/quiz' && req.method === 'GET')
     return json({ success: true, quiz: await quizConfig(env) });
+  // Simpan konfigurasi kuis baru. Cuma ada satu baris config (id selalu 1), jadi INSERT atau UPDATE kalau udah ada.
   if (path === '/api/admin/quiz' && req.method === 'PUT') {
     const q = validateQuiz(await readJSON(req, 60000));
     await validateQuizRefs(env, q);
@@ -89,6 +96,7 @@ export async function adminRoutes(req, env, path) {
     }
     return json({ success: true, quiz: q });
   }
+  // Matiin kuis rekomendasi (hapus konfigurasinya, tombol kuis di beranda ikut hilang).
   if (path === '/api/admin/quiz' && req.method === 'DELETE') {
     try {
       await env.DB.prepare('DELETE FROM quiz_config WHERE id=1').run();
@@ -97,8 +105,10 @@ export async function adminRoutes(req, env, path) {
     }
     return json({ success: true });
   }
+  // Ambil konfigurasi foto hero (carousel) beranda yang lagi aktif.
   if (path === '/api/admin/hero' && req.method === 'GET')
     return json({ success: true, hero: await heroConfig(env) });
+  // Simpan pilihan foto hero. Sama kayak quiz_config, cuma satu baris (id=1), INSERT atau UPDATE.
   if (path === '/api/admin/hero' && req.method === 'PUT') {
     const h = validateHero(await readJSON(req, 20000));
     await validateHeroRefs(env, h);
@@ -113,6 +123,7 @@ export async function adminRoutes(req, env, path) {
     }
     return json({ success: true, hero: h });
   }
+  // Hapus pilihan foto hero custom; beranda balik ke carousel bawaan/default.
   if (path === '/api/admin/hero' && req.method === 'DELETE') {
     try {
       await env.DB.prepare('DELETE FROM hero_config WHERE id=1').run();
@@ -122,8 +133,10 @@ export async function adminRoutes(req, env, path) {
     return json({ success: true });
   }
   // Ulasan pembeli (dikelola admin): daftar, tambah, ubah/sembunyikan, urutan, hapus. Semuanya setelah requireAdmin (tulis = sesi + CSRF + same-origin).
+  // Daftar semua ulasan (termasuk yang disembunyikan) buat tabel kelola ulasan di dashboard.
   if (path === '/api/admin/reviews' && req.method === 'GET')
     return json({ success: true, reviews: await listReviews(env) });
+  // Tambah ulasan baru; posisi urutannya otomatis ditaruh paling akhir (MAX(position)+1).
   if (path === '/api/admin/reviews' && req.method === 'POST') {
     const r = validateReview(await readJSON(req), null),
       rid = id('rv-'),
@@ -139,6 +152,7 @@ export async function adminRoutes(req, env, path) {
     }
     return json({ success: true, review: await getReview(env, rid) }, 201);
   }
+  // Atur ulang urutan tampil ulasan di beranda: kirim daftar ID sesuai urutan yang diinginkan, posisinya ditulis ulang 1,2,3,...
   if (path === '/api/admin/reviews/order' && req.method === 'POST') {
     const ids = (await readJSON(req)).ids;
     if (
@@ -153,7 +167,9 @@ export async function adminRoutes(req, env, path) {
         .run();
     return json({ success: true, reviews: await listReviews(env) });
   }
+  // Ambil ID ulasan dari URL (misal /api/admin/reviews/rv-abc123), dipakai sama rute ubah dan hapus di bawah.
   const rv = path.match(/^\/api\/admin\/reviews\/(rv-[\w-]{1,60})$/);
+  // Ubah isi ulasan atau sembunyikan/tampilkan (field published).
   if (rv && req.method === 'PATCH') {
     const prior = await getReview(env, rv[1]);
     if (!prior) throw err('Ulasan tidak ditemukan.', 404);
@@ -165,6 +181,7 @@ export async function adminRoutes(req, env, path) {
       .run();
     return json({ success: true, review: await getReview(env, rv[1]) });
   }
+  // Hapus ulasan permanen dari database.
   if (rv && req.method === 'DELETE') {
     if (!(await getReview(env, rv[1]))) throw err('Ulasan tidak ditemukan.', 404);
     await env.DB.prepare('DELETE FROM reviews WHERE id=?').bind(rv[1]).run();
@@ -187,12 +204,15 @@ export async function adminRoutes(req, env, path) {
     });
   }
 
+  // Tambah kamera baru ke katalog. ID baru dibuat sendiri (bukan data demo), foto-fotonya dicek dulu bener-bener ada di R2.
   if (path === '/api/admin/products' && req.method === 'POST') {
     const p = validateProduct(await readJSON(req), null);
     await validatePhotoRefs(env, p);
     return json({ success: true, product: await updateProduct(env, p, true) }, 201);
   }
+  // Ambil ID kamera dari URL (misal /api/admin/products/a620-silver-01), dipakai rute ubah dan hapus di bawah.
   const m = path.match(/^\/api\/admin\/products\/([\w-]{1,90})$/);
+  // Ubah data kamera (harga, status stok, publikasi, dll); field yang nggak dikirim tetap pakai nilai lama.
   if (m && req.method === 'PATCH') {
     const prior = await getProduct(env, m[1]);
     if (!prior) throw err('Kamera tidak ditemukan.', 404);
@@ -200,11 +220,13 @@ export async function adminRoutes(req, env, path) {
     await validatePhotoRefs(env, p);
     return json({ success: true, product: await updateProduct(env, p) });
   }
+  // Hapus record kamera permanen dari database (bukan arsip; arsip pakai published=0 di PATCH).
   if (m && req.method === 'DELETE') {
     if (!(await getProduct(env, m[1]))) throw err('Kamera tidak ditemukan.', 404);
     await env.DB.prepare('DELETE FROM cameras WHERE id=?').bind(m[1]).run();
     return json({ success: true });
   }
+  // Unggah satu foto ke R2: cek tipe dari header, ukuran maksimal 4 MB, lalu cek isi filenya beneran JPG/PNG/WebP (bukan cuma percaya klaim header).
   if (path === '/api/admin/upload' && req.method === 'POST') {
     await limit(req, env, 'admin-upload', 25, 60_000);
     const type = (req.headers.get('content-type') || '').split(';')[0].toLowerCase();
@@ -220,6 +242,7 @@ export async function adminRoutes(req, env, path) {
     });
     return json({ success: true, img: key }, 201);
   }
+  // Cek status konfigurasi pengiriman email receipt (sudah siap apa belum, domain pengirim apa, dll) buat ditampilin di dashboard.
   if (path === '/api/admin/email/config' && req.method === 'GET') {
     const c = emailConfig(env);
     return json({
@@ -232,6 +255,7 @@ export async function adminRoutes(req, env, path) {
       note: 'Email perlu domain pengirim yang terverifikasi di Resend untuk kirim ke pembeli. Test sender Resend hanya untuk pengujian akun sendiri. Tidak ada API key dikirim ke browser.'
     });
   }
+  // Kirim email tes (bukan receipt sungguhan) ke alamat sendiri buat ngecek konfigurasi Resend jalan atau nggak. Dibatasi 3x per jam.
   if (path === '/api/admin/email/test' && req.method === 'POST') {
     await limit(req, env, 'admin-test-email', 3, 60 * 60 * 1000);
     const c = emailConfig(env);
@@ -259,6 +283,7 @@ export async function adminRoutes(req, env, path) {
         'Resend menerima permintaan TEST EMAIL. Cek Inbox, Spam, dan dashboard Resend; bukan receipt pembayaran.'
     });
   }
+  // Daftar 100 pesanan terbaru buat tabel "Pesanan" di dashboard; data sensitif (alamat lengkap) sengaja nggak diambil di query ini.
   if (path === '/api/admin/orders' && req.method === 'GET') {
     const rs = await env.DB.prepare(
       'SELECT order_id,kind,amount,product_name,buyer_name,buyer_email,status,receipt_status,receipt_message,created_at FROM orders ORDER BY created_at DESC LIMIT 100'
@@ -266,7 +291,9 @@ export async function adminRoutes(req, env, path) {
     return json({ success: true, orders: rs.results || [] });
   }
 
+  // Ambil Order ID dari URL buat rute verifikasi pembayaran manual di bawah.
   const verify = path.match(/^\/api\/admin\/orders\/([A-Za-z0-9_.~-]{1,80})\/verify$/);
+  // Admin cek ulang status pembayaran ke Midtrans secara manual (misal webhook gagal masuk); kalau ternyata lunas, receipt langsung diproses.
   if (verify && req.method === 'POST') {
     await limit(req, env, 'admin-verify-order', 10, 60_000);
     const order = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?').bind(verify[1]).first();
@@ -285,7 +312,9 @@ export async function adminRoutes(req, env, path) {
           : 'Status Midtrans belum LUNAS: ' + updated.status + '. Tidak ada receipt dikirim.'
     });
   }
+  // Ambil Order ID dari URL buat rute koreksi email + kirim ulang receipt di bawah.
   const receipt = path.match(/^\/api\/admin\/orders\/([A-Za-z0-9_.~-]{1,80})\/receipt$/);
+  // Admin perbaiki email pembeli yang salah ketik lalu kirim ulang receipt; cuma boleh buat order yang udah lunas (paid).
   if (receipt && req.method === 'POST') {
     await limit(req, env, 'admin-receipt', 12, 60_000);
     const o = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?').bind(receipt[1]).first();
@@ -320,5 +349,6 @@ export async function adminRoutes(req, env, path) {
       message: row.receipt_message || 'Pengiriman belum dikonfigurasi. Cek secrets.'
     });
   }
+  // Nggak ada rute yang cocok sama sekali.
   return json({ success: false, error: 'Admin endpoint tidak ditemukan.' }, 404);
 }

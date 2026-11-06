@@ -22,6 +22,7 @@ const redirect = (location, cookies = []) => {
 };
 // Router akun: kembalikan Response buat jalur akun; jalur lain → 404 JSON.
 export async function visitorApi(req, env, path, url) {
+  // Dipanggil tiap halaman dimuat: tau pengunjung lagi login apa nggak, dan apa fitur login Google diaktifkan server.
   if (path === '/api/me' && req.method === 'GET') {
     const s = await visitorSession(req, env);
     return json({
@@ -31,6 +32,7 @@ export async function visitorApi(req, env, path, url) {
       csrf: s ? s.csrf : null
     });
   }
+  // Langkah 1 login Google: bikin state+nonce (anti-CSRF buat OAuth) terus arahkan browser ke halaman login Google.
   if (path === '/api/auth/google/start' && req.method === 'GET') {
     await limit(req, env, 'auth-start', 20);
     if (!googleReady(env)) throw err('Login Google belum dikonfigurasi di server ini.', 503);
@@ -40,6 +42,8 @@ export async function visitorApi(req, env, path, url) {
       oauthCookie(req, state + '|' + nonce + '|' + safeReturn(url.searchParams.get('return')))
     ]);
   }
+  // Langkah 2 login Google: Google ngarahin balik ke sini bawa "code"; code itu ditukar ke data akun (googleExchange),
+  // lalu akun pengunjung dibuat/diperbarui (upsert pakai google_sub) dan sesi baru dibikin.
   if (path === '/api/auth/google/callback' && req.method === 'GET') {
     await limit(req, env, 'auth-callback', 20);
     const [state, nonce, ret] = oauthValue(req).split('|'),
@@ -73,11 +77,13 @@ export async function visitorApi(req, env, path, url) {
       .run();
     return redirect(safeReturn(ret), [visitorCookie(req, sid), clear]);
   }
+  // Logout: hapus sesi pengunjung dari database dan hapus cookie-nya; akun Google-nya sendiri tetap ada.
   if (path === '/api/auth/logout' && req.method === 'POST') {
     const s = await requireVisitor(req, env, true);
     await env.DB.prepare('DELETE FROM visitor_sessions WHERE id=?').bind(s.id).run();
     return json({ success: true }, 200, { 'set-cookie': visitorCookie(req, '', true) });
   }
+  // Riwayat pesanan milik akun yang lagi login (halaman "Pesanan saya"); cuma pesanan sendiri yang kelihatan.
   if (path === '/api/my/orders' && req.method === 'GET') {
     const s = await requireVisitor(req, env);
     const d = await env.DB.prepare(
@@ -100,5 +106,6 @@ export async function visitorApi(req, env, path, url) {
     ]);
     return json({ success: true }, 200, { 'set-cookie': visitorCookie(req, '', true) });
   }
+  // Nggak ada rute yang cocok sama sekali.
   return json({ success: false, error: 'API endpoint tidak dikenal.' }, 404);
 }

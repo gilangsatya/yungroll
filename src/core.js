@@ -1,12 +1,16 @@
 /* Fungsi-fungsi murni (nggak nyentuh database atau jaringan), jadi gampang dites dan gampang dijelaskan.
    Isi: validasi pembeli, produk, kuis, dan ulasan; ubah status Midtrans jadi status internal; escape HTML; dua template email. */
+// Bikin Error yang bawa kode status HTTP; dipakai err()/safeError() di lib/http.js buat balikin pesan yang aman ditampilkan.
 export const fail = (message, status = 400) => Object.assign(new Error(message), { status });
+// Ambil string dari input, buang spasi di pinggir, potong ke panjang maksimal (+1 biar validasi "kepanjangan" tetap bisa ketahuan).
 export const string = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max + 1) : '');
+// Ganti karakter HTML berbahaya jadi entity, biar teks dari pengguna aman ditaruh di dalam email HTML.
 export const escapeHTML = (s) =>
   String(s ?? '').replace(
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
   );
+// Format angka jadi "Rp1.234.567" (format Indonesia, tanpa desimal).
 export const rupiah = (n) => 'Rp' + new Intl.NumberFormat('id-ID').format(n);
 // Nama file gambar yang aman: foto upload (uploads/<uuid>.ext) atau aset bawaan (cameras/, photos/).
 export const safeMedia = (name) =>
@@ -15,6 +19,7 @@ export const safeMedia = (name) =>
   /^(?:uploads\/[a-f0-9-]{36}\.(?:jpg|png|webp)|(?:cameras\/|photos\/)?[a-z0-9-]+\.(?:jpg|jpeg|png|webp|svg))$/i.test(
     name
   );
+// Validasi data pembeli pas checkout: nama, nomor HP Indonesia, email (harus sama dengan konfirmasinya), alamat, dan wilayah tujuan.
 export function validateBuyer(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('Formulir tidak valid.');
   const name = string(body.name, 100),
@@ -41,6 +46,8 @@ export function validateBuyer(body) {
     throw fail('Pilih wilayah tujuan dari hasil pencarian.');
   return { name, phone, email, address };
 }
+// Validasi data kamera dari admin (tambah atau ubah): merek, model, harga, status stok, dan daftar foto.
+// prior = data lama kalau ini update sebagian (field yang nggak dikirim tetap pakai nilai lama).
 export function validateProduct(body, prior) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('Data kamera tidak valid.');
   const brand = string(body.brand, 60),
@@ -115,6 +122,7 @@ export function validateReview(body, prior) {
     published: body.published !== undefined ? body.published === true : prior ? !!prior.published : true
   };
 }
+// Ubah status mentah dari Midtrans (transaction_status + fraud_status) jadi status internal yang dipakai tabel orders.
 export const paymentState = (s, f = 'accept') =>
   s === 'settlement' || (s === 'capture' && f === 'accept')
     ? 'paid'
@@ -128,10 +136,13 @@ export const paymentState = (s, f = 'accept') =>
 const EMAIL_FONT = "-apple-system,'Segoe UI',Helvetica,Arial,sans-serif",
   EMAIL_SERIF = "'Instrument Serif',Georgia,'Times New Roman',serif",
   EMAIL_MONO = "'DM Mono',ui-monospace,Menlo,Consolas,monospace";
+// Label kecil bertitik oranye (contoh "ORDER RECEIPT") di bagian atas email.
 const emailLabel = (text, color = '#66645D') =>
   `<p style="margin:0;font:500 12px/1.4 ${EMAIL_MONO};letter-spacing:1px;color:${color}"><span style="color:#C2410C">●</span>&nbsp; ${escapeHTML(text)}</p>`;
+// Tombol pil oranye (link WhatsApp) di dalam email.
 const emailButton = (href, text) =>
   `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td align="center" style="border-radius:999px;background:#C2410C"><a href="${escapeHTML(href)}" style="display:block;padding:16px 24px;color:#ffffff;text-decoration:none;font:600 16px/1.2 ${EMAIL_FONT};border-radius:999px">${escapeHTML(text)}</a></td></tr></table>`;
+// Bungkus kartu email: logo yungroll + label di atas, isi (body) di tengah, catatan kaki di bawah. Dipakai receiptHTML dan testEmailHTML.
 function emailShell(title, kicker, body, footer) {
   return `<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHTML(title)}</title></head><body style="margin:0;padding:0;background:#F7F6F2;font-family:${EMAIL_FONT};color:#141414"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;background:#F7F6F2"><tr><td align="center" style="padding:24px 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;border-collapse:separate;background:#ffffff;border:1px solid #E3E1DA;border-radius:24px"><tr><td style="padding:28px 28px 0"><div style="font:700 22px/1 ${EMAIL_FONT};letter-spacing:-1px;color:#141414">yungroll<span style="display:inline-block;width:7px;height:7px;margin:0 0 0 2px;border-radius:50%;background:#C2410C;vertical-align:top"></span></div><div style="margin-top:20px">${kicker}</div></td></tr><tr><td style="padding:12px 28px 28px">${body}</td></tr></table><p style="max-width:560px;margin:16px auto 0;font:500 12px/1.5 ${EMAIL_MONO};letter-spacing:1px;color:#66645D">${escapeHTML(footer)}</p></td></tr></table></body></html>`;
 }
