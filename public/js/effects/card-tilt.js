@@ -6,6 +6,7 @@ if (motionOk() && finePointer.matches) {
   const selector = '.item-card, .detail-visual';
   const states = new WeakMap();
   let current = null;
+  // Ambil (atau bikin baru) state tilt satu kartu: posisi target (tx,ty) dan posisi halus yang lagi dianimasikan (x,y).
   const stateOf = (el) => {
     let s = states.get(el);
     if (!s) {
@@ -27,6 +28,7 @@ if (motionOk() && finePointer.matches) {
     }
     return s;
   };
+  // Kursor keluar dari kartu: targetnya balik ke 0 (rata), animasi tetap jalan halus sampai posisinya rata.
   const release = (el) => {
     const s = stateOf(el);
     s.tx = 0;

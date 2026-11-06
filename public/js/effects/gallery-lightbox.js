@@ -22,16 +22,19 @@ if (wall && galleryBox?.showModal) {
     button.addEventListener('click', () => openAt(i));
     return { src: img.getAttribute('src'), alt: img.alt, label, button };
   });
+  // Tampilin foto yang lagi aktif di lightbox beserta hitungan "2 / 23".
   const show = () => {
     const item = items[at];
     boxImage.src = item.src;
     boxImage.alt = item.alt;
     boxCount.textContent = `${at + 1} / ${items.length}`;
   };
+  // Pindah foto (delta +1 atau -1), muter balik ke awal/akhir kalau sampai ujung.
   const step = (delta) => {
     at = (at + delta + items.length) % items.length;
     show();
   };
+  // Buka lightbox mulai dari foto ke-i; opener dicatat biar fokus balik ke tombol itu waktu lightbox ditutup.
   function openAt(i) {
     at = i;
     opener = items[i].button;

@@ -6,6 +6,7 @@ const detailMount = $('#productDetail');
 if (detailMount) {
   const nf = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
   let bar = null;
+  // Bikin bar beli yang nempel di bawah layar (nama+status, harga, tombol beli); muncul cuma pas tombol beli asli udah discroll lewat.
   const buildBar = () => {
     const cta = $('.full-cta', detailMount);
     const info = $('.detail-info', detailMount);
@@ -36,6 +37,7 @@ if (detailMount) {
     ).observe(cta);
   };
   const currentId = new URLSearchParams(location.search).get('id');
+  // Tampilin sampai 6 unit lain yang masih Ready (selain yang lagi dilihat) di bagian "Also available".
   const buildMore = () => {
     const mount = $('#moreUnits');
     const list = (window.YR_PRODUCTS || [])

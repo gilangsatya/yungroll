@@ -15,9 +15,12 @@ const loop = (time) => {
   for (const task of [...tasks]) if (!task(time)) tasks.delete(task);
   if (tasks.size) frame = requestAnimationFrame(loop);
 };
+// Daftarkan satu tugas animasi ke loop requestAnimationFrame bersama (biar nggak tiap efek bikin rAF sendiri-sendiri).
 export const schedule = (task) => {
   tasks.add(task);
   if (!frame) frame = requestAnimationFrame(loop);
 };
+// Interpolasi linear antara a dan b sejauh t (0 = a, 1 = b); dipakai buat animasi gerak yang halus.
 export const lerp = (a, b, t) => a + (b - a) * t;
+// Batasi nilai v supaya nggak kurang dari min dan nggak lebih dari max.
 export const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
