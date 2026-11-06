@@ -3951,10 +3951,13 @@ html.v3-menu-open {
 .v3 .rent-split .v3-section-head {
   margin-bottom: 18px;
 }
-/* Tombol "Masuk" di navbar: pil aksen agar jelas; "Masuk dengan Google" di layar lebar, "Masuk" saja di HP. */
+/* Tombol "Masuk" di navbar: pil aksen agar jelas; "Masuk dengan Google" di layar lebar, "Masuk" saja di HP.
+   Di HP dibuat lebih kecil (bukan 44px bawaan .nav-account) supaya tidak lebih dominan dari logo dan ikon di sebelahnya. */
 .v3 .nav-account--cta {
   max-width: none;
-  padding: 0 16px;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
   background: var(--accent);
   color: var(--accent-ink);
 }
@@ -3965,6 +3968,11 @@ html.v3-menu-open {
   display: none;
 }
 @media (min-width: 720px) {
+  .v3 .nav-account--cta {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
   .v3 .nav-account--cta .nav-account-full {
     display: inline;
   }
