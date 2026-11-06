@@ -16,6 +16,7 @@ const listJs = (dir) =>
 const src = listJs('src/').sort().map(read).join('\n');
 const adminSrc = read('src/routes/admin.js');
 const PAGE_CSP = src.match(/PAGE_CSP =\s+"([^"]+)"/)[1];
+const HOME_CSP = src.match(/HOME_CSP =\s+"([^"]+)"/)[1];
 const CHECKOUT_CSP = src.match(/CHECKOUT_CSP =\s+"([^"]+)"/)[1];
 
 class FakeDB {
@@ -128,6 +129,8 @@ test('header keamanan ada di semua respons Worker: API 200/404/415, data.js, 404
     ['/admin.html', undefined, 302],
     ['/admin', undefined, 302],
     ['/checkout', undefined, 200],
+    ['/', undefined, 200],
+    ['/index.html', undefined, 200],
     ['/index.html', { method: 'POST' }, 405],
     ['/assets/uploads/bukan-foto.svg', undefined, 404]
   ];
@@ -138,6 +141,8 @@ test('header keamanan ada di semua respons Worker: API 200/404/415, data.js, 404
   }
   assert.equal((await call(e, '/missing.html')).headers.get('content-security-policy'), PAGE_CSP);
   assert.equal((await call(e, '/checkout.html')).headers.get('content-security-policy'), CHECKOUT_CSP);
+  assert.equal((await call(e, '/')).headers.get('content-security-policy'), HOME_CSP);
+  assert.equal((await call(e, '/index.html')).headers.get('content-security-policy'), HOME_CSP);
   assert.match((await call(e, '/api/health')).headers.get('content-security-policy'), /^default-src 'none'/);
   assert.equal((await call(e, '/api/health')).headers.get('x-robots-tag'), 'noindex, nofollow');
   assert.equal((await call(e, '/admin.html')).headers.get('x-robots-tag'), 'noindex, nofollow');
@@ -157,6 +162,14 @@ test('CSP: halaman tanpa unsafe-inline/eval dan tanpa domain font luar; checkout
     "form-action 'self'"
   ])
     assert.ok(PAGE_CSP.includes(d), d);
+  assert.doesNotMatch(HOME_CSP, /unsafe-eval|googleapis|gstatic/);
+  assert.doesNotMatch(
+    HOME_CSP,
+    /script-src[^;]*unsafe-inline/,
+    'skrip inline tetap dilarang di beranda; cuma style yang dilonggarkan buat widget X'
+  );
+  assert.match(HOME_CSP, /script-src 'self' https:\/\/platform\.twitter\.com/);
+  assert.match(HOME_CSP, /frame-src https:\/\/platform\.twitter\.com/);
   assert.doesNotMatch(CHECKOUT_CSP, /unsafe-eval|googleapis|gstatic/);
   assert.match(CHECKOUT_CSP, /script-src 'self' https:\/\/app\.sandbox\.midtrans\.com/);
   assert.match(
@@ -184,7 +197,7 @@ test('CSP: halaman tanpa unsafe-inline/eval dan tanpa domain font luar; checkout
     assert.ok(headers.includes(h), `_headers: ${h}`);
   assert.match(headers, /\/admin\*\n {2}X-Robots-Tag: noindex, nofollow/);
   const wrangler = read('wrangler.jsonc');
-  for (const p of ['/checkout', '/checkout.html', '/admin', '/admin.html', '/api/*'])
+  for (const p of ['/checkout', '/checkout.html', '/admin', '/admin.html', '/api/*', '/', '/index.html'])
     assert.ok(wrangler.includes(`"${p}"`), `run_worker_first memuat ${p}`);
 });
 

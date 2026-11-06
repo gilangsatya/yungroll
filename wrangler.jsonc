@@ -13,6 +13,8 @@
       "/admin.html",
       "/checkout",
       "/checkout.html",
+      "/",
+      "/index.html",
       "/assets/uploads/*"
     ]
   },

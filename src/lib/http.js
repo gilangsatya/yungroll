@@ -13,6 +13,10 @@ const JSON_HEADERS = {
 // CSP: halaman publik dan admin tanpa 'unsafe-inline'; checkout cuma dilonggarkan buat Midtrans Snap (Sandbox dan Production) + Turnstile. PAGE_CSP disalin ke public/_headers (dijaga tests/security.test.js).
 export const PAGE_CSP =
   "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+// CSP khusus beranda: sama seperti PAGE_CSP, cuma dilonggarkan buat widget resmi "Follow" dari X (platform.twitter.com) di bagian kepercayaan.
+// style-src 'unsafe-inline' cuma buat widget X (sama seperti pola CHECKOUT_CSP buat Midtrans Snap); script tetap wajib 'self' + domain X saja.
+export const HOME_CSP =
+  "default-src 'self'; script-src 'self' https://platform.twitter.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://syndication.twitter.com https://pbs.twimg.com https://abs.twimg.com; font-src 'self'; connect-src 'self' https://platform.twitter.com https://syndication.twitter.com; frame-src https://platform.twitter.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 export const CHECKOUT_CSP =
   "default-src 'self'; script-src 'self' https://app.sandbox.midtrans.com https://api.sandbox.midtrans.com https://app.midtrans.com https://api.midtrans.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://app.sandbox.midtrans.com https://app.midtrans.com; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://app.sandbox.midtrans.com https://api.sandbox.midtrans.com https://app.midtrans.com https://api.midtrans.com; frame-src https://app.sandbox.midtrans.com https://app.midtrans.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 // CSP paling ketat buat balasan API: nggak boleh memuat apa pun.

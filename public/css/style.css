@@ -3922,6 +3922,12 @@ html.v3-menu-open {
   margin: 8px 0 0;
   color: var(--muted-strong);
 }
+.v3 .v3-xtrust-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
 .v3 .v3-xtrust-box .v3-btn {
   justify-self: start;
 }
@@ -3939,6 +3945,9 @@ html.v3-menu-open {
     padding: 24px 32px;
   }
   .v3 .v3-xtrust-box .v3-btn {
+    justify-self: end;
+  }
+  .v3 .v3-xtrust-actions {
     justify-self: end;
   }
 }
