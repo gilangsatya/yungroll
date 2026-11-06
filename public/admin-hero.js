@@ -28,6 +28,7 @@
     status.classList.toggle('error', isError);
   };
 
+  // Pemanggil dasar /api/admin/*: nempelin token CSRF buat metode selain GET.
   async function api(path, method = 'GET', body) {
     const opt = { method, headers: { Accept: 'application/json' }, cache: 'no-store' };
     if (method !== 'GET') opt.headers['X-Admin-CSRF'] = state.csrf;
@@ -45,6 +46,7 @@
     if (!r.ok) throw Error(d.error || 'Permintaan gagal.');
     return d;
   }
+  // Cek dan unggah satu foto hero ke R2, balikin nama object key-nya.
   async function upload(file) {
     if (!PHOTO_TYPES.has(file.type))
       throw Error('Foto wajib JPG, PNG, atau WebP. Foto HEIC perlu dikonversi ke JPEG.');
@@ -66,6 +68,7 @@
   }
 
   const list = el('div', 'quiz-admin-list');
+  // Tukar posisi foto ke-i dengan tetangganya (d = -1 naik, +1 turun); urutan ini yang menentukan giliran tampil di hero.
   const move = (i, d) => {
     const j = i + d;
     if (j < 0 || j >= state.photos.length) return;
@@ -73,6 +76,7 @@
     renderPhotos();
   };
 
+  // Satu kartu editor foto hero: nomor posisi, tombol naik/turun/ganti foto/hapus.
   function photoCard(src, i) {
     const card = el('article', 'quiz-admin-card');
     const img = el('img');
@@ -124,6 +128,7 @@
     card.append(img, fields);
     return card;
   }
+  // Render ulang semua kartu foto hero; tombol Simpan cuma nyala kalau jumlahnya pas 5.
   function renderPhotos() {
     list.replaceChildren(...state.photos.map(photoCard));
     if (!state.photos.length)
@@ -201,6 +206,7 @@
     bar
   );
 
+  // Muat hero tersimpan dari server; kalau belum pernah disimpan, pakai 5 foto contoh acak (pickHeroPhotos) sebagai awalan.
   async function load() {
     const s = await api('/api/admin/session');
     if (!s.authenticated) return;

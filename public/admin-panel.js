@@ -37,21 +37,25 @@
       .map(encodeURIComponent)
       .join('/');
   const rp = (n) => 'Rp' + new Intl.NumberFormat('id-ID').format(n);
+  // Pesan status kecil di bagian atas dashboard (contoh: "12 unit di database").
   function notice(s, err = false) {
     $('#adminStatus').textContent = s;
     $('#adminStatus').classList.toggle('error', err);
   }
+  // Pesan status di dalam dialog editor kamera (sukses/error).
   function editorMessage(message, isError = true) {
     const el = $('#editorMessage');
     el.textContent = message;
     el.classList.toggle('is-error', Boolean(isError));
     el.classList.toggle('is-success', !isError);
   }
+  // Bikin URL preview sementara buat file foto yang baru dipilih (belum diunggah ke server).
   function makePreview(file) {
     const preview = URL.createObjectURL(file);
     state.previewUrls.add(preview);
     return preview;
   }
+  // Lepas satu URL preview biar nggak numpuk di memori browser.
   function releasePreview(preview) {
     if (!preview) return;
     try {
@@ -59,10 +63,12 @@
     } catch {}
     state.previewUrls.delete(preview);
   }
+  // Lepas semua URL preview yang masih nyangkut (dipanggil waktu dialog editor dibuka/ditutup).
   function clearPreviewUrls() {
     for (const preview of state.previewUrls) releasePreview(preview);
     state.coverPreviewUrl = null;
   }
+  // Cek satu file foto sebelum diunggah: tipe harus JPG/PNG/WebP, ukuran maksimal 4 MB. String kosong = nggak ada masalah.
   function photoProblem(file) {
     if (!PHOTO_TYPES.has(file.type))
       return 'Foto wajib JPG, PNG, atau WebP. Foto HEIC perlu dikonversi ke JPEG.';
@@ -70,9 +76,11 @@
     if (file.size > MAX_PHOTO_BYTES) return 'Ukuran tiap foto maksimal 4 MB.';
     return '';
   }
+  // Format ukuran file jadi "1.23 MB".
   function bytesLabel(bytes) {
     return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
   }
+  // Pemanggil dasar /api/admin/*: nempelin token CSRF buat metode selain GET, redirect ke login kalau sesi habis (401).
   async function api(path, method = 'GET', body) {
     const opt = { method, headers: { Accept: 'application/json' }, cache: 'no-store' };
     if (method !== 'GET') opt.headers['X-Admin-CSRF'] = state.csrf;
@@ -94,6 +102,7 @@
     if (!r.ok) throw Error(d.error || 'Server error');
     return d;
   }
+  // Unggah satu file foto ke R2 lewat /api/admin/upload, balikin nama object key-nya.
   async function upload(file) {
     const problem = photoProblem(file);
     if (problem) throw Error(problem);
@@ -106,6 +115,7 @@
     if (!r.ok) throw Error(d.error || 'Gagal mengunggah foto.');
     return d.img;
   }
+  // Ambil daftar semua kamera dari server dan render ulang tabelnya.
   async function load() {
     notice('Sinkronisasi ke database D1…');
     const d = await api('/api/admin/products');
@@ -117,6 +127,7 @@
       `${d.products.length} unit di database · ${shown} terbit · ${draft} draft · ${new Date().toLocaleTimeString('id-ID')}`
     );
   }
+  // Render tabel kamera: filter (status/draft/arsip) + pencarian teks, dan pasang tombol Edit/Hapus tiap barisnya.
   function render() {
     const p = state.products,
       q = $('#search').value.toLowerCase().trim(),
@@ -170,6 +181,7 @@
       })
     );
   }
+  // Render daftar foto kondisi di dalam editor: yang sudah tersimpan + yang baru dipilih (preview, belum diunggah).
   function conditionField() {
     const el = $('#conditionPhotoList');
     const saved = state.condition.map(
@@ -200,6 +212,7 @@
         })
     );
   }
+  // Sama kayak conditionField(), tapi buat daftar foto hasil jepretan.
   function sampleField() {
     const el = $('#samplePhotoList');
     const saved = state.shots.map(
@@ -230,6 +243,7 @@
         })
     );
   }
+  // Buka dialog editor: id ada = edit kamera lama (isi form dari data lama), id kosong = tambah kamera baru (form kosong).
   function openEditor(id = null) {
     clearPreviewUrls();
     const p = state.products.find((x) => x.id === id);
@@ -258,6 +272,7 @@
     sampleField();
     modal.showModal();
   }
+  // Tutup dialog editor dan buang semua preview/perubahan yang belum disimpan.
   function close() {
     clearPreviewUrls();
     state.pendingShots = [];
@@ -343,6 +358,7 @@
     else if (valid.length)
       editorMessage(`Preview ${valid.length} foto hasil siap. Foto diunggah saat disimpan.`, false);
   });
+  // Simpan kamera: foto-foto yang masih "pending" diunggah dulu satu-satu ke R2, baru data kameranya dikirim (POST/PATCH).
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!form.reportValidity()) return;
@@ -401,6 +417,7 @@
       btn.textContent = 'Simpan ke database';
     }
   });
+  // Ambil daftar 100 pesanan terbaru buat tabel "Pesanan" di dashboard, pasang tombol Verifikasi dan Kirim Receipt tiap barisnya.
   async function loadOrders() {
     try {
       $('#ordersStatus').textContent = 'Memuat order…';
@@ -423,6 +440,7 @@
       $('#ordersStatus').textContent = e.message;
     }
   }
+  // Minta server cek ulang status order ke Midtrans (dengan konfirmasi dulu); kalau ternyata lunas, receipt langsung diproses.
   async function verifyOrder(orderId, button) {
     if (
       !confirm(
@@ -445,6 +463,7 @@
       button.disabled = false;
     }
   }
+  // Koreksi email pembeli (lewat 2 prompt konfirmasi) lalu kirim ulang receipt ke email yang baru.
   async function resend(orderId, prev) {
     const email = prompt(
       `Periksa alamat email untuk order ${orderId}. Lihat dashboard Resend sebelum mengirim ulang agar tidak dobel.`,
@@ -470,6 +489,7 @@
       alert(e.message);
     }
   }
+  // Cek status konfigurasi email receipt (siap/belum) dan tampilin di dashboard; tombol kirim tes dinyalakan kalau sudah siap.
   async function updateEmailConfig() {
     const display = $('#emailConfigStatus');
     if (!display) return;
@@ -542,6 +562,7 @@
       location.replace('/admin-login.html');
     }
   };
+  // Jalan begitu dashboard dibuka: cek sesi dulu (redirect ke login kalau belum), ambil token CSRF, baru muat semua data.
   (async () => {
     try {
       const r = await fetch('/api/admin/session', { cache: 'no-store' }),

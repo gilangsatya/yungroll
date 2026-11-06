@@ -37,6 +37,7 @@
     status.classList.toggle('error', isError);
   };
 
+  // Pemanggil dasar /api/admin/*: nempelin token CSRF buat metode selain GET.
   async function api(path, method = 'GET', body) {
     const opt = { method, headers: { Accept: 'application/json' }, cache: 'no-store' };
     if (method !== 'GET') opt.headers['X-Admin-CSRF'] = state.csrf;
@@ -54,6 +55,7 @@
     if (!r.ok) throw Error(d.error || 'Permintaan gagal.');
     return d;
   }
+  // Cek dan unggah satu foto kuis ke R2, balikin nama object key-nya.
   async function upload(file) {
     if (!PHOTO_TYPES.has(file.type))
       throw Error('Foto wajib JPG, PNG, atau WebP. Foto HEIC perlu dikonversi ke JPEG.');
@@ -87,6 +89,7 @@
   });
 
   const list = el('div', 'quiz-admin-list');
+  // Tukar posisi foto ke-i dengan tetangganya (d = -1 naik, +1 turun); dipakai tombol panah di tiap kartu.
   const move = (i, d) => {
     const j = i + d;
     if (j < 0 || j >= state.photos.length) return;
@@ -94,6 +97,7 @@
     renderPhotos();
   };
 
+  // Satu kartu editor foto kuis: label, pilih merek, centang unit yang cocok, dan tombol naik/turun/ganti foto/hapus.
   function photoCard(p, i) {
     const card = el('article', 'quiz-admin-card');
     const img = el('img');
@@ -174,6 +178,7 @@
     card.append(img, fields);
     return card;
   }
+  // Render ulang semua kartu foto kuis sesuai urutan di state.photos.
   function renderPhotos() {
     list.replaceChildren(...state.photos.map(photoCard));
     if (!state.photos.length)
@@ -281,6 +286,7 @@
     bar
   );
 
+  // Isi semua state dan form editor dari data kuis (dari server atau data contoh), lalu render ulang kartunya.
   function fill(q) {
     state.brands = [...(q.brands || [])];
     state.photos = (q.photos || []).map((p) => ({
@@ -297,6 +303,7 @@
     });
     renderPhotos();
   }
+  // Muat kuis tersimpan dari server; kalau belum pernah disimpan, pakai data contoh dari quiz-data.js sebagai awalan.
   async function load() {
     const s = await api('/api/admin/session');
     if (!s.authenticated) return;

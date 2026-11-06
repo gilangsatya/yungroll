@@ -18,6 +18,7 @@
     status.classList.toggle('error', isError);
   };
 
+  // Pemanggil dasar /api/admin/*: nempelin token CSRF buat metode selain GET.
   async function api(path, method = 'GET', body) {
     const opt = { method, headers: { Accept: 'application/json' }, cache: 'no-store' };
     if (method !== 'GET') opt.headers['X-Admin-CSRF'] = state.csrf;
@@ -84,6 +85,7 @@
   unitRow.append(field('Unit', productIn));
   form.append(row, unitRow, field('Isi ulasan', bodyIn, 'full-label'), counter, pubLabel, actions);
 
+  // Kosongkan formulir, balik ke mode "tambah ulasan baru".
   function resetForm() {
     state.editing = '';
     form.reset();
@@ -92,6 +94,7 @@
     cancel.hidden = true;
     updateCounter();
   }
+  // Isi formulir dengan data ulasan yang mau diubah, pindah ke mode "perbarui ulasan".
   function edit(r) {
     state.editing = r.id;
     nameIn.value = r.name;
@@ -109,6 +112,7 @@
     resetForm();
     say('Pengubahan dibatalkan.');
   });
+  // Simpan ulasan: POST kalau tambah baru, PATCH kalau lagi ngubah ulasan yang sudah ada (state.editing terisi).
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     save.disabled = true;
@@ -135,6 +139,7 @@
 
   // ---- Daftar ----
   const list = el('div', 'review-admin-list');
+  // Tukar urutan tampil ulasan ke-i dengan tetangganya (d = -1 naik, +1 turun), lalu kirim urutan baru ke server.
   async function move(i, d) {
     const j = i + d;
     if (j < 0 || j >= state.reviews.length) return;
@@ -148,6 +153,7 @@
       say(err.message, true);
     }
   }
+  // Satu kartu ulasan di daftar admin: nama+bintang+status tampil, isi ulasan, dan tombol naik/turun/ubah/sembunyikan/hapus.
   function card(r, i) {
     const c = el('article', 'review-admin-card' + (r.published ? '' : ' is-hidden'));
     const head = el('div', 'review-admin-head');
@@ -206,6 +212,7 @@
     );
     return c;
   }
+  // Render ulang seluruh daftar kartu ulasan sesuai state.reviews.
   function render() {
     list.replaceChildren(...state.reviews.map(card));
     if (!state.reviews.length)
@@ -217,6 +224,7 @@
         )
       );
   }
+  // Muat semua ulasan (termasuk yang disembunyikan) dari server dan render ulang daftarnya.
   async function load() {
     const s = await api('/api/admin/session');
     if (!s.authenticated) return;
