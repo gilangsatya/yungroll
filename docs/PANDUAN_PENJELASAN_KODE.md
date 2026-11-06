@@ -98,6 +98,23 @@ Cari: `adminSession`, `requireAdmin`, `sessionCookie` (di `src/lib/auth.js`).
 
 **Pertanyaan:** *Kenapa nama file acak?* Mencegah tabrakan nama dan tebakan alamat, serta menutup kemungkinan nama berbahaya seperti `../`.
 
+## 9b. Alur H: Login Google opsional (P-009) dan riwayat pesanan
+1. Tombol "Masuk" di navbar (ikon orang) → `GET /api/auth/google/start`: server bikin `state` + `nonce` acak, simpan di cookie sementara (10 menit), arahkan ke Google.
+2. Google arahkan balik ke `GET /api/auth/google/callback` membawa `code` + `state`. Server cocokkan `state` dengan cookie, tukar `code` ke token (`googleExchange`, server-ke-server, client secret tidak pernah ke browser), lalu cek `id_token`: penerbit Google, audiens = client id kita, belum kedaluwarsa, `nonce` cocok, `email_verified=true`.
+3. Akun pengunjung di-upsert ke tabel `visitors` pakai `google_sub` sebagai kunci unik; sesi baru dibuat di `visitor_sessions` (14 hari), cookie `SameSite=Lax` dikirim.
+4. Halaman "My Orders" (`orders.js`) memanggil `GET /api/my/orders`; cuma pesanan yang tertaut `visitor_id` akun itu yang muncul.
+
+Cari: `googleAuthUrl`, `googleExchange`, `visitorSession` (di `src/lib/google.js` dan `src/lib/auth.js`).
+**Pertanyaan:** *Kenapa checkout tetap bisa tanpa login?* Login cuma kemudahan (isi form otomatis, lihat riwayat); bukan syarat membeli. *Kenapa website tidak menyimpan password pengunjung?* Karena otentikasinya didelegasikan ke Google (OpenID Connect); yang disimpan cuma identitas (google_sub, email, nama) dari token yang sudah diverifikasi.
+
+## 9c. Alur I: Admin mengelola ulasan pembeli (YGR-004)
+Dashboard admin (`admin-reviews.js`) memanggil `/api/admin/reviews` (sesi + CSRF wajib, sama seperti rute admin lain):
+1. **Tambah**: posisi baru = `MAX(position)+1`, jadi selalu di urutan paling akhir.
+2. **Urutkan**: admin kirim daftar id sesuai urutan yang diinginkan; tiap id ditulis ulang `position`-nya (1, 2, 3, ...).
+3. **Sembunyikan/tampilkan**: ubah `published` (0/1). Beranda (`publicReviews`) cuma ambil `published=1`, maksimal 12, urut `position`.
+
+**Pertanyaan:** *Bisakah pengunjung mengirim ulasan sendiri?* Tidak; cuma Admin YUNGROLL yang bisa menambah/mengubah ulasan (keputusan pemilik), supaya tidak ada ulasan palsu dari luar.
+
 ## 9. Alur G: Kuis rekomendasi
 Dibuka hanya dari tombol "Get a recommendation" (`js/quiz.js`). Pengunjung memilih foto hasil jepretan (maksimal 3); `recommend` di `js/quiz-logic.js` memberi skor tiap unit: **+3** bila unit itu yang menghasilkan foto yang dipilih, **+1** bila mereknya sama, **+2** bila sesuai merek favorit. Hanya unit Ready yang direkomendasikan. Jawaban **tidak dikirim ke server**. Admin mengatur foto dan pemetaannya di `admin-quiz.js`, disimpan ke tabel `quiz_config`.
 
@@ -111,6 +128,9 @@ Dibuka hanya dari tombol "Get a recommendation" (`js/quiz.js`). Pengunjung memil
 | `rate_limits` | hitungan permintaan per IP per jendela waktu |
 | `receipt_attempts` | riwayat tiap percobaan kirim email |
 | `quiz_config` | konfigurasi kuis (satu baris JSON) |
+| `visitors` | akun pengunjung opsional (login Google): `google_sub` unik, email, nama |
+| `visitor_sessions` | sesi login pengunjung dan token CSRF, 14 hari |
+| `reviews` | ulasan pembeli yang dikelola admin: nama, bintang, isi, `published`, `position` |
 
 ## 11. Keamanan dalam satu daftar
 - **Header** (`security()`): CSP tanpa `unsafe-inline` (kecuali popup bayar), HSTS, anti-frame, nosniff.
@@ -134,7 +154,7 @@ Menyebutkannya lebih dulu menunjukkan kamu paham kodenya:
 3. "Beli unit ini" → isi data → cari wilayah → hitung ongkir → petunjuk di bawah tombol bayar berubah.
 4. Bayar dengan Midtrans Sandbox → "Periksa status pembayaran" → status LUNAS diverifikasi server.
 5. Admin → daftar produk dan pesanan → jelaskan penjaga sesi dan CSRF.
-6. Tunjukkan `npm test` (95 tes lulus) dan sebutkan bahwa itu tes mock.
+6. Tunjukkan `npm test` (130 tes lulus) dan sebutkan bahwa itu tes mock.
 
 ## 14. Cara menjalankan
 | Perintah | Fungsi |

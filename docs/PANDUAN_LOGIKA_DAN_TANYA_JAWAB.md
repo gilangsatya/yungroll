@@ -81,6 +81,25 @@ untuk tiap unit Ready (dan merek favorit bila dipilih):
 buang skor 0; urutkan skor turun lalu harga naik; ambil 3
 ```
 
+### 11. Login Google opsional (P-009) (`lib/google.js`, `routes/visitor.js`)
+```
+start:    buat state+nonce acak, simpan di cookie sementara (10 menit), arahkan ke halaman Google
+callback: Google kirim balik code + state
+          cocokkan state dengan cookie -> kalau beda, tolak (cegah CSRF login)
+          tukar code ke token lewat server-to-server (client_secret tidak pernah ke browser)
+          cek id_token: penerbit Google, audiens = client_id kita, belum kedaluwarsa, nonce cocok, email_verified=true
+          upsert ke tabel visitors (pakai google_sub sebagai kunci unik), buat sesi baru
+```
+**Kenapa opsional:** checkout tidak pernah mewajibkan login; login cuma mengisi form otomatis dan menautkan histori pesanan. **Kenapa nonce dicek:** mencegah id_token lama dipakai ulang buat sesi baru (replay).
+
+### 12. Mengelola ulasan pembeli (YGR-004) (`routes/admin.js`, `data/store.js`)
+```
+tambah:     posisi baru = MAX(position)+1, jadi ulasan baru selalu di urutan paling akhir
+urutkan:    admin kirim daftar id sesuai urutan yang diinginkan -> tiap id ditulis ulang position-nya (1,2,3,...)
+sembunyikan/tampilkan: ubah kolom published (0/1); beranda cuma ambil published=1, maksimal 12, urut position
+```
+**Kenapa posisi manual (bukan tanggal saja):** admin perlu bisa menonjolkan ulasan tertentu di urutan atas, bukan cuma yang paling baru.
+
 ## B. Keputusan desain dan alasannya
 | Keputusan | Alasan |
 |---|---|
@@ -99,6 +118,7 @@ buang skor 0; urutkan skor turun lalu harga naik; ambil 3
 3. Email, Biteship, dan webhook publik **belum terbukti live** (tes mock).
 4. Login admin online butuh password rahasia minimal 14 karakter; saat ini belum memenuhi.
 5. Produk dan foto di situs adalah demo.
+6. Login Google dicoba berhasil pemilik di versi online, tapi belum ada pengujian terstruktur (misalnya kasus nonce salah atau email belum terverifikasi).
 
 ## D. Dua puluh pertanyaan latihan
 Jawab dengan lisan, lalu cocokkan.
@@ -123,6 +143,10 @@ Jawab dengan lisan, lalu cocokkan.
 18. Apa saja yang belum terbukti? *(Biteship live, email Inbox, webhook publik, Production, Safari iPhone)*
 19. Apa celah terbesar sistem ini, dan solusinya? *(double-sell antar pembeli; reservasi atomik)*
 20. Kenapa kamu memecah `worker.js` jadi beberapa modul? *(satu berkas satu tugas; dijelaskan dan diuji lebih mudah)*
+21. Kenapa website tidak menyimpan password pengunjung untuk login Google? *(login lewat OpenID Connect; yang disimpan cuma google_sub, email, nama dari token Google yang sudah diverifikasi, bukan password)*
+22. Apa bedanya ERD konseptual (Gambar 16-17) dan Physical Model ERD (Gambar 18) di SRS? *(konseptual = notasi Chen, entitas-atribut-relasi, buat lihat hubungan antar data; physical = kotak tabel berisi kolom dan tipe data langsung, notasi crow's foot, lebih dekat ke struktur tabel asli)*
+23. Kenapa Class Diagram checkout (CheckoutModel, PaymentModel) baru dibuat terpisah dari Class Diagram YGR-002? *(supaya sejajar dengan Sequence Diagram yang sudah menyebut dua class Model itu; Class Diagram YGR-002 cuma mewakili fitur kelola katalog, bukan checkout)*
+24. Siapa yang bisa mengelola ulasan pembeli, dan apakah pengunjung bisa mengirim ulasan sendiri? *(cuma Admin YUNGROLL, lewat dashboard dengan sesi+CSRF; pengunjung tidak bisa mengirim ulasan, YGR-004)*
 
 ## E. Latihan menggambar (5 menit)
 Gambar tanpa melihat: (1) alur checkout sampai transaksi dibuat, (2) alur verifikasi lunas sampai receipt, (3) alur login admin sampai aksi tulis. Tiap gambar harus menunjukkan **titik keputusan** (misalnya "quote masih berlaku?") dan **apa yang terjadi bila gagal**.

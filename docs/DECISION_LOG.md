@@ -266,3 +266,9 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
 - Ditambahkan: Gambar 18 "Physical Model ERD Database YUNGROLL (D1)" — kotak tabel berisi daftar kolom+tipe data langsung, notasi crow's foot. Generator baru: scripts/gambar-erd-fisik.mjs. Gambar 18 (Class Diagram) dan seterusnya digeser jadi Gambar 19-21.
 - Bonus: ditemukan dan dibenerin kalimat pembuka ERD (sebelum Gambar 16) yang salah menyebut notasi — sebelumnya menjelaskan notasi crow's foot/kotak-kolom padahal Gambar 16-17 aslinya notasi Chen (elips). Sekarang kalimat itu menjelaskan notasi masing-masing gambar dengan benar.
 - File: SRS v7.
+
+## D-043 — Class Diagram fitur Checkout ditambah (Gambar 20), sejajar dengan Sequence Diagram (6 Nov 2026)
+- Temuan sebelumnya: Sequence Diagram (P-005/P-006) menyebut class CheckoutModel dan PaymentModel, tapi Class Diagram cuma ada untuk YGR-002 — melanggar alur kerja dosen (use case deskripsi + logic class + gambar class harus untuk fitur yang sama sebelum sequence digambar).
+- Ditambahkan: Class Diagram baru (Gambar 20, subbab 4.5.2.2) untuk P-005/P-006 dengan 5 class (CheckoutForm, ApiRoutes, CheckoutModel, PaymentModel, Database), logika Langkah 1-4 lengkap (menentukan class, logic class, variabel/function, relasi), pola sama dengan Class Diagram YGR-002. Generator: scripts/gambar-class-diagram-checkout.mjs. Gambar Sequence Diagram digeser jadi 21 dan 22. Riwayat Revisi ditambah Revisi 14.
+- Panduan tanya-jawab (docs/PANDUAN_LOGIKA_DAN_TANYA_JAWAB.md, docs/PANDUAN_PENJELASAN_KODE.md) dilengkapi: login Google (P-009), kelola ulasan (YGR-004), beda ERD konseptual vs Physical Model ERD, alasan Class Diagram checkout terpisah; jumlah tes diperbarui ke 130.
+- File: SRS v8.
