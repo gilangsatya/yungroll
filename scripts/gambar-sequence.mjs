@@ -6,7 +6,7 @@
 //  - activation bar (kotak tipis) pada pesan ke diri sendiri, misalnya index() pada Controller dan "db" pada Database
 //  - kotak alt memakai simbol interaction heading (tab segilima di kiri atas) dengan bagian true dan false
 // Nama fungsi mengikuti source (routes/api.js, data/store.js, integrations/*); Model bersifat konseptual.
-// Pakai: node scripts/gambar-sequence.mjs docs/diagram   (menulis sequence-P-005.* dan sequence-P-006.*)
+// Pakai: node scripts/gambar-sequence.mjs docs/diagram   (menulis sequence-P-005.*, sequence-P-006.*, dan sequence-YGR-002.*)
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
@@ -122,6 +122,56 @@ const DIAGRAMS = {
       ret(2, 1, 'return (status pembayaran dan receipt)'),
       ret(1, 0, 'Tampilkan status')
     ]
+  },
+  // YGR-002: lima class yang sama dengan Class Diagram YGR-002 (CameraForm, ApiRoutes, CameraValidator, CameraModel, Database).
+  // Foto diunggah dulu ke R2 (ApiRoutes -> Database, sesuai relasi db pada Class Diagram), lalu data kamera divalidasi dan disimpan.
+  'YGR-002': {
+    life: [
+      ['Admin YUNGROLL', 'actor'],
+      ['CameraForm', 'boundary'],
+      ['ApiRoutes', 'control'],
+      ['CameraValidator', 'entity'],
+      ['CameraModel', 'entity'],
+      ['Database', 'box']
+    ],
+    msgs: [
+      call(0, 1, 'Isi data kamera, pilih foto, klik Simpan'),
+      self(1, 'photoProblem(file)'),
+      call(1, 2, 'upload(file)'),
+      self(2, 'requireAdmin(req, env, true)'),
+      self(2, 'validImage(buffer, type)'),
+      ...dbAccess(2, 5, 'PUT foto ke R2'),
+      ret(2, 1, 'return (object key foto)'),
+      call(1, 2, 'api(path, method, body)'),
+      self(2, 'requireAdmin(req, env, true)'),
+      call(2, 3, 'validateProduct(body, prior)'),
+      ret(3, 2, 'return (data valid / kesalahan)'),
+      {
+        alt: [
+          [
+            'true: data valid',
+            [
+              call(2, 4, 'validatePhotoRefs(env, p)'),
+              ...dbAccess(4, 5, 'cek object key di R2'),
+              ret(4, 2, 'return (foto ada)'),
+              call(2, 4, 'updateProduct(env, p, isNew)'),
+              ...dbAccess(4, 5, 'INSERT / UPDATE cameras'),
+              ret(4, 2),
+              ret(2, 1, 'return (data kamera tersimpan)'),
+              ret(1, 0, 'Tampilkan daftar kamera terbaru')
+            ]
+          ],
+          [
+            'false: tidak valid',
+            [
+              ret(2, 1, 'return (pesan kesalahan)'),
+              self(1, 'editorMessage(message)'),
+              ret(1, 0, 'Tampilkan pesan kesalahan')
+            ]
+          ]
+        ]
+      }
+    ]
   }
 };
 
@@ -228,4 +278,9 @@ for (const [code, d] of Object.entries(DIAGRAMS)) {
   fs.writeFileSync(`${out}/sequence-${code}.svg`, svg);
   await sharp(Buffer.from(svg), { density: 200 }).png().toFile(`${out}/sequence-${code}.png`);
 }
-console.log('selesai: sequence-P-005 dan sequence-P-006');
+console.log(
+  'selesai:',
+  Object.keys(DIAGRAMS)
+    .map((c) => `sequence-${c}`)
+    .join(', ')
+);
