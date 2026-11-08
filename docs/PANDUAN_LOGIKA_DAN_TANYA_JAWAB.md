@@ -144,7 +144,7 @@ Jawab dengan lisan, lalu cocokkan.
 19. Apa celah terbesar sistem ini, dan solusinya? *(double-sell antar pembeli; reservasi atomik)*
 20. Kenapa kamu memecah `worker.js` jadi beberapa modul? *(satu berkas satu tugas; dijelaskan dan diuji lebih mudah)*
 21. Kenapa website tidak menyimpan password pengunjung untuk login Google? *(login lewat OpenID Connect; yang disimpan cuma google_sub, email, nama dari token Google yang sudah diverifikasi, bukan password)*
-22. Apa bedanya ERD konseptual (Gambar 16-17) dan Physical Model ERD (Gambar 18) di SRS? *(konseptual = notasi Chen, entitas-atribut-relasi, buat lihat hubungan antar data; physical = kotak tabel berisi kolom dan tipe data langsung, notasi crow's foot, lebih dekat ke struktur tabel asli)*
+22. Apa bedanya ERD konseptual (Gambar 16, satu gambar berisi 10 tabel dengan atribut menyebar di sekeliling entitas) dan Physical Model ERD (Gambar 17) di SRS? *(konseptual = notasi Chen, entitas-atribut-relasi, buat lihat hubungan antar data; physical = kotak tabel berisi kolom dan tipe data langsung, notasi crow's foot, lebih dekat ke struktur tabel asli)*
 23. Kenapa Class Diagram checkout (CheckoutModel, PaymentModel) baru dibuat terpisah dari Class Diagram YGR-002? *(supaya sejajar dengan Sequence Diagram yang sudah menyebut dua class Model itu; Class Diagram YGR-002 cuma mewakili fitur kelola katalog, bukan checkout)*
 24. Siapa yang bisa mengelola ulasan pembeli, dan apakah pengunjung bisa mengirim ulasan sendiri? *(cuma Admin YUNGROLL, lewat dashboard dengan sesi+CSRF; pengunjung tidak bisa mengirim ulasan, YGR-004)*
 
