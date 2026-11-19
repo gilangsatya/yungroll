@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Hero beranda: lima foto melayang yang masuk pakai animasi slide-in lalu berputar otomatis tiap 4 detik (gaya coverflow:
    tengah besar, dua samping kecil dan miring). Kartunya nggak bisa diklik (aria-hidden + inert).
    Foto dari pengaturan admin (window.YR_HERO, pas 5) kalau ada, urutannya diacak tiap halaman dimuat; kalau nggak, diacak per kategori

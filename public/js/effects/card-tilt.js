@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Kartu produk dan foto detail miring 3D sedikit. */
 import { root, finePointer, motionOk, schedule, lerp, clamp } from './core.js';
 

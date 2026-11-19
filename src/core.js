@@ -1,3 +1,4 @@
+// MVC: MODEL — aturan validasi dan bentuk data (fungsi murni).
 /* Fungsi-fungsi murni (nggak nyentuh database atau jaringan), jadi gampang dites dan gampang dijelaskan.
    Isi: validasi pembeli, produk, kuis, dan ulasan; ubah status Midtrans jadi status internal; escape HTML; dua template email. */
 // Bikin Error yang bawa kode status HTTP; dipakai err()/safeError() di lib/http.js buat balikin pesan yang aman ditampilkan.

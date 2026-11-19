@@ -1,3 +1,4 @@
+// MVC: CONTROLLER — rute akun Pengunjung (login Google opsional, My orders).
 /* Rute akun pengunjung (OPSIONAL): login Google, sesi, profil singkat, riwayat pesanan, dan hapus akun.
    Checkout nggak mewajibkan login; login cuma mengisi data checkout otomatis dan menautkan pesanan ke akun. Dipanggil dari routes/api.js. */
 import { epoch, err, id, json, limit, now, requireSameOrigin } from '../lib/http.js';

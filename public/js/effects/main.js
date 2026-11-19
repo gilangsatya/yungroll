@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Titik masuk efek tampilan (ES module, tanpa build). Satu file per fitur; peta ada di docs/CODE_MAP.md. */
 import './core.js';
 import './page-transition.js';

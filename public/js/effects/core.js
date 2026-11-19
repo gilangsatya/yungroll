@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Alat bersama buat semua efek: pemilih DOM, deteksi gerak/kursor, dan satu requestAnimationFrame. */
 export const root = document.documentElement;
 root.classList.add('v3-js');

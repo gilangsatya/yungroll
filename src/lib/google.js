@@ -1,3 +1,4 @@
+// MVC: CONTROLLER — alat pendukung Controller: alur login Google.
 /* Login Google buat pengunjung (OpenID Connect, alur authorization code). Situs nggak menerima atau menyimpan password; scope cuma openid, email, profile.
    Alurnya: googleAuthUrl → Google → /api/auth/google/callback → googleExchange (tukar code, cek penerbit, audiens, kedaluwarsa, nonce, email terverifikasi). */
 import { err } from './http.js';

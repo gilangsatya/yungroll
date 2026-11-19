@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 // YUNGROLL: halaman "My Orders" (akun pengunjung opsional, login Google). Cuma baca /api/me dan /api/my/orders; nggak ada data pribadi lain di browser.
 // Satu fungsi (IIFE); aman dimuat di halaman mana pun karena langsung berhenti kalau #ordersBox nggak ada.
 (() => {

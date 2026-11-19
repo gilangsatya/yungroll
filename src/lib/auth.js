@@ -1,3 +1,4 @@
+// MVC: CONTROLLER — alat pendukung Controller: sesi, cookie, dan CSRF.
 /* Login admin: password, sesi di database, cookie, dan token CSRF.
    Alurnya: cocokkan password (passwordMatches) → bikin sesi di tabel admin_sessions → kirim cookie HttpOnly.
    Setiap aksi tulis admin lewat requireAdmin(req, env, true): cek sesi + token CSRF + same-origin. */

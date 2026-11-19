@@ -1,3 +1,4 @@
+// MVC: CONTROLLER — pintu masuk Worker dan pengatur jalur permintaan.
 /* TITIK MASUK Cloudflare Worker: setiap permintaan lewat fetch() di bawah.
    /api/* → routes/api.js | /data.js → data katalog dinamis | /admin.html → wajib sesi
    /checkout → CSP khusus Midtrans | / dan /index.html → CSP khusus widget Follow X | /assets/uploads/* → foto dari R2 | selain itu → file statis di folder public/

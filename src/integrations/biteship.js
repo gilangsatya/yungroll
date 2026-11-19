@@ -1,3 +1,4 @@
+// MVC: LAYANAN LUAR — dipanggil oleh Controller; bukan Model, View, atau Controller.
 /* Ongkir Biteship: panggil API dan sederhanakan data wilayah.
    API key cuma ada di server (env.BITESHIP_API_KEY), nggak pernah dikirim ke browser. */
 import { err } from '../lib/http.js';

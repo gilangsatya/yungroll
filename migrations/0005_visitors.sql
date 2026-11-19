@@ -1,3 +1,4 @@
+-- MVC: MODEL — skema dan data database D1.
 -- YUNGROLL v10 — Akun pengunjung OPSIONAL (login Google). Checkout tetap bisa tanpa login; tidak ada password yang disimpan.
 -- visitors: satu baris per akun Google (google_sub unik). visitor_sessions: sesi login pengunjung (terpisah dari admin_sessions).
 -- orders.visitor_id: kolom opsional penaut pesanan ke akun; NULL untuk pembeli tanpa login (relasi logis, tanpa FOREIGN KEY seperti tabel lain).

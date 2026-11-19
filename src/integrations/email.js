@@ -1,3 +1,4 @@
+// MVC: LAYANAN LUAR — dipanggil oleh Controller; bukan Model, View, atau Controller.
 /* Email receipt lewat Resend: cek config, kirim, dan alur kirim receipt setelah order lunas.
    Biar email nggak dobel: maybeReceipt() "merebut" order dulu lewat UPDATE ... WHERE receipt_status IN (...), baru kirim pakai Idempotency-Key.
    Status bayar (orders.status) dan status receipt (orders.receipt_status) dipisah. */

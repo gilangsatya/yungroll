@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Pengajuan rental: kalender pilih tanggal ambil/kembali → formulir → pesan WhatsApp siap kirim.
    Rental tetap cuma INFORMASI: nggak ada booking, pembayaran, atau data yang disimpan di server. Ketersediaan dikonfirmasi admin lewat WhatsApp.
    Nomor WhatsApp admin dari window.YR_WA (diisi worker dari YUNGROLL_WA_NUMBER, cuma kalau valid). */

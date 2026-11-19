@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Pil filter: aria-pressed ikut kelas .active. */
 import { $$ } from './core.js';
 

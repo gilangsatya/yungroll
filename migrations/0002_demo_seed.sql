@@ -1,3 +1,4 @@
+-- MVC: MODEL — skema dan data database D1.
 -- DATA DEMO. Semua stok/harga berikut contoh, bukan barang dagang nyata!
 -- Jalankan SEKALI hanya pada database testing yang kosong.
 INSERT OR IGNORE INTO cameras(id,brand,model,price,status,published,data_json,created_at,updated_at) VALUES('a620-silver-01','Canon','PowerShot A620',2350000,'Ready',0,'{"id":"a620-silver-01","color":"Silver","brand":"Canon","model":"PowerShot A620","price":2350000,"status":"Ready","category":"Pocket classic","mp":"7.1 MP","lcd":"2.0 inci","memory":"SD","img":"cameras/canon-ixus-silver.png","shots":["photos/hasil-09.jpeg","photos/hasil-24.jpeg","photos/hasil-02.jpeg"],"condition":"Detail kondisi fisik, fungsi LCD, lensa, tombol, flash, serta kelengkapan unit akan dicantumkan di sini.","published":false,"conditionPhotos":[],"isDemo":true}','2026-10-24T00:00:00.000Z','2026-10-24T00:00:00.000Z');

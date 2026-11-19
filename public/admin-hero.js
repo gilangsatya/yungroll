@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 'use strict';
 /* Editor foto hero beranda (5 foto melayang) di dashboard admin. Enak dipakai di HP: kartu bertumpuk, tombol besar.
    Cuma pakai API admin yang sudah dijaga sesi + CSRF (/api/admin/hero, /api/admin/upload). Nggak menyisipkan HTML mentah. */

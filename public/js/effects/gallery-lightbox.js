@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Lightbox foto di halaman galeri. */
 import { $$, $ } from './core.js';
 

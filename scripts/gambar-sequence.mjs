@@ -21,58 +21,148 @@ const self = (a, label) => [a, a, label, 'self'];
 const dbAccess = (model, db, sql) => [call(model, db, sql), self(db, 'db'), ret(db, model)];
 
 const DIAGRAMS = {
-  'P-005': {
+  // Checkout dipecah tiga sesuai revisi dosen: ke Database, ke Biteship, dan ke Midtrans. Semua pesan memakai nama function pada Class Diagram.
+  'P-005-database': {
     life: [
       ['Pengunjung', 'actor'],
       ['CheckoutForm', 'boundary'],
       ['ApiRoutes', 'control'],
       ['CheckoutModel', 'entity'],
-      ['Database', 'box'],
-      ['Biteship API', 'box'],
-      ['Midtrans API', 'box']
+      ['Database', 'box']
     ],
     msgs: [
-      call(0, 1, 'Isi data pembeli dan cari wilayah'),
-      call(1, 2, 'cariWilayah()'),
-      call(2, 5, "biteship('areas')"),
-      ret(5, 2, 'return (daftar wilayah)'),
-      ret(2, 1, 'return (hasil wilayah)'),
-      call(0, 1, 'Pilih wilayah tujuan'),
-      call(1, 2, 'hitungOngkir()'),
-      call(2, 3, 'getProduct(id)'),
-      ...dbAccess(3, 4, 'SELECT cameras'),
-      ret(3, 2, 'return (kamera Publish dan Ready)'),
-      call(2, 5, "biteship('rates')"),
-      ret(5, 2, 'return (tarif ongkir)'),
-      call(2, 3, 'simpanQuote()'),
-      ...dbAccess(3, 4, 'INSERT shipping_quotes (3 menit)'),
+      call(0, 1, 'Tekan Beli unit ini'),
+      self(1, 'openCheckout(productId)'),
+      call(1, 2, 'api(req, env, ctx, path, url)'),
+      call(2, 3, 'getProduct(env, productId)'),
+      ...dbAccess(3, 4, 'DB'),
+      ret(3, 2, 'return (data kamera)'),
+      {
+        alt: [
+          [
+            'true: Publish, Ready, tidak ditahan',
+            [ret(2, 1, 'return (data kamera)'), ret(1, 0, 'Tampilkan formulir checkout')]
+          ],
+          [
+            'false: tidak tersedia',
+            [
+              ret(2, 1, 'return (pesan tidak tersedia)'),
+              self(1, 'apiJson(response)'),
+              ret(1, 0, 'Tampilkan pesan unit tidak tersedia')
+            ]
+          ]
+        ]
+      },
+      call(0, 1, 'Isi data pembeli, klik Bayar'),
+      self(1, 'submit(event)'),
+      call(1, 2, 'startPayment(route, body)'),
+      self(2, 'requireSameOrigin(req)'),
+      self(2, 'limit(req, env, key, max, ms)'),
+      call(2, 3, 'validateBuyer(body)'),
+      ret(3, 2, 'return (data valid / pesan salah)'),
+      call(2, 3, 'useQuote(env, quoteId)'),
+      ...dbAccess(3, 4, 'DB'),
       ret(3, 2),
-      ret(2, 1, 'return (pilihan ongkir dan quoteId)'),
-      call(0, 1, 'Klik tombol Bayar'),
-      call(1, 2, 'buatCheckout()'),
-      self(2, 'validasiCheckout()'),
-      call(2, 3, 'simpanOrder()'),
-      ...dbAccess(3, 4, 'INSERT order pending (unit ditahan 15 menit)'),
+      call(2, 3, 'saveOrder(env, order)'),
+      ...dbAccess(3, 4, 'DB'),
       ret(3, 2),
-      call(2, 6, 'createSnap()'),
+      ret(2, 1, 'return (orderId, order pending)')
+    ]
+  },
+  'P-005-biteship': {
+    life: [
+      ['Pengunjung', 'actor'],
+      ['CheckoutForm', 'boundary'],
+      ['ApiRoutes', 'control'],
+      ['BiteshipAPI', 'box'],
+      ['CheckoutModel', 'entity'],
+      ['Database', 'box']
+    ],
+    msgs: [
+      call(0, 1, 'Tekan Beli unit ini'),
+      self(1, 'openCheckout(productId)'),
+      ret(1, 0, 'Tampilkan formulir checkout'),
+      call(0, 1, 'Cari wilayah tujuan'),
+      self(1, 'searchArea(keyword)'),
+      call(1, 2, 'api(req, env, ctx, path, url)'),
+      call(2, 3, 'biteship(env, route, method, body)'),
+      self(3, 'normalizeArea(a)'),
+      ret(3, 2, 'return (daftar wilayah)'),
+      ret(2, 1, 'return (wilayah)'),
+      ret(1, 0, 'Tampilkan pilihan wilayah'),
+      call(0, 1, 'Pilih wilayah, klik Cek ongkir'),
+      self(1, 'getRates()'),
+      call(1, 2, 'api(req, env, ctx, path, url)'),
+      call(2, 4, 'getProduct(env, productId)'),
+      ...dbAccess(4, 5, 'DB'),
+      ret(4, 2, 'return (data kamera)'),
+      call(2, 3, 'biteship(env, route, method, body)'),
+      {
+        alt: [
+          [
+            'true: tarif diperoleh',
+            [
+              ret(3, 2, 'return (tarif ongkir)'),
+              call(2, 4, 'saveQuote(env, quote)'),
+              ...dbAccess(4, 5, 'DB'),
+              ret(4, 2),
+              ret(2, 1, 'return (pilihan ongkir dan quoteId)'),
+              ret(1, 0, 'Tampilkan pilihan ongkir')
+            ]
+          ],
+          [
+            'false: gagal',
+            [
+              ret(3, 2, 'return (gagal)'),
+              ret(2, 1, 'return (pesan gagal layanan)'),
+              self(1, 'apiJson(response)'),
+              ret(1, 0, 'Tampilkan pesan gagal')
+            ]
+          ]
+        ]
+      }
+    ]
+  },
+  'P-005-midtrans': {
+    life: [
+      ['Pengunjung', 'actor'],
+      ['CheckoutForm', 'boundary'],
+      ['ApiRoutes', 'control'],
+      ['MidtransAPI', 'box'],
+      ['CheckoutModel', 'entity'],
+      ['Database', 'box']
+    ],
+    msgs: [
+      call(0, 1, 'Tekan Beli unit ini'),
+      self(1, 'openCheckout(productId)'),
+      ret(1, 0, 'Tampilkan formulir checkout'),
+      call(0, 1, 'Klik Bayar'),
+      self(1, 'submit(event)'),
+      call(1, 2, 'startPayment(route, body)'),
+      self(2, 'requireSameOrigin(req)'),
+      self(2, 'limit(req, env, key, max, ms)'),
+      call(2, 3, 'createSnap(env, orderId, amount, items, buyer)'),
       {
         alt: [
           [
             'true: token berhasil',
             [
-              ret(6, 2, 'return (token transaksi)'),
+              ret(3, 2, 'return (token transaksi)'),
               ret(2, 1, 'return (token pembayaran)'),
+              self(1, 'showPayment(token)'),
               ret(1, 0, 'Tampilkan pembayaran Midtrans')
             ]
           ],
           [
             'false: gagal',
             [
-              call(2, 3, 'tandaiGagal()'),
-              ...dbAccess(3, 4, "UPDATE orders status 'failed'"),
-              ret(3, 2),
+              ret(3, 2, 'return (gagal)'),
+              call(2, 4, 'markFailed(env, orderId)'),
+              ...dbAccess(4, 5, 'DB'),
+              ret(4, 2),
               ret(2, 1, 'return (pesan gagal)'),
-              self(1, 'form_error()')
+              self(1, 'apiJson(response)'),
+              ret(1, 0, 'Tampilkan pesan gagal')
             ]
           ]
         ]
@@ -86,33 +176,35 @@ const DIAGRAMS = {
       ['ApiRoutes', 'control'],
       ['PaymentModel', 'entity'],
       ['Database', 'box'],
-      ['Midtrans API', 'box'],
+      ['MidtransAPI', 'box'],
       ['Resend API', 'box']
     ],
     msgs: [
       call(0, 1, 'Klik Periksa status pembayaran'),
-      call(1, 2, 'checkStatus(orderId)'),
-      call(2, 3, 'getOrder(orderId)'),
-      ...dbAccess(3, 4, 'SELECT orders'),
+      self(1, 'checkStatus(orderId)'),
+      call(1, 2, 'api(req, env, ctx, path, url)'),
+      call(2, 3, 'getOrder(env, orderId)'),
+      ...dbAccess(3, 4, 'DB'),
       ret(3, 2, 'return (data order)'),
-      call(2, 5, 'getMidtransStatus(order)'),
+      self(2, 'checkAndSetPaid(env, order)'),
+      call(2, 5, 'getMidtransStatus(env, order)'),
       ret(5, 2, 'return (status dan nominal)'),
-      self(2, 'checkAndSetPaid()'),
-      call(2, 3, 'updateStatus(status)'),
-      ...dbAccess(3, 4, 'UPDATE orders status'),
+      call(2, 3, 'updateStatus(env, orderId, status)'),
+      ...dbAccess(3, 4, 'DB'),
       ret(3, 2),
       {
         alt: [
           [
             'true: paid',
             [
-              call(2, 3, 'setSold(productId)'),
-              ...dbAccess(3, 4, "UPDATE cameras status 'Sold'"),
+              call(2, 3, 'setSold(env, productId)'),
+              ...dbAccess(3, 4, 'DB'),
               ret(3, 2),
-              call(2, 6, 'maybeReceipt(orderId): sendResend()'),
-              ret(6, 2, 'return (accepted / failed)'),
-              call(2, 3, 'updateReceipt(status)'),
-              ...dbAccess(3, 4, 'UPDATE orders receipt_status'),
+              call(2, 3, 'maybeReceipt(env, orderId, force)'),
+              call(3, 6, 'sendResend(env, mail)'),
+              ret(6, 3, 'return (accepted / failed)'),
+              self(3, 'updateReceipt(env, orderId, status)'),
+              ...dbAccess(3, 4, 'DB'),
               ret(3, 2)
             ]
           ],
@@ -130,7 +222,6 @@ const DIAGRAMS = {
       ['Admin YUNGROLL', 'actor'],
       ['CameraForm', 'boundary'],
       ['ApiRoutes', 'control'],
-      ['CameraValidator', 'entity'],
       ['CameraModel', 'entity'],
       ['Database', 'box']
     ],
@@ -140,7 +231,9 @@ const DIAGRAMS = {
       call(1, 2, 'upload(file)'),
       self(2, 'requireAdmin(req, env, true)'),
       self(2, 'validImage(buffer, type)'),
-      ...dbAccess(2, 5, 'PUT foto ke R2'),
+      call(2, 3, 'savePhoto(env, file)'),
+      ...dbAccess(3, 4, 'PHOTOS'),
+      ret(3, 2, 'return (object key foto)'),
       ret(2, 1, 'return (object key foto)'),
       call(1, 2, 'api(path, method, body)'),
       self(2, 'requireAdmin(req, env, true)'),
@@ -151,12 +244,12 @@ const DIAGRAMS = {
           [
             'true: data valid',
             [
-              call(2, 4, 'validatePhotoRefs(env, p)'),
-              ...dbAccess(4, 5, 'cek object key di R2'),
-              ret(4, 2, 'return (foto ada)'),
-              call(2, 4, 'updateProduct(env, p, isNew)'),
-              ...dbAccess(4, 5, 'INSERT / UPDATE cameras'),
-              ret(4, 2),
+              call(2, 3, 'validatePhotoRefs(env, p)'),
+              ...dbAccess(3, 4, 'PHOTOS'),
+              ret(3, 2, 'return (foto ada)'),
+              call(2, 3, 'updateProduct(env, p, isNew)'),
+              ...dbAccess(3, 4, 'DB'),
+              ret(3, 2),
               ret(2, 1, 'return (data kamera tersimpan)'),
               ret(1, 0, 'Tampilkan daftar kamera terbaru')
             ]
@@ -186,7 +279,19 @@ function draw({ life, msgs }) {
   let y = TOP + 50,
     s = '',
     frames = '',
-    bars = '';
+    bars = '',
+    act = '';
+  // Batang aktivasi (activation bar) pada Controller dan Model selama memproses, seperti contoh yang sudah lolos revisi.
+  const ACT = new Set(
+    life.map((l, i) => (['control', 'entity'].includes(l[1]) ? i : -1)).filter((i) => i >= 0)
+  );
+  const span = {};
+  const touch = (i, yy) => {
+    if (!ACT.has(i)) return;
+    const r = (span[i] = span[i] || [yy, yy]);
+    r[0] = Math.min(r[0], yy);
+    r[1] = Math.max(r[1], yy);
+  };
   // Teks dengan latar putih tipis di belakangnya supaya garis lifeline tidak menimpa tulisan.
   const T = (x, yy, t, o = {}) => {
     const w = t.length * 7.4 + 8,
@@ -199,6 +304,8 @@ function draw({ life, msgs }) {
     if (kind === 'self') {
       // Pesan ke diri sendiri: activation bar di lifeline, panah keluar dan kembali ke bar (seperti index() dan db pada contoh dosen).
       const x = xs[a];
+      touch(a, y - 10);
+      touch(a, y + SELF_H - 10);
       bars += `<rect x="${x - 6}" y="${y - 10}" width="12" height="${SELF_H}" fill="#fff" stroke="#000" stroke-width="1.4"/>`;
       s += `<path d="M${x + 6} ${y - 4} H${x + 40} V${y + 16} H${x + 8}" fill="none" stroke="#000" stroke-width="1.4" marker-end="url(#fill)"/>`;
       T(x + 48, y + 8, label, { anchor: 'start' });
@@ -208,8 +315,12 @@ function draw({ life, msgs }) {
     const x1 = xs[a],
       x2 = xs[b],
       dir = x2 > x1 ? 1 : -1,
-      isRet = kind === 'ret';
-    s += `<line x1="${x1 + dir * 2}" y1="${y}" x2="${x2 - dir * 2}" y2="${y}" stroke="#000" stroke-width="1.4" ${isRet ? 'stroke-dasharray="7 5"' : ''} marker-end="url(#${isRet ? 'open' : 'fill'})"/>`;
+      isRet = kind === 'ret',
+      o1 = ACT.has(a) ? 7 : 2,
+      o2 = ACT.has(b) ? 7 : 2;
+    touch(a, y);
+    touch(b, y);
+    s += `<line x1="${x1 + dir * o1}" y1="${y}" x2="${x2 - dir * o2}" y2="${y}" stroke="#000" stroke-width="1.4" ${isRet ? 'stroke-dasharray="7 5"' : ''} marker-end="url(#${isRet ? 'open' : 'fill'})"/>`;
     T((x1 + x2) / 2, y - 7, label);
     y += STEP;
   };
@@ -244,6 +355,8 @@ function draw({ life, msgs }) {
     y += 8;
   }
   const H = y + 24;
+  for (const [i, [a0, a1]] of Object.entries(span))
+    act += `<rect x="${xs[i] - 7}" y="${a0 - 8}" width="14" height="${a1 - a0 + 16}" fill="#fff" stroke="#000" stroke-width="1.4"/>`;
   // Kepala lifeline: simbol sesuai jenis (aktor, boundary, control, entity, kotak), lalu garis hidup putus-putus.
   let head = '';
   life.forEach(([name, type], i) => {
@@ -268,7 +381,7 @@ function draw({ life, msgs }) {
     `<marker id="open" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto"><path d="M1 1.5 L11 6 L1 10.5" fill="none" stroke="#000" stroke-width="1.5"/></marker>` +
     `</defs>`;
   // Urutan gambar: lifeline, kotak alt, panah dan teks, terakhir activation bar agar berada di atas garis hidup.
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}<rect width="${W}" height="${H}" fill="#fff"/>${head}${frames}${s}${bars}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${defs}<rect width="${W}" height="${H}" fill="#fff"/>${head}${frames}${s}${act}${bars}</svg>`;
 }
 
 const out = process.argv[2] || 'docs/diagram';

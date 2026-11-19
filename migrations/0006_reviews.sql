@@ -1,3 +1,4 @@
+-- MVC: MODEL — skema dan data database D1.
 -- YUNGROLL v10 — Ulasan pembeli yang DIKELOLA ADMIN (bukan kiriman pengunjung): admin menambah, mengubah, menyembunyikan, mengurutkan, dan menghapus.
 -- published=1 tampil di beranda (lewat /data.js sebagai window.YR_REVIEWS); position kecil tampil lebih dulu.
 CREATE TABLE IF NOT EXISTS reviews (

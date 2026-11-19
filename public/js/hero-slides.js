@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Pilih foto hero beranda (murni, tanpa DOM, bisa dites di Node).
    Foto contoh dikelompokkan per kategori; tiap halaman dimuat diambil SATU foto acak dari tiap kategori,
    urutan kategorinya diacak (kategori pertama = foto tengah). Hasilnya lima foto dari lima kategori. */

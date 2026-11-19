@@ -1,3 +1,4 @@
+// MVC: CONTROLLER — alat pendukung Controller: respons, header keamanan, batas laju.
 /* Alat dasar HTTP yang dipakai SEMUA bagian backend: aturan header keamanan (CSP), pembuat respons JSON, pembaca body JSON yang dibatasi, dan pembatas laju.
    Soal "gimana semua respons diamankan?" → security() dipasang di worker.js untuk setiap respons.
    Soal "gimana cegah spam?" → limit() menghitung permintaan per IP per menit di tabel rate_limits. */

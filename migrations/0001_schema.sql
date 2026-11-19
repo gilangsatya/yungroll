@@ -1,3 +1,4 @@
+-- MVC: MODEL — skema dan data database D1.
 -- YUNGROLL v10 — D1 SQL schema. Sandbox only, no buyer real payment.
 CREATE TABLE IF NOT EXISTS cameras (
  id TEXT PRIMARY KEY, brand TEXT NOT NULL, model TEXT NOT NULL, price INTEGER NOT NULL CHECK(price>=1000),

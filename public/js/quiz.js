@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Pemilih kamera "Which result do you like?" (ES module, tanpa dependency).
    Alurnya: foto hasil jepretan tanpa keterangan (pilih satu atau lebih) → rekomendasi unit. Cuma terbuka dari tombol
    [data-quiz-open] ("Get a recommendation"); nggak muncul otomatis. Data dari window.YR_QUIZ (admin) atau contoh di quiz-data.js; skor di quiz-logic.js.

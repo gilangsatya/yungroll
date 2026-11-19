@@ -78,7 +78,15 @@ const checkoutModel = box(
   700,
   'CheckoutModel',
   ['+productId: string', '+destinationAreaId: string', '+shippingQuoteId: string'],
-  ['+getProduct(env, productId)', '+validateBuyer(body)', '+listProducts(env)']
+  [
+    '+getProduct(env, productId)',
+    '+validateBuyer(body)',
+    '+listProducts(env)',
+    '+saveQuote(env, quote)',
+    '+useQuote(env, quoteId)',
+    '+saveOrder(env, order)',
+    '+markFailed(env, orderId)'
+  ]
 );
 // PaymentModel (konseptual): query orders/cameras pada routes/api.js, integrations/midtrans.js, integrations/email.js (sama dengan Sequence Diagram Gambar 21).
 const paymentModel = box(
@@ -87,7 +95,15 @@ const paymentModel = box(
   700,
   'PaymentModel',
   ['+orderId: string', '+status: string', '+receiptStatus: string'],
-  ['+orderPublic(o)', '+maybeReceipt(env, orderId, force)', '+sendResend(env, mail)']
+  [
+    '+orderPublic(o)',
+    '+maybeReceipt(env, orderId, force)',
+    '+sendResend(env, mail)',
+    '+getOrder(env, orderId)',
+    '+updateStatus(env, orderId, status)',
+    '+setSold(env, productId)',
+    '+updateReceipt(env, orderId, status)'
+  ]
 );
 const db = box(
   checkoutModel.x,

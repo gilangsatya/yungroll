@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Elemen muncul (fade + naik) waktu di-scroll. */
 import { $$, motionOk } from './core.js';
 

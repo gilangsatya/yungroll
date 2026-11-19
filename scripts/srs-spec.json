@@ -499,24 +499,34 @@
    "code": "P-005",
    "name": "Melakukan Checkout Pembelian Digicam",
    "actor": "Pengunjung",
-   "desc": "Pengunjung memilih satu unit kamera, mengisi data checkout, memilih ongkir, dan memulai pembayaran melalui Midtrans.",
+   "desc": "Pengunjung memulai checkout dari tombol Beli unit ini, mengisi formulir data pembeli, memilih ongkir, dan membayar melalui Midtrans.",
    "pre": "Kamera berstatus Publish dan Ready serta tidak sedang ditahan pembeli lain; endpoint checkout dapat diakses dan konfigurasi pembayaran tersedia.",
    "post": "Order tercatat berstatus menunggu pembayaran setelah token transaksi berhasil dibuat, atau pesan kegagalan ditampilkan.",
    "flows": [
     {
-     "title": "Mengisi data checkout dan memilih ongkir",
+     "title": "Memulai checkout",
      "rows": [
       [
-       "Memilih kamera Ready dan menekan tombol Beli Sekarang.",
+       "Menekan tombol Beli unit ini pada halaman detail kamera.",
        "Memeriksa status kamera dari D1."
       ],
       [
        null,
-       "Menampilkan formulir checkout untuk satu unit."
+       "Menampilkan halaman checkout beserta formulir untuk satu unit."
+      ]
+     ],
+     "alt": "jika kamera tidak lagi Ready/Publish atau sedang ditahan pembeli lain maka Aplikasi menampilkan pesan unit tidak tersedia dan tautan kembali ke katalog"
+    },
+    {
+     "title": "Mengisi formulir dan memilih ongkir",
+     "rows": [
+      [
+       "Mengisi nama, nomor HP, email, konfirmasi email, dan alamat.",
+       "Memeriksa data pembeli."
       ],
       [
-       "Mengisi nama, nomor HP, email, konfirmasi email, alamat, dan mencari wilayah tujuan.",
-       "Memvalidasi data pembeli dan mengambil daftar wilayah dari Biteship."
+       "Mencari wilayah tujuan.",
+       "Mengambil daftar wilayah dari Biteship."
       ],
       [
        "Memilih layanan ongkir.",
@@ -527,14 +537,14 @@
        "Menyimpan shipping quote selama tiga menit."
       ]
      ],
-     "alt": "jika data pembeli tidak valid atau konfirmasi email berbeda maka sistem menolak checkout dan menampilkan bagian data yang perlu diperbaiki; jika wilayah atau tarif Biteship gagal diperoleh maka sistem menampilkan pesan kegagalan layanan dan tidak membuat order"
+     "alt": "jika data pembeli tidak valid atau konfirmasi email berbeda maka Aplikasi menampilkan bagian data yang perlu diperbaiki; jika wilayah atau tarif Biteship gagal diperoleh maka Aplikasi menampilkan pesan kegagalan layanan dan tidak membuat order"
     },
     {
      "title": "Membayar",
      "rows": [
       [
        "Menekan tombol Bayar.",
-       "Memvalidasi quote dan menggunakannya satu kali, lalu menghitung total di server."
+       "Memeriksa quote, menggunakannya satu kali, lalu menghitung total di server."
       ],
       [
        null,
@@ -545,7 +555,7 @@
        "Membuat token transaksi Midtrans dan menampilkan pembayaran."
       ]
      ],
-     "alt": "jika kamera tidak lagi Ready/Publish, quote kedaluwarsa atau sudah digunakan, atau unit sedang ditahan pembeli lain maka sistem menolak checkout dan meminta pembeli memilih unit atau menghitung ongkir kembali; jika Midtrans gagal membuat token maka sistem menampilkan pesan kegagalan, order tidak dibuat, dan pembayaran tidak dinyatakan berhasil"
+     "alt": "jika kamera tidak lagi Ready/Publish, quote kedaluwarsa atau sudah digunakan, atau unit sedang ditahan pembeli lain maka Aplikasi menolak checkout dan meminta pembeli memilih unit atau menghitung ongkir kembali; jika Midtrans gagal membuat token maka Aplikasi menampilkan pesan kegagalan, order tidak dibuat, dan pembayaran tidak dinyatakan berhasil"
     }
    ],
    "activity": {
@@ -553,38 +563,82 @@
      [
       "a1",
       "A",
-      "Memilih kamera Ready dan menekan Beli Sekarang",
+      "Menekan Beli unit ini",
       "new"
      ],
      [
       "s1",
       "S",
-      "Memeriksa status kamera dari D1 dan menampilkan formulir checkout",
+      "Memeriksa status kamera dari D1",
       "same"
+     ],
+     [
+      "d0",
+      "S",
+      "Kamera masih tersedia?",
+      "new",
+      "dec"
+     ],
+     [
+      "e0",
+      "T",
+      "Menampilkan pesan unit tidak tersedia",
+      "same"
+     ],
+     [
+      "s1b",
+      "S",
+      "Menampilkan halaman checkout dan formulir",
+      "new"
      ],
      [
       "a2",
       "A",
-      "Mengisi data pembeli dan mencari wilayah tujuan",
+      "Mengisi data pembeli",
       "new"
      ],
      [
       "s2",
       "S",
-      "Memvalidasi data dan mengambil wilayah dari Biteship",
+      "Memeriksa data pembeli",
       "same"
      ],
      [
       "d1",
       "S",
-      "Data valid dan wilayah diperoleh?",
+      "Data valid?",
       "new",
       "dec"
      ],
      [
       "e1",
       "T",
-      "Menampilkan bagian yang perlu diperbaiki atau pesan gagal",
+      "Menampilkan bagian yang perlu diperbaiki",
+      "same"
+     ],
+     [
+      "a2b",
+      "A",
+      "Mencari wilayah tujuan",
+      "new"
+     ],
+     [
+      "s2b",
+      "S",
+      "Mengambil wilayah dari Biteship",
+      "same"
+     ],
+     [
+      "d1b",
+      "S",
+      "Wilayah diperoleh?",
+      "new",
+      "dec"
+     ],
+     [
+      "e1b",
+      "T",
+      "Menampilkan pesan gagal layanan",
       "same"
      ],
      [
@@ -608,7 +662,7 @@
      [
       "s4",
       "S",
-      "Memvalidasi quote sekali pakai dan menghitung total",
+      "Memeriksa quote sekali pakai dan menghitung total",
       "same"
      ],
      [
@@ -661,6 +715,20 @@
      ],
      [
       "s1",
+      "d0"
+     ],
+     [
+      "d0",
+      "e0",
+      "Tidak"
+     ],
+     [
+      "d0",
+      "s1b",
+      "Ya"
+     ],
+     [
+      "s1b",
       "a2"
      ],
      [
@@ -678,10 +746,28 @@
      ],
      [
       "e1",
-      "s1"
+      "s1b"
      ],
      [
       "d1",
+      "a2b",
+      "Ya"
+     ],
+     [
+      "a2b",
+      "s2b"
+     ],
+     [
+      "s2b",
+      "d1b"
+     ],
+     [
+      "d1b",
+      "e1b",
+      "Tidak"
+     ],
+     [
+      "d1b",
       "a3",
       "Ya"
      ],
@@ -728,6 +814,14 @@
       "d3",
       "s6",
       "Ya"
+     ],
+     [
+      "e0",
+      "en"
+     ],
+     [
+      "e1b",
+      "en"
      ],
      [
       "e3",

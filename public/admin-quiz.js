@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 'use strict';
 /* Editor kuis "Bantu saya memilih kamera" di dashboard admin. Enak dipakai di HP (iPhone): kartu bertumpuk, tombol besar.
    Cuma pakai API admin yang sudah dijaga sesi + CSRF (/api/admin/quiz, /api/admin/upload). Nggak menyisipkan HTML mentah. */

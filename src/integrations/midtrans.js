@@ -1,3 +1,4 @@
+// MVC: LAYANAN LUAR — dipanggil oleh Controller; bukan Model, View, atau Controller.
 /* Pembayaran Midtrans (Sandbox atau Production): bikin transaksi (Snap) dan cek status ke server Midtrans.
    Prinsipnya: status LUNAS nggak pernah dipercaya dari browser. checkAndSetPaid() nanya langsung ke Midtrans (server ke server),
    cocokkan order_id dan nominal, baru simpan status ke database. */

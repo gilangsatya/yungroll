@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Logika rekomendasi kuis (murni, tanpa DOM, bisa dites di Node).
    Skor tiap unit: +3 kalau unit itu menghasilkan foto yang dipilih, +1 kalau mereknya sama dengan foto,
    +2 kalau sesuai merek favorit. Kalau merek favorit dipilih, unit merek lain nggak ikut direkomendasikan. */

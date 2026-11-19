@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Halaman login admin: cek sesi (GET /api/admin/session); kalau sudah login langsung ke dashboard,
    kalau belum kirim password (POST /api/admin/login). Cookie sesi dibuat server (HttpOnly), bukan oleh skrip ini. */
 'use strict';

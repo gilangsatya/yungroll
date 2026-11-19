@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- MVC: VIEW — halaman yang tampil di browser. -->
 <html lang="id">
   <head>
     <meta charset="utf-8" />
@@ -20,7 +21,17 @@
         ><button id="logout" class="logout-button" type="button">Keluar</button>
       </div>
     </header>
-    <main class="admin-shell">
+    <main class="admin-shell admin-layout">
+      <nav class="admin-side" aria-label="Menu dashboard">
+        <button type="button" class="admin-side-link" data-panel-target="kamera">Kamera dan stok</button>
+        <button type="button" class="admin-side-link" data-panel-target="pesanan">Pesanan dan receipt</button>
+        <button type="button" class="admin-side-link" data-panel-target="ulasan">Ulasan pembeli</button>
+        <button type="button" class="admin-side-link" data-panel-target="hero">Foto hero</button>
+        <button type="button" class="admin-side-link" data-panel-target="kuis">Kuis</button>
+        <button type="button" class="admin-side-link" data-panel-target="email">Uji email</button>
+      </nav>
+      <div class="admin-panels">
+      <div data-panel="kamera">
       <section class="admin-hero">
         <div class="hero-text">
           <p class="admin-kicker">OWNER WORKSPACE / INVENTORY</p>
@@ -45,6 +56,102 @@
         <div><small>SOLD (TERBIT)</small><strong id="countSold">—</strong></div>
         <div><small>ARSIP (TERJUAL)</small><strong id="countArchived">—</strong></div>
       </section>
+      <section class="admin-workspace">
+        <div class="workspace-top">
+          <div>
+            <p class="admin-kicker">01 / INVENTORY DATABASE</p>
+            <h2>Kamera &amp; stok</h2>
+          </div>
+          <button id="createProduct" class="admin-primary" type="button">+ Tambah kamera</button>
+        </div>
+        <div class="admin-toolbar">
+          <label class="search-field"
+            ><span class="sr-only">Cari produk</span
+            ><input
+              id="search"
+              type="search"
+              placeholder="Cari Canon, Sony, kode unit…"
+              autocomplete="off" /></label
+          ><label class="filter-field"
+            ><span class="sr-only">Filter status</span
+            ><select id="filter">
+              <option value="all">Semua status</option>
+              <option value="Ready">Ready</option>
+              <option value="On hold">On hold</option>
+              <option value="Sold">Sold (terbit)</option>
+              <option value="draft">Draft (belum terbit)</option>
+              <option value="archive">Arsip (terjual)</option>
+            </select></label
+          ><button id="reload" class="admin-secondary" type="button">↻ Refresh</button>
+        </div>
+        <p class="admin-note" id="adminHelp">
+          Ready = status stok. Agar kamera terlihat di landing page, aktifkan juga “Tampilkan kamera di
+          katalog publik”, lalu simpan. Kamera draft tetap tercatat dalam jumlah SEMUA UNIT.
+        </p>
+        <div class="admin-test-toolbar">
+          <button id="demoPublish" class="admin-secondary" type="button" hidden>
+            ◎ Tampilkan 1 kamera DEMO (lokal)</button
+          ><a href="/shop.html" target="_blank" rel="noopener">Lihat katalog ↗</a>
+        </div>
+        <p id="adminStatus" class="admin-status" aria-live="polite">Memuat katalog database…</p>
+        <div id="productList" class="inventory-list"></div>
+      </section>
+      </div>
+      <section class="admin-workspace" data-panel="hero" aria-labelledby="heroHeading">
+        <div class="workspace-top">
+          <div>
+            <p class="admin-kicker">05 / HERO BERANDA</p>
+            <h2 id="heroHeading">Foto carousel hero</h2>
+          </div>
+        </div>
+        <p class="admin-note">
+          Atur tepat 5 foto yang melayang bergantian di hero halaman utama. Tanpa pengaturan ini, beranda
+          memakai foto contoh acak bawaan.
+        </p>
+        <div id="heroAdmin"></div>
+      </section>
+      <section class="admin-workspace" data-panel="ulasan" aria-labelledby="reviewHeading">
+        <div class="workspace-top">
+          <div>
+            <p class="admin-kicker">06 / ULASAN PEMBELI</p>
+            <h2 id="reviewHeading">Ulasan di beranda</h2>
+          </div>
+        </div>
+        <p class="admin-note">
+          Kelola ulasan yang tampil di bagian "What buyers say" pada beranda: tambah, ubah, sembunyikan,
+          urutkan, atau hapus. Bagian itu otomatis tersembunyi bila belum ada ulasan yang tampil.
+        </p>
+        <div id="reviewAdmin"></div>
+      </section>
+      <section class="admin-workspace" data-panel="kuis" aria-labelledby="quizHeading">
+        <div class="workspace-top">
+          <div>
+            <p class="admin-kicker">04 / KUIS PEMILIHAN KAMERA</p>
+            <h2 id="quizHeading">Kuis di beranda</h2>
+          </div>
+        </div>
+        <p class="admin-note">
+          Atur foto hasil jepretan dan merek yang tampil di kuis "Bantu saya memilih kamera". Hubungkan tiap
+          foto ke unit yang menghasilkannya agar rekomendasi akurat.
+        </p>
+        <div id="quizAdmin"></div>
+      </section>
+      <section class="admin-workspace" data-panel="pesanan" aria-labelledby="ordersHeading">
+        <div class="workspace-top">
+          <div>
+            <p class="admin-kicker">03 / SANDBOX ORDERS</p>
+            <h2 id="ordersHeading">Pesanan &amp; receipt</h2>
+          </div>
+          <button id="reloadOrders" class="admin-secondary" type="button">↻ Refresh order</button>
+        </div>
+        <p class="admin-status" id="ordersStatus">Memuat pesanan Sandbox…</p>
+        <div id="ordersList" class="inventory-list"></div>
+        <p class="admin-note">
+          Status "accepted" berarti Resend menerima permintaan, <strong>bukan</strong> bukti email masuk
+          Inbox. Periksa dashboard Resend sebelum mencoba kirim ulang agar tidak menduplikasi receipt.
+        </p>
+      </section>
+      <div data-panel="email">
       <p class="admin-mail-shortcut-hint">
         PENGUJIAN EMAIL / KHUSUS ADMIN LOKAL · Kirim percobaan tanpa harus melakukan pembayaran.
       </p>
@@ -91,100 +198,7 @@
           bagikan API key. Pengiriman yang diterima Resend belum menjamin sampai ke Inbox.
         </p>
       </section>
-      <section class="admin-workspace">
-        <div class="workspace-top">
-          <div>
-            <p class="admin-kicker">01 / INVENTORY DATABASE</p>
-            <h2>Kamera &amp; stok</h2>
-          </div>
-          <button id="createProduct" class="admin-primary" type="button">+ Tambah kamera</button>
-        </div>
-        <div class="admin-toolbar">
-          <label class="search-field"
-            ><span class="sr-only">Cari produk</span
-            ><input
-              id="search"
-              type="search"
-              placeholder="Cari Canon, Sony, kode unit…"
-              autocomplete="off" /></label
-          ><label class="filter-field"
-            ><span class="sr-only">Filter status</span
-            ><select id="filter">
-              <option value="all">Semua status</option>
-              <option value="Ready">Ready</option>
-              <option value="On hold">On hold</option>
-              <option value="Sold">Sold (terbit)</option>
-              <option value="draft">Draft (belum terbit)</option>
-              <option value="archive">Arsip (terjual)</option>
-            </select></label
-          ><button id="reload" class="admin-secondary" type="button">↻ Refresh</button>
-        </div>
-        <p class="admin-note" id="adminHelp">
-          Ready = status stok. Agar kamera terlihat di landing page, aktifkan juga “Tampilkan kamera di
-          katalog publik”, lalu simpan. Kamera draft tetap tercatat dalam jumlah SEMUA UNIT.
-        </p>
-        <div class="admin-test-toolbar">
-          <button id="demoPublish" class="admin-secondary" type="button" hidden>
-            ◎ Tampilkan 1 kamera DEMO (lokal)</button
-          ><a href="/shop.html" target="_blank" rel="noopener">Lihat katalog ↗</a>
-        </div>
-        <p id="adminStatus" class="admin-status" aria-live="polite">Memuat katalog database…</p>
-        <div id="productList" class="inventory-list"></div>
-      </section>
-      <section class="admin-workspace" aria-labelledby="heroHeading">
-        <div class="workspace-top">
-          <div>
-            <p class="admin-kicker">05 / HERO BERANDA</p>
-            <h2 id="heroHeading">Foto carousel hero</h2>
-          </div>
-        </div>
-        <p class="admin-note">
-          Atur tepat 5 foto yang melayang bergantian di hero halaman utama. Tanpa pengaturan ini, beranda
-          memakai foto contoh acak bawaan.
-        </p>
-        <div id="heroAdmin"></div>
-      </section>
-      <section class="admin-workspace" aria-labelledby="reviewHeading">
-        <div class="workspace-top">
-          <div>
-            <p class="admin-kicker">06 / ULASAN PEMBELI</p>
-            <h2 id="reviewHeading">Ulasan di beranda</h2>
-          </div>
-        </div>
-        <p class="admin-note">
-          Kelola ulasan yang tampil di bagian "What buyers say" pada beranda: tambah, ubah, sembunyikan,
-          urutkan, atau hapus. Bagian itu otomatis tersembunyi bila belum ada ulasan yang tampil.
-        </p>
-        <div id="reviewAdmin"></div>
-      </section>
-      <section class="admin-workspace" aria-labelledby="quizHeading">
-        <div class="workspace-top">
-          <div>
-            <p class="admin-kicker">04 / KUIS PEMILIHAN KAMERA</p>
-            <h2 id="quizHeading">Kuis di beranda</h2>
-          </div>
-        </div>
-        <p class="admin-note">
-          Atur foto hasil jepretan dan merek yang tampil di kuis "Bantu saya memilih kamera". Hubungkan tiap
-          foto ke unit yang menghasilkannya agar rekomendasi akurat.
-        </p>
-        <div id="quizAdmin"></div>
-      </section>
-      <section class="admin-workspace" aria-labelledby="ordersHeading">
-        <div class="workspace-top">
-          <div>
-            <p class="admin-kicker">03 / SANDBOX ORDERS</p>
-            <h2 id="ordersHeading">Pesanan &amp; receipt</h2>
-          </div>
-          <button id="reloadOrders" class="admin-secondary" type="button">↻ Refresh order</button>
-        </div>
-        <p class="admin-status" id="ordersStatus">Memuat pesanan Sandbox…</p>
-        <div id="ordersList" class="inventory-list"></div>
-        <p class="admin-note">
-          Status "accepted" berarti Resend menerima permintaan, <strong>bukan</strong> bukti email masuk
-          Inbox. Periksa dashboard Resend sebelum mencoba kirim ulang agar tidak menduplikasi receipt.
-        </p>
-      </section>
+      </div>
       <aside class="admin-note">
         <strong>CATATAN / TEST MODE</strong>
         <p>
@@ -192,6 +206,7 @@
           sudah deploy. Arsip tidak menghapus riwayat produk.
         </p>
       </aside>
+      </div>
     </main>
     <dialog id="editor" class="editor-dialog" aria-labelledby="editorTitle">
       <form id="productForm" class="editor-panel">

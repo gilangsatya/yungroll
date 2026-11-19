@@ -1,3 +1,4 @@
+/* MVC: VIEW — tampilan halaman di browser. */
 /* base.css — reset minimal untuk halaman publik. Seluruh tampilan diatur style.css (dimuat sesudah file ini).
    Sejak redesign "Flash Diary", aturan lama Flash Editorial yang tidak di-scope dihapus agar tidak bocor ke tata letak HP. */
 *,

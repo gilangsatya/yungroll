@@ -1,4 +1,4 @@
-// Menggambar Activity Diagram per fitur SRS (swimlane "Aktor (...)" dan "Aplikasi") dari scripts/srs-spec.json.
+// Menggambar Activity Diagram per fitur SRS (swimlane "Aktor (...)" dan "Website") dari scripts/srs-spec.json.
 // Notasi mengikuti acuan dosen: panah UML terbuka (Association 3 draw.io), aktivitas bersudut membulat, decision berbentuk belah ketupat
 // dengan guard [Ya]/[Tidak], titik awal lingkaran hitam, titik akhir lingkaran bertitik.
 // Pakai: node scripts/gambar-activity.mjs <folder-keluaran>   (menulis activity-<kode>.svg dan .png)
@@ -90,7 +90,7 @@ function draw(f) {
   s += `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" fill="none" stroke="#000" stroke-width="2"/>`;
   s += `<line x1="1" y1="${HEAD}" x2="${W - 1}" y2="${HEAD}" stroke="#000" stroke-width="2"/><line x1="${LANE_X}" y1="1" x2="${LANE_X}" y2="${H - 1}" stroke="#000" stroke-width="2"/>`;
   s += `<text x="${LANE_X / 2}" y="${HEAD / 2 + 6}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="bold">${esc('Aktor (' + aktor + ')')}</text>`;
-  s += `<text x="${(LANE_X + W) / 2}" y="${HEAD / 2 + 6}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="bold">Aplikasi</text>`;
+  s += `<text x="${(LANE_X + W) / 2}" y="${HEAD / 2 + 6}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="bold">Website</text>`;
 
   // Panah: jalur siku sesuai aturan lajur (lihat komentar di bawah), kepala panah terbuka "V".
   const loopK = {};

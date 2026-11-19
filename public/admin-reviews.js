@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 'use strict';
 /* Pengelola ulasan pembeli di dashboard admin: tambah, ubah, sembunyikan/tampilkan, urutkan, hapus.
    Cuma pakai API admin yang dijaga sesi + CSRF (/api/admin/reviews). Teks selalu lewat textContent (nggak menyisipkan HTML). */

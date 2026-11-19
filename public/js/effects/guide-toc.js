@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Halaman panduan: daftar isi menandai bagian yang lagi dibaca. */
 import { $$ } from './core.js';
 

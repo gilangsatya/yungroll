@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Foto dan kartu masuk dari samping: kolom kiri dari kiri, kanan dari kanan, tengah naik. Sekali jalan saat terlihat. */
 import { $$, motionOk } from './core.js';
 

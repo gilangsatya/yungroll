@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="974" viewBox="0 0 1180 974" font-family="Arial, Helvetica, sans-serif">
+<rect width="1180" height="974" fill="#fff"/>
+<line x1="70" y1="114" x2="70" y2="934" stroke="#888" stroke-width="1" stroke-dasharray="5 4"/>
+<circle cx="70" cy="23" r="9" stroke="#222" stroke-width="1.5" fill="#fff"/>
+<path d="M70 32V54M56 40H84M70 54L58 72M70 54L82 72" stroke="#222" stroke-width="1.5" fill="none"/>
+<text x="70" y="92" text-anchor="middle" font-weight="bold" font-size="12">Karyawan</text>
+<text x="70" y="105" text-anchor="middle" font-size="10" fill="#666">Aktor</text>
+<line x1="260" y1="114" x2="260" y2="934" stroke="#888" stroke-width="1" stroke-dasharray="5 4"/>
+<circle cx="265" cy="42" r="15" stroke="#222" stroke-width="1.5" fill="#fff"/>
+<path d="M235 42H250M235 28V56" stroke="#222" stroke-width="1.5" fill="none"/>
+<text x="260" y="92" text-anchor="middle" font-weight="bold" font-size="12">index.blade.php</text>
+<text x="260" y="105" text-anchor="middle" font-size="10" fill="#666">Boundary</text>
+<line x1="460" y1="114" x2="460" y2="934" stroke="#888" stroke-width="1" stroke-dasharray="5 4"/>
+<circle cx="460" cy="44" r="15" stroke="#222" stroke-width="1.5" fill="#fff"/>
+<path d="M456 24L463 29L456 34" stroke="#222" stroke-width="1.5" fill="none"/>
+<text x="460" y="92" text-anchor="middle" font-weight="bold" font-size="12">StaffController</text>
+<text x="460" y="105" text-anchor="middle" font-size="10" fill="#666">Control</text>
+<line x1="690" y1="114" x2="690" y2="934" stroke="#888" stroke-width="1" stroke-dasharray="5 4"/>
+<circle cx="690" cy="42" r="15" stroke="#222" stroke-width="1.5" fill="#fff"/>
+<path d="M675 60H705" stroke="#222" stroke-width="1.5" fill="none"/>
+<text x="690" y="92" text-anchor="middle" font-weight="bold" font-size="12">Cabin</text>
+<text x="690" y="105" text-anchor="middle" font-size="10" fill="#666">Entity</text>
+<line x1="890" y1="114" x2="890" y2="934" stroke="#888" stroke-width="1" stroke-dasharray="5 4"/>
+<circle cx="890" cy="42" r="15" stroke="#222" stroke-width="1.5" fill="#fff"/>
+<path d="M875 60H905" stroke="#222" stroke-width="1.5" fill="none"/>
+<text x="890" y="92" text-anchor="middle" font-weight="bold" font-size="12">RoomStatus</text>
+<text x="890" y="105" text-anchor="middle" font-size="10" fill="#666">Entity</text>
+<line x1="1110" y1="114" x2="1110" y2="934" stroke="#888" stroke-width="1" stroke-dasharray="5 4"/>
+<rect x="1066" y="26" width="88" height="40" stroke="#222" stroke-width="1.5" fill="#fff"/>
+<text x="1110" y="92" text-anchor="middle" font-weight="bold" font-size="12">MySQL</text>
+<text x="1110" y="105" text-anchor="middle" font-size="10" fill="#666">Database</text>
+<rect x="20" y="209" width="1140" height="709" fill="none" stroke="#222" stroke-width="1.2"/>
+<path d="M20 209H56V219L50 227H20Z" fill="#ddd" stroke="#222" stroke-width="1.2"/>
+<text x="26" y="222" font-size="11" font-weight="bold">alt</text>
+<text x="64" y="222" font-size="11.5" font-style="italic">[sesi tidak valid]</text>
+<line x1="20" y1="308" x2="1160" y2="308" stroke="#222" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="28" y="323" font-size="11.5" font-style="italic">[sesi valid]</text>
+<rect x="1105" y="454" width="10" height="45" fill="#e8e8e8" stroke="#222" stroke-width="1.2"/>
+<rect x="1105" y="607" width="10" height="45" fill="#e8e8e8" stroke="#222" stroke-width="1.2"/>
+<rect x="885" y="536" width="10" height="157" fill="#e8e8e8" stroke="#222" stroke-width="1.2"/>
+<rect x="685" y="413" width="10" height="336" fill="#e8e8e8" stroke="#222" stroke-width="1.2"/>
+<rect x="455" y="357" width="10" height="463" fill="#e8e8e8" stroke="#222" stroke-width="1.2"/>
+<rect x="255" y="187" width="10" height="731" fill="#e8e8e8" stroke="#222" stroke-width="1.2"/>
+<text x="165.0" y="147" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">Memilih menu "Status</text>
+<text x="165.0" y="162" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">Kamar" (GET</text>
+<text x="165.0" y="177" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">/karyawan/status-kamar)</text>
+<line x1="70" y1="187" x2="254" y2="187" stroke="#222" stroke-width="1.3"/>
+<path d="M244 182.5L254 187L244 191.5Z" fill="#222"/>
+<text x="165.0" y="250" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">Mengarahkan ke halaman</text>
+<text x="165.0" y="265" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">login (middleware</text>
+<text x="165.0" y="280" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">auth, USULAN)</text>
+<line x1="254" y1="290" x2="70" y2="290" stroke="#222" stroke-width="1.3" stroke-dasharray="6 4"/>
+<path d="M79 286L70 290L79 294" stroke="#222" stroke-width="1.3" fill="none"/>
+<text x="360.0" y="347" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">roomStatus()</text>
+<line x1="266" y1="357" x2="454" y2="357" stroke="#222" stroke-width="1.3"/>
+<path d="M444 352.5L454 357L444 361.5Z" fill="#222"/>
+<text x="575.0" y="388" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">Cabin::with('roomStatus')-&gt;get()</text>
+<text x="575.0" y="403" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">(bawaan)</text>
+<line x1="466" y1="413" x2="684" y2="413" stroke="#222" stroke-width="1.3"/>
+<path d="M674 408.5L684 413L674 417.5Z" fill="#222"/>
+<text x="900.0" y="444" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">SELECT * FROM cabins</text>
+<line x1="696" y1="454" x2="1104" y2="454" stroke="#222" stroke-width="1.3"/>
+<path d="M1094 449.5L1104 454L1094 458.5Z" fill="#222"/>
+<text x="900.0" y="485" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">Data kabin</text>
+<line x1="1104" y1="495" x2="696" y2="495" stroke="#222" stroke-width="1.3" stroke-dasharray="6 4"/>
+<path d="M705 491L696 495L705 499" stroke="#222" stroke-width="1.3" fill="none"/>
+<text x="790.0" y="526" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">roomStatus()</text>
+<line x1="696" y1="536" x2="884" y2="536" stroke="#222" stroke-width="1.3"/>
+<path d="M874 531.5L884 536L874 540.5Z" fill="#222"/>
+<text x="1000.0" y="567" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">SELECT * FROM</text>
+<text x="1000.0" y="582" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">room_statuses WHERE</text>
+<text x="1000.0" y="597" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">cabin_id IN (...)</text>
+<line x1="896" y1="607" x2="1104" y2="607" stroke="#222" stroke-width="1.3"/>
+<path d="M1094 602.5L1104 607L1094 611.5Z" fill="#222"/>
+<text x="1000.0" y="638" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">Data status kebersihan</text>
+<line x1="1104" y1="648" x2="896" y2="648" stroke="#222" stroke-width="1.3" stroke-dasharray="6 4"/>
+<path d="M905 644L896 648L905 652" stroke="#222" stroke-width="1.3" fill="none"/>
+<text x="790.0" y="679" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">RoomStatus tiap kabin</text>
+<line x1="884" y1="689" x2="696" y2="689" stroke="#222" stroke-width="1.3" stroke-dasharray="6 4"/>
+<path d="M705 685L696 689L705 693" stroke="#222" stroke-width="1.3" fill="none"/>
+<text x="575.0" y="720" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">Koleksi Cabin beserta</text>
+<text x="575.0" y="735" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">RoomStatus</text>
+<line x1="684" y1="745" x2="466" y2="745" stroke="#222" stroke-width="1.3" stroke-dasharray="6 4"/>
+<path d="M475 741L466 745L475 749" stroke="#222" stroke-width="1.3" fill="none"/>
+<text x="360.0" y="776" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">return</text>
+<text x="360.0" y="791" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">view('karyawan.status-kebersihan.index',</text>
+<text x="360.0" y="806" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">data) (bawaan)</text>
+<line x1="454" y1="816" x2="266" y2="816" stroke="#222" stroke-width="1.3" stroke-dasharray="6 4"/>
+<path d="M275 812L266 816L275 820" stroke="#222" stroke-width="1.3" fill="none"/>
+<text x="165.0" y="847" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">Menampilkan daftar</text>
+<text x="165.0" y="862" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">kabin, status,</text>
+<text x="165.0" y="877" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">dropdown, dan tombol</text>
+<text x="165.0" y="892" text-anchor="middle" font-size="13" stroke="#fff" stroke-width="3.5" paint-order="stroke" fill="#111">Simpan</text>
+<line x1="254" y1="902" x2="70" y2="902" stroke="#222" stroke-width="1.3" stroke-dasharray="6 4"/>
+<path d="M79 898L70 902L79 906" stroke="#222" stroke-width="1.3" fill="none"/>
+<text x="30" y="952" font-size="10.5" fill="#444">Keterangan: tanpa tanda = method pada Logic Class SRS (Tabel 4.9); (bawaan) = fungsi bawaan Laravel/Eloquent; USULAN = tidak ada di Logic Class SRS dan diusulkan beserta alasannya.</text>
+</svg>

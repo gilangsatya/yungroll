@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Dashboard admin ("Backstage"): daftar kamera, editor produk (dialog), upload foto, uji email, dan pantau order.
    Alurnya: cek sesi → ambil token CSRF → semua aksi tulis kirim header x-admin-csrf ke /api/admin/* (lihat src/routes/admin.js).
    Endpoint yang dipakai: products (daftar/simpan/arsip), upload (foto ke R2), email/config dan email/test, orders (verifikasi Midtrans dan kirim ulang receipt), logout.
@@ -575,5 +576,40 @@
     } catch (e) {
       notice('Tidak dapat memuat admin: ' + e.message, true);
     }
+  })();
+  // Menu samping: dashboard menampilkan satu panel dalam satu waktu (menu di kiri seperti rancangan Figma).
+  // Pilihan panel disimpan di hash URL (#kamera, #pesanan, ...), jadi tautan lama seperti #mailTestHeading tetap membuka panel yang benar.
+  (() => {
+    const buttons = $$('[data-panel-target]'),
+      panels = $$('[data-panel]'),
+      names = buttons.map((b) => b.dataset.panelTarget);
+    if (!buttons.length) return;
+    // Tampilkan panel bernama `name`, sembunyikan yang lain, dan tandai tombol menu yang aktif.
+    function show(name, remember = true) {
+      if (!names.includes(name)) name = names[0];
+      panels.forEach((p) => {
+        p.hidden = p.dataset.panel !== name;
+      });
+      buttons.forEach((b) => {
+        const on = b.dataset.panelTarget === name;
+        b.classList.toggle('is-active', on);
+        if (on) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      });
+      if (remember) history.replaceState(null, '', '#' + name);
+    }
+    // Baca hash: nama panel langsung, atau id elemen di dalam panel (tautan lama).
+    function fromHash() {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (names.includes(id)) return show(id, false);
+      const el = id ? document.getElementById(id) : null,
+        panel = el && el.closest('[data-panel]');
+      if (!panel) return show(names[0], false);
+      show(panel.dataset.panel, false);
+      el.scrollIntoView();
+    }
+    buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.panelTarget)));
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
   })();
 })();

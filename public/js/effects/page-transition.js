@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Transisi halaman: redam AbortError waktu view transition dilewati. */
 /* ---------- Transisi halaman (@view-transition di CSS) ----------
    Browser melewati transisi kalau tab disembunyikan atau navigasi terlalu cepat; promise-nya ditangkap

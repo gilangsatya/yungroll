@@ -1,3 +1,4 @@
+// MVC: MODEL — akses data D1 dan R2.
 /* Akses data ke D1 dan R2: produk kamera, config kuis dan hero, serta ulasan.
    Katalog publik cuma baca produk yang published=1. Detail produk disimpan sebagai JSON di kolom data_json. */
 import { err, now } from '../lib/http.js';

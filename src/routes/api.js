@@ -1,3 +1,4 @@
+// MVC: CONTROLLER — rute API publik (katalog, ongkir, checkout, webhook).
 /* Rute /api/* buat pengunjung: katalog, wilayah, ongkir, checkout Midtrans, webhook, dan cek status order.
    Rute admin dioper ke routes/admin.js. Alur checkout: shipping/rates (bikin quote) → create-checkout
    (hitung total di server, kunci quote, bikin transaksi Midtrans, simpan order pending) → status/notification (verifikasi lunas). */

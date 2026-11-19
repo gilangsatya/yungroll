@@ -1,5 +1,5 @@
 // Menggambar Use Case Diagram website YUNGROLL per pengguna (Gambar 1 dan 2 SRS), mengikuti contoh dosen "use case diagram pengguna musyrif":
-// satu aktor di kiri, use case berbentuk elips, tanpa kotak sistem, dan relasi <<include>> (garis putus-putus tanpa panah) ke Login bila fitur memerlukan login.
+// satu aktor di kiri, use case berbentuk elips, tanpa kotak sistem, dan relasi <<include>> (garis putus-putus dengan kepala panah terbuka, sesuai UML) ke Login bila fitur memerlukan login.
 // Pengunjung tidak wajib login (P-009 opsional), sehingga diagramnya tanpa Login. Daftar fitur diambil dari scripts/srs-spec.json.
 // Pakai: node scripts/gambar-usecase.mjs docs/diagram   (menulis usecase-pengunjung.* dan usecase-admin.*)
 import { createRequire } from 'node:module';
@@ -57,7 +57,7 @@ function render({ actorLabel, left, right, includes, size }) {
       q = right.find((u) => u.code === b);
     const [x1, y1] = edge(p, q.x, q.y),
       [x2, y2] = edge(q, p.x, p.y);
-    line(x1, y1, x2, y2, 'stroke-dasharray="9 7"');
+    line(x1, y1, x2, y2, 'stroke-dasharray="9 7" marker-end="url(#ah)"');
     text((x1 + x2) / 2, (y1 + y2) / 2 + (p.y < q.y ? -14 : 30), '<<include>>', { size: 20 });
   });
   [...left, ...right].forEach(ell);
@@ -82,7 +82,11 @@ const diagrams = {
     });
   },
   admin: () => {
-    const left = [uc('YGR-002', 600, 130, 300, 62, 34), uc('YGR-003', 600, 330, 300, 62, 34), uc('YGR-004', 600, 530, 300, 62, 34)];
+    const left = [
+      uc('YGR-002', 600, 130, 300, 62, 34),
+      uc('YGR-003', 600, 330, 300, 62, 34),
+      uc('YGR-004', 600, 530, 300, 62, 34)
+    ];
     const right = [{ ...uc('YGR-001', 1130, 330, 150, 62, 20), lines: ['Login Admin', '(YGR-001)'] }];
     return render({
       actorLabel: { x: 130, y: 330, label: 'Admin\nYUNGROLL' },

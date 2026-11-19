@@ -1,0 +1,503 @@
+[
+ {
+  "name": "Melihat Katalog Digicam (P-001)",
+  "subs": [
+   {
+    "title": "Melihat katalog",
+    "rows": [
+     [
+      "1. Membuka halaman katalog YUNGROLL.",
+      "1. Mengambil kamera berstatus Publish dari D1."
+     ],
+     [
+      "",
+      "2. Menampilkan foto utama, merek, model/unit, harga, dan status."
+     ]
+    ],
+    "alt": "Jika tidak ada kamera yang dipublikasikan maka Aplikasi menampilkan pesan bahwa katalog belum memiliki kamera; jika data gagal dimuat maka Aplikasi menampilkan pemberitahuan kegagalan dan pilihan untuk mencoba kembali."
+   }
+  ],
+  "Aktor": "Pengunjung",
+  "Deskripsi": "Pengunjung melihat daftar kamera yang telah dipublikasikan pada katalog YUNGROLL.",
+  "Pre-condition": "Website dapat diakses dan data katalog tersedia pada backend.",
+  "Post-condition": "Daftar kamera atau pesan kondisi katalog ditampilkan."
+ },
+ {
+  "name": "Menjelajahi Katalog Digicam (P-002)",
+  "subs": [
+   {
+    "title": "Mencari dan memfilter kamera",
+    "rows": [
+     [
+      "1. Mengisi kata kunci atau memilih filter merek, warna, dan rentang harga.",
+      "1. Menerapkan pencarian dan filter."
+     ],
+     [
+      "",
+      "2. Menampilkan kamera yang sesuai."
+     ]
+    ],
+    "alt": "Jika tidak ada kamera yang sesuai maka Aplikasi menampilkan pesan bahwa kamera tidak ditemukan."
+   },
+   {
+    "title": "Mengurutkan dan mengatur ulang filter",
+    "rows": [
+     [
+      "1. Memilih urutan harga atau menekan Reset filter.",
+      "1. Mengurutkan hasil berdasarkan harga atau menghapus kata kunci dan filter."
+     ],
+     [
+      "",
+      "2. Menampilkan hasil terurut atau seluruh daftar katalog."
+     ]
+    ],
+    "alt": "Jika tidak ada kamera yang sesuai maka Aplikasi menampilkan pesan bahwa kamera tidak ditemukan."
+   }
+  ],
+  "Aktor": "Pengunjung",
+  "Deskripsi": "Pengunjung mencari kamera berdasarkan kata kunci dan menyaring katalog berdasarkan merek, warna, atau rentang harga.",
+  "Pre-condition": "Halaman katalog telah dibuka dan data kamera berhasil dimuat.",
+  "Post-condition": "Katalog menampilkan kamera yang sesuai dengan pencarian, filter, dan urutan yang aktif."
+ },
+ {
+  "name": "Melihat Detail dan Galeri Digicam (P-003)",
+  "subs": [
+   {
+    "title": "Melihat detail kamera",
+    "rows": [
+     [
+      "1. Memilih kamera dari katalog.",
+      "1. Mengambil dan menampilkan merek, model/unit, harga, deskripsi kondisi, status, dan foto kamera."
+     ]
+    ],
+    "alt": "Jika kamera tidak ditemukan atau tidak dipublikasikan maka Aplikasi menampilkan pesan unit tidak tersedia dan tautan kembali ke katalog."
+   },
+   {
+    "title": "Melihat galeri foto",
+    "rows": [
+     [
+      "1. Memilih foto kondisi atau hasil jepretan.",
+      "1. Menampilkan foto terpilih pada galeri."
+     ],
+     [
+      "",
+      "2. Menyediakan navigasi foto sebelumnya dan berikutnya."
+     ]
+    ],
+    "alt": "Jika foto tidak tersedia atau gagal dimuat maka Aplikasi menampilkan foto pengganti atau keterangan bahwa foto belum tersedia."
+   }
+  ],
+  "Aktor": "Pengunjung",
+  "Deskripsi": "Pengunjung melihat merek, model/unit, harga, deskripsi kondisi, status, dan foto suatu kamera.",
+  "Pre-condition": "Kamera dapat ditemukan melalui katalog publik.",
+  "Post-condition": "Detail kamera dan galeri foto yang tersedia ditampilkan."
+ },
+ {
+  "name": "Mengajukan Rental (P-004)",
+  "subs": [
+   {
+    "title": "Melihat informasi rental",
+    "rows": [
+     [
+      "1. Membuka menu Rental.",
+      "1. Menampilkan unit rental, harga contoh, status informasi, dan ketentuan layanan."
+     ]
+    ],
+    "alt": "Jika informasi unit belum tersedia maka Aplikasi menampilkan pemberitahuan agar Pengunjung menghubungi admin."
+   },
+   {
+    "title": "Mengajukan tanggal rental",
+    "rows": [
+     [
+      "1. Memilih unit, membaca informasi jadwal, atau memilih tanggal pada kalender pengajuan.",
+      "1. Menjelaskan bahwa ketersediaan dan biaya dikonfirmasi manual; tidak ada reservasi otomatis."
+     ],
+     [
+      "",
+      "2. Menyiapkan pengajuan sebagai pesan WhatsApp yang tidak disimpan di server."
+     ]
+    ],
+    "alt": "Jika Pengunjung membutuhkan informasi lanjutan maka Aplikasi mengarahkan ke kontak WhatsApp sesuai P-007."
+   }
+  ],
+  "Aktor": "Pengunjung",
+  "Deskripsi": "Pengunjung membaca informasi unit, harga contoh, status informasi, dan ketentuan layanan rental YUNGROLL, lalu mengajukan tanggal lewat WhatsApp.",
+  "Pre-condition": "Website dapat diakses.",
+  "Post-condition": "Informasi rental dan cara konfirmasi manual ditampilkan."
+ },
+ {
+  "name": "Melakukan Checkout Pembelian Digicam (P-005)",
+  "subs": [
+   {
+    "title": "Mengisi data checkout dan memilih ongkir",
+    "rows": [
+     [
+      "1. Memilih kamera Ready dan menekan tombol Beli unit ini.",
+      "1. Memeriksa status kamera dari D1."
+     ],
+     [
+      "2. Mengisi nama, nomor HP, email, konfirmasi email, alamat, dan mencari wilayah tujuan.",
+      "2. Menampilkan formulir checkout untuk satu unit."
+     ],
+     [
+      "3. Memilih layanan ongkir.",
+      "3. Memvalidasi data pembeli dan mengambil daftar wilayah dari Biteship."
+     ],
+     [
+      "",
+      "4. Mengambil tarif Biteship dengan berat/dimensi dari konfigurasi server."
+     ],
+     [
+      "",
+      "5. Menyimpan shipping quote selama tiga menit."
+     ]
+    ],
+    "alt": "Jika data pembeli tidak valid atau konfirmasi email berbeda maka Aplikasi menolak checkout dan menampilkan bagian data yang perlu diperbaiki; jika wilayah atau tarif Biteship gagal diperoleh maka Aplikasi menampilkan pesan kegagalan layanan dan tidak membuat order."
+   },
+   {
+    "title": "Membayar",
+    "rows": [
+     [
+      "1. Menekan tombol Bayar dengan Midtrans.",
+      "1. Memvalidasi quote dan menggunakannya satu kali, lalu menghitung total di server."
+     ],
+     [
+      "",
+      "2. Menahan unit dengan menyimpan order berstatus pending."
+     ],
+     [
+      "",
+      "3. Membuat token transaksi Midtrans dan menampilkan pembayaran."
+     ]
+    ],
+    "alt": "Jika kamera tidak lagi Ready/Publish, quote kedaluwarsa atau sudah digunakan, atau unit sedang ditahan pembeli lain maka Aplikasi menolak checkout dan meminta pembeli memilih unit atau menghitung ongkir kembali; jika Midtrans gagal membuat token maka Aplikasi menampilkan pesan kegagalan, order tidak dibuat, dan pembayaran tidak dinyatakan berhasil."
+   }
+  ],
+  "Aktor": "Pengunjung",
+  "Deskripsi": "Pengunjung memilih satu unit kamera, mengisi data checkout, memilih ongkir, dan memulai pembayaran melalui Midtrans.",
+  "Pre-condition": "Kamera berstatus Publish dan Ready serta tidak sedang ditahan pembeli lain; endpoint checkout dapat diakses dan konfigurasi pembayaran tersedia.",
+  "Post-condition": "Order tercatat berstatus menunggu pembayaran setelah token transaksi berhasil dibuat, atau pesan kegagalan ditampilkan."
+ },
+ {
+  "name": "Memeriksa Status Pembayaran dan Receipt (P-006)",
+  "subs": [
+   {
+    "title": "Memeriksa status pembayaran dan receipt",
+    "rows": [
+     [
+      "1. Menekan tombol Periksa status pembayaran setelah transaksi dibuat.",
+      "1. Mengambil status dan nominal transaksi dari Midtrans."
+     ],
+     [
+      "",
+      "2. Jika lunas, memperbarui order dan mengubah status unit menjadi Sold."
+     ],
+     [
+      "",
+      "3. Mengirim receipt melalui Resend."
+     ],
+     [
+      "",
+      "4. Menampilkan status pembayaran dan status receipt secara terpisah."
+     ]
+    ],
+    "alt": "Jika status pembayaran belum lunas maka Aplikasi tidak mengirim receipt dan menampilkan status dari Midtrans; jika Resend gagal atau konfigurasi email belum siap maka Aplikasi mencatat status failed atau not_sent beserta pesan tindak lanjut; jika receipt untuk email yang sama sudah accepted maka Aplikasi mencegah pengiriman duplikat (accepted bukan bukti email masuk Inbox)."
+   }
+  ],
+  "Aktor": "Pengunjung",
+  "Deskripsi": "Pengunjung memeriksa status pembayaran dan status receipt setelah checkout.",
+  "Pre-condition": "Order checkout telah dibuat melalui P-005.",
+  "Post-condition": "Status pembayaran dan status receipt diperbarui serta ditampilkan secara terpisah."
+ },
+ {
+  "name": "Menghubungi YUNGROLL melalui WhatsApp (P-007)",
+  "subs": [
+   {
+    "title": "Menghubungi YUNGROLL melalui WhatsApp",
+    "rows": [
+     [
+      "1. Menekan tautan WhatsApp pada website atau receipt.",
+      "1. Menyiapkan tautan wa.me dengan pesan awal sesuai kamera atau Order ID jika tersedia."
+     ],
+     [
+      "2. Mengarahkan Pengunjung ke aplikasi WhatsApp.",
+      "2. Melanjutkan percakapan di aplikasi WhatsApp."
+     ]
+    ],
+    "alt": "Jika tautan WhatsApp tidak dapat dibuka pada perangkat maka Pengunjung dapat mencoba melalui browser atau perangkat lain yang mendukung WhatsApp; jika Pengunjung hanya membuka tautan tanpa mengirim pesan maka website tidak mengirim pesan otomatis, tidak membuat order, dan tidak mengubah status pembayaran."
+   }
+  ],
+  "Aktor": "Pengunjung",
+  "Deskripsi": "Pengunjung membuka percakapan WhatsApp untuk bertanya tentang kamera atau pesanan melalui tautan wa.me.",
+  "Pre-condition": "Tautan WhatsApp YUNGROLL tersedia pada halaman Rental atau pada receipt.",
+  "Post-condition": "WhatsApp terbuka dengan pesan awal yang disiapkan; pesan terkirim hanya setelah Pengunjung menekan Kirim."
+ },
+ {
+  "name": "Membaca Panduan Kamera (P-008)",
+  "subs": [
+   {
+    "title": "Membuka panduan",
+    "rows": [
+     [
+      "1. Membuka halaman Guide dari menu.",
+      "1. Menampilkan panduan kamera dan daftar isi."
+     ]
+    ],
+    "alt": "Jika halaman Guide gagal dimuat maka Aplikasi menampilkan pemberitahuan kegagalan dan pilihan untuk mencoba kembali."
+   },
+   {
+    "title": "Memilih bagian panduan",
+    "rows": [
+     [
+      "1. Memilih bagian pada daftar isi.",
+      "1. Menggulir ke bagian yang dipilih."
+     ],
+     [
+      "",
+      "2. Menandai bagian pada daftar isi."
+     ]
+    ],
+    "alt": "Jika Pengunjung membuka tautan langsung ke satu bagian maka Aplikasi menampilkan halaman Guide pada bagian tersebut dan menandai daftar isi."
+   }
+  ],
+  "Aktor": "Pengunjung",
+  "Deskripsi": "Pengunjung membaca panduan singkat penggunaan kamera pada halaman Guide.",
+  "Pre-condition": "Website dapat diakses.",
+  "Post-condition": "Panduan dan daftar isi ditampilkan; bagian yang dipilih terlihat."
+ },
+ {
+  "name": "Masuk dengan Google (Opsional) (P-009)",
+  "subs": [
+   {
+    "title": "Masuk dengan Google",
+    "rows": [
+     [
+      "1. Menekan ikon Masuk dengan Google pada navigasi.",
+      "1. Mengarahkan Pengunjung ke halaman login Google."
+     ],
+     [
+      "2. Memilih akun Google dan memberi izin.",
+      "2. Memverifikasi hasil login, membuat atau memperbarui akun Pengunjung, dan membuat sesi."
+     ],
+     [
+      "",
+      "3. Mengembalikan Pengunjung ke halaman semula dengan nama akun pada navigasi."
+     ]
+    ],
+    "alt": "Jika login dibatalkan atau gagal maka Aplikasi menampilkan pesan bahwa login gagal dan Pengunjung tetap dapat berbelanja tanpa login."
+   },
+   {
+    "title": "Melihat My orders",
+    "rows": [
+     [
+      "1. Menekan nama akun pada navigasi.",
+      "1. Menampilkan halaman My orders berisi daftar pesanan milik akun."
+     ]
+    ],
+    "alt": "Jika Pengunjung belum masuk maka Aplikasi menampilkan ajakan masuk dengan Google."
+   },
+   {
+    "title": "Keluar atau menghapus akun",
+    "rows": [
+     [
+      "1. Menekan Keluar atau Hapus akun.",
+      "1. Mengakhiri sesi; pada hapus akun, data akun dihapus sedangkan pesanan tetap tersimpan sebagai catatan transaksi."
+     ]
+    ],
+    "alt": "Jika sesi sudah berakhir maka Aplikasi menampilkan halaman My orders dalam keadaan belum masuk."
+   }
+  ],
+  "Aktor": "Pengunjung",
+  "Deskripsi": "Pengunjung dapat masuk dengan akun Google secara opsional untuk melihat riwayat pesanan; checkout tetap dapat dilakukan tanpa login.",
+  "Pre-condition": "Login Google sudah dikonfigurasi pada server.",
+  "Post-condition": "Pengunjung berstatus masuk dan dapat melihat daftar pesanannya; bila login gagal, Pengunjung tetap dapat berbelanja tanpa login."
+ },
+ {
+  "name": "Login Admin (YGR-001)",
+  "subs": [
+   {
+    "title": "Login",
+    "rows": [
+     [
+      "1. Membuka halaman login admin.",
+      "1. Menampilkan formulir login admin."
+     ],
+     [
+      "2. Mengisi password dan menekan tombol Masuk ke dashboard.",
+      "2. Memvalidasi password dan batas percobaan."
+     ],
+     [
+      "",
+      "3. Jika valid, membuat sesi dan token CSRF, lalu menampilkan dashboard."
+     ]
+    ],
+    "alt": "Jika password tidak valid maka Aplikasi menampilkan pesan penolakan dan tidak membuka dashboard; jika batas percobaan login tercapai maka Aplikasi menolak sementara dan meminta admin mencoba kembali setelah jeda; jika sesi kedaluwarsa maka Aplikasi menolak akses endpoint admin dan meminta admin login kembali."
+   },
+   {
+    "title": "Keluar",
+    "rows": [
+     [
+      "1. Memilih Keluar setelah selesai menggunakan dashboard.",
+      "1. Mengakhiri sesi admin."
+     ]
+    ],
+    "alt": "Jika sesi sudah kedaluwarsa maka Aplikasi meminta admin login kembali."
+   }
+  ],
+  "Aktor": "Admin YUNGROLL",
+  "Deskripsi": "Admin YUNGROLL masuk ke dashboard untuk mengelola katalog serta memantau pesanan dan receipt.",
+  "Pre-condition": "Admin YUNGROLL membuka halaman login dan memiliki password yang sah.",
+  "Post-condition": "Sesi admin aktif dan dashboard dapat diakses, atau akses ditolak."
+ },
+ {
+  "name": "Mengelola Katalog dan Stok Kamera (YGR-002)",
+  "subs": [
+   {
+    "title": "Tambah kamera",
+    "rows": [
+     [
+      "1. Membuka bagian Kamera & stok.",
+      "1. Menampilkan daftar kamera termasuk Draft, Publish, dan status ketersediaannya."
+     ],
+     [
+      "2. Memilih Tambah kamera.",
+      "2. Menampilkan formulir merek, model/unit, harga jual IDR, status, deskripsi kondisi, dan unggah foto."
+     ],
+     [
+      "3. Mengisi data, memilih foto, memeriksa pratinjau, lalu menekan Simpan ke database.",
+      "3. Memvalidasi data dan file."
+     ],
+     [
+      "",
+      "4. Mengunggah foto ke R2."
+     ],
+     [
+      "",
+      "5. Menyimpan data kamera ke D1."
+     ]
+    ],
+    "alt": "Jika format foto tidak didukung, ukuran melebihi 4 MiB, isi file tidak sesuai format, atau jumlah foto melebihi batas (empat foto kondisi dan enam hasil jepretan) maka Aplikasi menolak dan menampilkan pesan validasi; jika penyimpanan D1 atau unggah R2 gagal maka Aplikasi menampilkan pesan kegagalan dan tidak menyatakan perubahan berhasil."
+   },
+   {
+    "title": "Ubah kamera",
+    "rows": [
+     [
+      "1. Memilih Edit pada salah satu unit.",
+      "1. Menampilkan formulir berisi data kamera yang dipilih."
+     ],
+     [
+      "2. Mengubah data, foto, atau status publikasi, lalu menekan Simpan ke database.",
+      "2. Memvalidasi data dan file, mengunggah foto ke R2, lalu memperbarui data kamera di D1."
+     ],
+     [
+      "",
+      "3. Menampilkan umpan balik perubahan."
+     ]
+    ],
+    "alt": "Jika validasi, unggahan, atau penyimpanan gagal maka Aplikasi menampilkan pesan dan tidak menyatakan perubahan berhasil."
+   },
+   {
+    "title": "Arsipkan kamera",
+    "rows": [
+     [
+      "1. Memilih Edit, mematikan centang Tampilkan kamera di katalog publik, lalu menekan Simpan ke database.",
+      "1. Menonaktifkan publikasi (published = 0) sehingga kamera berstatus Draft dan tidak tampil di katalog, tanpa menghapus record kamera."
+     ],
+     [
+      "",
+      "2. Menampilkan umpan balik pengarsipan."
+     ]
+    ],
+    "alt": "Jika penyimpanan gagal maka Aplikasi menampilkan pesan kegagalan dan status publikasi tidak berubah."
+   }
+  ],
+  "Aktor": "Admin YUNGROLL",
+  "Deskripsi": "Admin YUNGROLL menambah, mengubah, mengarsipkan, dan memublikasikan kamera serta mengelola foto, harga, deskripsi kondisi, dan status unit.",
+  "Pre-condition": "Admin YUNGROLL telah login melalui YGR-001 dan sesi masih valid.",
+  "Post-condition": "Data kamera valid tersimpan di D1, file foto tersimpan di R2, dan status publikasi diperbarui."
+ },
+ {
+  "name": "Memantau Pesanan dan Receipt (YGR-003)",
+  "subs": [
+   {
+    "title": "Memantau pesanan",
+    "rows": [
+     [
+      "1. Membuka daftar Pesanan & receipt pada dashboard.",
+      "1. Menampilkan status pembayaran, status receipt, dan pesan hasil pengiriman email."
+     ]
+    ],
+    "alt": "Jika sesi kedaluwarsa maka Aplikasi menolak akses dan meminta admin login kembali."
+   },
+   {
+    "title": "Verifikasi pembayaran",
+    "rows": [
+     [
+      "1. Menekan Verifikasi Midtrans & cek receipt pada pesanan.",
+      "1. Memeriksa status order ke Midtrans."
+     ],
+     [
+      "",
+      "2. Jika lunas, memperbarui order, mengubah status unit menjadi Sold, dan memproses receipt."
+     ]
+    ],
+    "alt": "Jika status pembayaran belum lunas atau belum terverifikasi maka Aplikasi tidak mengirim receipt dan menampilkan status dari Midtrans."
+   },
+   {
+    "title": "Kirim ulang receipt",
+    "rows": [
+     [
+      "1. Memperbaiki email penerima atau meminta kirim ulang receipt.",
+      "1. Memvalidasi sesi admin dan status paid."
+     ],
+     [
+      "",
+      "2. Memanggil Resend kembali."
+     ],
+     [
+      "",
+      "3. Menampilkan status receipt terbaru."
+     ]
+    ],
+    "alt": "Jika Resend gagal atau konfigurasi email belum siap maka Aplikasi mencatat status failed atau not_sent beserta pesan tindak lanjut; jika receipt untuk email yang sama sudah accepted maka Aplikasi mencegah pengiriman duplikat (accepted bukan bukti email masuk Inbox)."
+   }
+  ],
+  "Aktor": "Admin YUNGROLL",
+  "Deskripsi": "Admin YUNGROLL memantau status pesanan dan receipt, memperbaiki email penerima, dan meminta pengiriman ulang receipt untuk order lunas terverifikasi.",
+  "Pre-condition": "Admin YUNGROLL telah login melalui YGR-001 dan sesi masih valid.",
+  "Post-condition": "Status receipt diperbarui dan ditampilkan terpisah dari status pembayaran."
+ },
+ {
+  "name": "Mengelola Ulasan Pembeli (YGR-004)",
+  "subs": [
+   {
+    "title": "Menambah atau mengubah ulasan",
+    "rows": [
+     [
+      "1. Mengisi username pembeli, bintang, unit (opsional), dan isi ulasan, lalu menekan Simpan ulasan.",
+      "1. Memvalidasi data ulasan."
+     ],
+     [
+      "",
+      "2. Menyimpan ulasan ke D1 dan menampilkan daftar terbaru."
+     ]
+    ],
+    "alt": "Jika data tidak valid maka Aplikasi menampilkan pesan kesalahan dan ulasan tidak disimpan."
+   },
+   {
+    "title": "Mengatur ulasan",
+    "rows": [
+     [
+      "1. Menekan Sembunyikan atau Tampilkan, tombol urutan, atau Hapus.",
+      "1. Memperbarui status tampil, urutan, atau menghapus ulasan di D1."
+     ]
+    ],
+    "alt": "Jika ulasan tidak ditemukan maka Aplikasi menampilkan pesan tidak ditemukan."
+   }
+  ],
+  "Aktor": "Admin YUNGROLL",
+  "Deskripsi": "Admin YUNGROLL menambah, mengubah, menyembunyikan, mengurutkan, dan menghapus ulasan pembeli yang ditampilkan di Beranda.",
+  "Pre-condition": "Admin YUNGROLL telah login melalui YGR-001 dan sesi masih valid.",
+  "Post-condition": "Ulasan tersimpan di D1 dan ulasan yang berstatus tampil muncul pada Beranda."
+ }
+]

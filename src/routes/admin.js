@@ -1,3 +1,4 @@
+// MVC: CONTROLLER — rute API admin (login, produk, kuis, hero, ulasan, pesanan).
 /* Rute /api/admin/*: login, produk, upload foto, kuis, email uji, dan pantau order.
    Urutannya penting: rute 'session' dan 'login' boleh tanpa sesi; SETELAH baris requireAdmin semua rute wajib sesi
    (dan CSRF untuk metode selain GET). Tes keamanan memeriksa urutan ini. */

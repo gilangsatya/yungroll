@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Galeri beranda: tiga foto (tengah besar, dua samping kecil dan pudar) berputar otomatis tiap 2 detik.
    Nggak ada panah/titik. Bisa dijeda lewat tombol Jeda, hover, saat di luar layar, atau tab disembunyikan; reduced motion: diam. */
 import { $, motionOk } from './core.js';

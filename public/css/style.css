@@ -1,3 +1,4 @@
+/* MVC: VIEW — tampilan halaman di browser. */
 /* yungroll — desain "Flash Diary" (branch redesign-claude). Mobile-first: aturan dasar untuk HP, lalu @media (min-width) untuk layar lebih lebar.
    Motif: titik REC oranye dan label mono ala cap tanggal digicam, judul serif besar, foto produk di panggung abu-abu.
    Semua aturan dibatasi body.v3. Tanpa gradasi warna, efek kabur, atau bayangan. Gerak hanya transform/translate/opacity. */
@@ -3689,37 +3690,43 @@ html.v3-menu-open {
     opacity: 1;
   }
 }
-/* Popup "pembayaran berhasil" (checkout): lapisan penuh, kartu putih, tombol oranye solid tanpa bayangan. */
-.paid-popup {
+/* Toast "kamera berhasil dipesan" (checkout): tengah-bawah layar, gelap solid tanpa bayangan, tautan oranye. */
+.paid-toast {
   position: fixed;
-  inset: 0;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  left: 50%;
   z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.55);
-  padding: 16px;
-}
-.paid-popup-card {
-  background: #fff;
-  color: #111;
-  max-width: 420px;
-  width: 100%;
-  padding: 28px;
-  border-radius: 12px;
+  display: grid;
+  gap: 4px;
+  width: min(440px, calc(100% - 32px));
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #141414;
+  color: #f4f2ec;
   text-align: center;
+  font: 500 14px/1.45 var(--font, Inter, sans-serif);
+  opacity: 0;
+  transform: translate(-50%, 16px);
+  transition:
+    opacity 250ms ease,
+    transform 250ms ease;
 }
-.paid-popup-card h2 {
-  margin: 0 0 8px;
+.paid-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
-.paid-popup-btn {
-  display: inline-block;
-  margin-top: 16px;
-  padding: 10px 18px;
+.paid-toast strong {
+  font-size: 16px;
+}
+.paid-toast-link {
+  justify-self: center;
+  margin-top: 8px;
+  padding: 8px 18px;
   border-radius: 999px;
   background: #c2410c;
   color: #fff;
   text-decoration: none;
+  font-weight: 600;
 }
 /* Halaman rental: split dua kolom di bawah hero (kiri katalog+harga sewa, kanan kalender+form), dan strip foto hasil jepretan referensi pada kartu rental. */
 .rent-split {
@@ -4100,4 +4107,39 @@ html.v3-menu-open {
 /* Tombol rekomendasi di baris filter Shop. */
 .v3 .shop-reco {
   min-height: 48px;
+}
+
+/* ===== Perapian layout katalog (UX): filter lebih ringkas di HP ===== */
+@media (max-width: 639.98px) {
+  .v3 .shop-controls {
+    gap: 6px 8px;
+    margin-bottom: 16px;
+  }
+  .v3 .shop-controls .filter-pills {
+    padding-block: 2px;
+  }
+  .v3 .shop-controls .shop-reco {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-height: 44px;
+    padding-inline: 20px;
+    font-size: 14px;
+  }
+  .v3 .catalog-count {
+    padding-bottom: 12px;
+  }
+}
+
+/* ===== Filter beranda satu baris: pencarian lebih ramping dan pilihan Urutkan sejajar di kanan ===== */
+@media (min-width: 960px) {
+  .v3 .home-filters:not(.shop-controls) {
+    align-items: center;
+  }
+  .v3 .home-filters:not(.shop-controls) > .home-search {
+    flex: 0 1 240px;
+    min-width: 200px;
+  }
+  .v3 .home-filters:not(.shop-controls) .home-sort select {
+    width: 176px;
+  }
 }

@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Detail kamera: bar beli yang nempel dan daftar unit lain. */
 import { root, $ } from './core.js';
 

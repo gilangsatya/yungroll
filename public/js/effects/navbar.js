@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Navbar mengecil waktu scroll dan menu HP layar penuh. */
 import { root, $$, $, schedule } from './core.js';
 

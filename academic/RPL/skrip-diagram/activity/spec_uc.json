@@ -1,0 +1,2188 @@
+{
+ "features": [
+  {
+   "code": "P-001",
+   "name": "Melihat Katalog Digicam (P-001)",
+   "actor": "Pengunjung",
+   "activity": {
+    "nodes": [
+     [
+      "a1",
+      "A",
+      "Membuka halaman katalog YUNGROLL",
+      "new"
+     ],
+     [
+      "s2",
+      "S",
+      "Mengambil kamera berstatus Publish dari D1",
+      "same"
+     ],
+     [
+      "d4",
+      "S",
+      "Data berhasil dimuat?",
+      "new",
+      "dec"
+     ],
+     [
+      "e5",
+      "T",
+      "Menampilkan pemberitahuan kegagalan dan pilihan untuk mencoba kembali",
+      "same"
+     ],
+     [
+      "d6",
+      "S",
+      "Ada kamera yang dipublikasikan?",
+      "new",
+      "dec"
+     ],
+     [
+      "e7",
+      "T",
+      "Menampilkan pesan bahwa katalog belum memiliki kamera",
+      "same"
+     ],
+     [
+      "s3",
+      "S",
+      "Menampilkan foto utama, merek, model/unit, harga, dan status",
+      "new"
+     ]
+    ],
+    "edges": [
+     [
+      "st",
+      "a1"
+     ],
+     [
+      "a1",
+      "s2"
+     ],
+     [
+      "s2",
+      "d4"
+     ],
+     [
+      "d4",
+      "e5",
+      "Tidak"
+     ],
+     [
+      "e5",
+      "en"
+     ],
+     [
+      "d4",
+      "d6",
+      "Ya"
+     ],
+     [
+      "d6",
+      "e7",
+      "Tidak"
+     ],
+     [
+      "e7",
+      "en"
+     ],
+     [
+      "d6",
+      "s3",
+      "Ya"
+     ],
+     [
+      "s3",
+      "en"
+     ]
+    ],
+    "endcol": "S"
+   }
+  },
+  {
+   "code": "P-002",
+   "name": "Menjelajahi Katalog Digicam (P-002)",
+   "actor": "Pengunjung",
+   "activity": {
+    "nodes": [
+     [
+      "a1",
+      "A",
+      "Mengisi kata kunci atau memilih filter merek, warna, dan rentang harga",
+      "new"
+     ],
+     [
+      "s2",
+      "S",
+      "Menerapkan pencarian dan filter",
+      "same"
+     ],
+     [
+      "d4",
+      "S",
+      "Ada kamera yang sesuai?",
+      "new",
+      "dec"
+     ],
+     [
+      "e5",
+      "T",
+      "Menampilkan pesan bahwa kamera tidak ditemukan",
+      "same"
+     ],
+     [
+      "s3",
+      "S",
+      "Menampilkan kamera yang sesuai",
+      "new"
+     ],
+     [
+      "a6",
+      "A",
+      "Memilih urutan harga atau menekan Reset filter",
+      "new"
+     ],
+     [
+      "s7",
+      "S",
+      "Mengurutkan hasil berdasarkan harga atau menghapus kata kunci dan filter",
+      "same"
+     ],
+     [
+      "d9",
+      "S",
+      "Ada kamera yang sesuai?",
+      "new",
+      "dec"
+     ],
+     [
+      "e10",
+      "T",
+      "Menampilkan pesan bahwa kamera tidak ditemukan",
+      "same"
+     ],
+     [
+      "s8",
+      "S",
+      "Menampilkan hasil terurut atau seluruh daftar katalog",
+      "new"
+     ]
+    ],
+    "edges": [
+     [
+      "st",
+      "a1"
+     ],
+     [
+      "a1",
+      "s2"
+     ],
+     [
+      "s2",
+      "d4"
+     ],
+     [
+      "d4",
+      "e5",
+      "Tidak"
+     ],
+     [
+      "e5",
+      "en"
+     ],
+     [
+      "d4",
+      "s3",
+      "Ya"
+     ],
+     [
+      "s3",
+      "a6"
+     ],
+     [
+      "a6",
+      "s7"
+     ],
+     [
+      "s7",
+      "d9"
+     ],
+     [
+      "d9",
+      "e10",
+      "Tidak"
+     ],
+     [
+      "e10",
+      "en"
+     ],
+     [
+      "d9",
+      "s8",
+      "Ya"
+     ],
+     [
+      "s8",
+      "en"
+     ]
+    ],
+    "endcol": "S"
+   }
+  },
+  {
+   "code": "P-003",
+   "name": "Melihat Detail dan Galeri Digicam (P-003)",
+   "actor": "Pengunjung",
+   "activity": {
+    "nodes": [
+     [
+      "a1",
+      "A",
+      "Memilih kamera dari katalog",
+      "new"
+     ],
+     [
+      "s2",
+      "S",
+      "Mengambil dan menampilkan merek, model/unit, harga, deskripsi kondisi, status, dan foto kamera",
+      "same"
+     ],
+     [
+      "d3",
+      "S",
+      "Kamera ditemukan dan dipublikasikan?",
+      "new",
+      "dec"
+     ],
+     [
+      "e4",
+      "T",
+      "Menampilkan pesan unit tidak tersedia dan tautan kembali ke katalog",
+      "same"
+     ],
+     [
+      "a5",
+      "A",
+      "Memilih foto kondisi atau hasil jepretan",
+      "new"
+     ],
+     [
+      "s6",
+      "S",
+      "Menampilkan foto terpilih pada galeri",
+      "same"
+     ],
+     [
+      "d8",
+      "S",
+      "Foto tersedia dan berhasil dimuat?",
+      "new",
+      "dec"
+     ],
+     [
+      "e9",
+      "T",
+      "Menampilkan foto pengganti atau keterangan bahwa foto belum tersedia",
+      "same"
+     ],
+     [
+      "s7",
+      "S",
+      "Menyediakan navigasi foto sebelumnya dan berikutnya",
+      "new"
+     ]
+    ],
+    "edges": [
+     [
+      "st",
+      "a1"
+     ],
+     [
+      "a1",
+      "s2"
+     ],
+     [
+      "s2",
+      "d3"
+     ],
+     [
+      "d3",
+      "e4",
+      "Tidak"
+     ],
+     [
+      "e4",
+      "en"
+     ],
+     [
+      "d3",
+      "a5",
+      "Ya"
+     ],
+     [
+      "a5",
+      "s6"
+     ],
+     [
+      "s6",
+      "d8"
+     ],
+     [
+      "d8",
+      "e9",
+      "Tidak"
+     ],
+     [
+      "e9",
+      "en"
+     ],
+     [
+      "d8",
+      "s7",
+      "Ya"
+     ],
+     [
+      "s7",
+      "en"
+     ]
+    ],
+    "endcol": "S"
+   }
+  },
+  {
+   "code": "P-004",
+   "name": "Mengajukan Rental (P-004)",
+   "actor": "Pengunjung",
+   "activity": {
+    "nodes": [
+     [
+      "a1",
+      "A",
+      "Membuka menu Rental",
+      "new"
+     ],
+     [
+      "s2",
+      "S",
+      "Menampilkan unit rental, harga contoh, status informasi, dan ketentuan layanan",
+      "same"
+     ],
+     [
+      "d3",
+      "S",
+      "Informasi unit sudah tersedia?",
+      "new",
+      "dec"
+     ],
+     [
+      "e4",
+      "T",
+      "Menampilkan pemberitahuan agar Pengunjung menghubungi admin",
+      "same"
+     ],
+     [
+      "a5",
+      "A",
+      "Memilih unit, membaca informasi jadwal, atau memilih tanggal pada kalender pengajuan",
+      "new"
+     ],
+     [
+      "s6",
+      "S",
+      "Menjelaskan bahwa ketersediaan dan biaya dikonfirmasi manual; tidak ada reservasi otomatis",
+      "same"
+     ],
+     [
+      "d8",
+      "S",
+      "Pengunjung membutuhkan informasi lanjutan?",
+      "new",
+      "dec"
+     ],
+     [
+      "e9",
+      "T",
+      "Mengarahkan ke kontak WhatsApp sesuai P-007",
+      "same"
+     ],
+     [
+      "s7",
+      "S",
+      "Menyiapkan pengajuan sebagai pesan WhatsApp yang tidak disimpan di server",
+      "new"
+     ]
+    ],
+    "edges": [
+     [
+      "st",
+      "a1"
+     ],
+     [
+      "a1",
+      "s2"
+     ],
+     [
+      "s2",
+      "d3"
+     ],
+     [
+      "d3",
+      "e4",
+      "Tidak"
+     ],
+     [
+      "e4",
+      "en"
+     ],
+     [
+      "d3",
+      "a5",
+      "Ya"
+     ],
+     [
+      "a5",
+      "s6"
+     ],
+     [
+      "s6",
+      "d8"
+     ],
+     [
+      "d8",
+      "e9",
+      "Ya"
+     ],
+     [
+      "e9",
+      "en"
+     ],
+     [
+      "d8",
+      "s7",
+      "Tidak"
+     ],
+     [
+      "s7",
+      "en"
+     ]
+    ],
+    "endcol": "S"
+   }
+  },
+  {
+   "code": "P-005",
+   "name": "Melakukan Checkout Pembelian Digicam (P-005)",
+   "actor": "Pengunjung",
+   "activity": {
+    "nodes": [
+     [
+      "a1",
+      "A",
+      "Memilih kamera Ready dan menekan tombol Beli unit ini",
+      "new"
+     ],
+     [
+      "s2",
+      "S",
+      "Memeriksa status kamera dari D1",
+      "same"
+     ],
+     [
+      "a3",
+      "A",
+      "Mengisi nama, nomor HP, email, konfirmasi email, alamat, dan mencari wilayah tujuan",
+      "new"
+     ],
+     [
+      "s4",
+      "S",
+      "Menampilkan formulir checkout untuk satu unit",
+      "same"
+     ],
+     [
+      "a5",
+      "A",
+      "Memilih layanan ongkir",
+      "new"
+     ],
+     [
+      "s6",
+      "S",
+      "Memvalidasi data pembeli dan mengambil daftar wilayah dari Biteship",
+      "same"
+     ],
+     [
+      "d9",
+      "S",
+      "Data pembeli valid dan konfirmasi email sama?",
+      "new",
+      "dec"
+     ],
+     [
+      "e10",
+      "T",
+      "Menolak checkout dan menampilkan bagian data yang perlu diperbaiki",
+      "same"
+     ],
+     [
+      "s7",
+      "S",
+      "Mengambil tarif Biteship dengan berat/dimensi dari konfigurasi server",
+      "new"
+     ],
+     [
+      "s8",
+      "S",
+      "Menyimpan shipping quote selama tiga menit",
+      "new"
+     ],
+     [
+      "d11",
+      "S",
+      "Wilayah dan tarif Biteship berhasil diperoleh?",
+      "new",
+      "dec"
+     ],
+     [
+      "e12",
+      "T",
+      "Menampilkan pesan kegagalan layanan dan tidak membuat order",
+      "same"
+     ],
+     [
+      "a13",
+      "A",
+      "Menekan tombol Bayar dengan Midtrans",
+      "new"
+     ],
+     [
+      "s14",
+      "S",
+      "Memvalidasi quote dan menggunakannya satu kali, lalu menghitung total di server",
+      "same"
+     ],
+     [
+      "d17",
+      "S",
+      "Unit tersedia dan tarif ongkir masih berlaku?",
+      "new",
+      "dec"
+     ],
+     [
+      "e18",
+      "T",
+      "Menolak checkout dan meminta pembeli memilih unit atau menghitung ongkir kembali",
+      "same"
+     ],
+     [
+      "s15",
+      "S",
+      "Menahan unit dengan menyimpan order berstatus pending",
+      "new"
+     ],
+     [
+      "s16",
+      "S",
+      "Membuat token transaksi Midtrans dan menampilkan pembayaran",
+      "new"
+     ],
+     [
+      "d19",
+      "S",
+      "Token transaksi Midtrans berhasil dibuat?",
+      "new",
+      "dec"
+     ],
+     [
+      "e20",
+      "T",
+      "Menampilkan pesan kegagalan, order ditandai gagal, dan pembayaran tidak dinyatakan berhasil",
+      "same"
+     ]
+    ],
+    "edges": [
+     [
+      "st",
+      "a1"
+     ],
+     [
+      "a1",
+      "s2"
+     ],
+     [
+      "s2",
+      "a3"
+     ],
+     [
+      "a3",
+      "s4"
+     ],
+     [
+      "s4",
+      "a5"
+     ],
+     [
+      "a5",
+      "s6"
+     ],
+     [
+      "s6",
+      "d9"
+     ],
+     [
+      "d9",
+      "e10",
+      "Tidak"
+     ],
+     [
+      "e10",
+      "s4"
+     ],
+     [
+      "d9",
+      "s7",
+      "Ya"
+     ],
+     [
+      "s7",
+      "s8"
+     ],
+     [
+      "s8",
+      "d11"
+     ],
+     [
+      "d11",
+      "e12",
+      "Tidak"
+     ],
+     [
+      "e12",
+      "s4"
+     ],
+     [
+      "d11",
+      "a13",
+      "Ya"
+     ],
+     [
+      "a13",
+      "s14"
+     ],
+     [
+      "s14",
+      "d17"
+     ],
+     [
+      "d17",
+      "e18",
+      "Tidak"
+     ],
+     [
+      "e18",
+      "en"
+     ],
+     [
+      "d17",
+      "s15",
+      "Ya"
+     ],
+     [
+      "s15",
+      "s16"
+     ],
+     [
+      "s16",
+      "d19"
+     ],
+     [
+      "d19",
+      "e20",
+      "Tidak"
+     ],
+     [
+      "e20",
+      "en"
+     ],
+     [
+      "d19",
+      "en",
+      "Ya"
+     ]
+    ],
+    "endcol": "S"
+   }
+  },
+  {
+   "code": "P-006",
+   "name": "Memeriksa Status Pembayaran dan Receipt (P-006)",
+   "actor": "Pengunjung",
+   "activity": {
+    "nodes": [
+     [
+      "a1",
+      "A",
+      "Menekan tombol Periksa status pembayaran setelah transaksi dibuat",
+      "new"
+     ],
+     [
+      "s2",
+      "S",
+      "Mengambil status dan nominal transaksi dari Midtrans",
+      "same"
+     ],
+     [
+      "d6",
+      "S",
+      "Status pembayaran sudah lunas?",
+      "new",
+      "dec"
+     ],
+     [
+      "e7",
+      "T",
+      "Tidak mengirim receipt dan menampilkan status dari Midtrans",
+      "same"
+     ],
+     [
+      "s3",
+      "S",
+      "Memperbarui order dan mengubah status unit menjadi Sold",
+      "new"
+     ],
+     [
+      "d10",
+      "S",
+      "Receipt belum pernah accepted untuk email yang sama?",
+      "new",
+      "dec"
+     ],
+     [
+      "e11",
+      "T",
+      "Mencegah pengiriman duplikat (accepted bukan bukti email masuk Inbox)",
+      "same"
+     ],
+     [
+      "s4",
+      "S",
+      "Mengirim receipt melalui Resend",
+      "new"
+     ],
+     [
+      "d8",
+      "S",
+      "Resend berhasil dan konfigurasi email siap?",
+      "new",
+      "dec"
+     ],
+     [
+      "e9",
+      "T",
+      "Mencatat status failed atau not_sent beserta pesan tindak lanjut",
+      "same"
+     ],
+     [
+      "s5",
+      "S",
+      "Menampilkan status pembayaran dan status receipt secara terpisah",
+      "new"
+     ]
+    ],
+    "edges": [
+     [
+      "st",
+      "a1"
+     ],
+     [
+      "a1",
+      "s2"
+     ],
+     [
+      "s2",
+      "d6"
+     ],
+     [
+      "d6",
+      "e7",
+      "Tidak"
+     ],
+     [
+      "e7",
+      "en"
+     ],
+     [
+      "d6",
+      "s3",
+      "Ya"
+     ],
+     [
+      "s3",
+      "d10"
+     ],
+     [
+      "d10",
+      "e11",
+      "Tidak"
+     ],
+     [
+      "e11",
+      "en"
+     ],
+     [
+      "d10",
+      "s4",
+      "Ya"
+     ],
+     [
+      "s4",
+      "d8"
+     ],
+     [
+      "d8",
+      "e9",
+      "Tidak"
+     ],
+     [
+      "e9",
+      "s5"
+     ],
+     [
+      "d8",
+      "s5",
+      "Ya"
+     ],
+     [
+      "s5",
+      "en"
+     ]
+    ],
+    "endcol": "S"
+   }
+  },
+  {
+   "code": "P-007",
+   "name": "Menghubungi YUNGROLL melalui WhatsApp (P-007)",
+   "actor": "Pengunjung",
+   "activity": {
+    "nodes": [
+     [
+      "a1",
+      "A",
+      "Menekan tautan WhatsApp pada website atau receipt",
+      "new"
+     ],
+     [
+      "s2",
+      "S",
+      "Menyiapkan tautan wa.me dengan pesan awal sesuai kamera atau Order ID jika tersedia",
+      "same"
+     ],
+     [
+      "d5",
+      "S",
+      "Tautan WhatsApp dapat dibuka pada perangkat?",
+      "new",
+      "dec"
+     ],
+     [
+      "e6",
+      "T",
+      "Pengunjung dapat mencoba melalui browser atau perangkat lain yang mendukung WhatsApp",
+      "same"
+     ],
+     [
+      "d7",
+      "S",
+      "Pengunjung mengirim pesan WhatsApp?",
+      "new",
+      "dec"
+     ],
+     [
+      "e8",
+      "T",
+      "Website tidak mengirim pesan otomatis, tidak membuat order, dan tidak mengubah status pembayaran",
+      "same"
+     ],
+     [
+      "a3",
+      "A",
+      "Mengarahkan Pengunjung ke aplikasi WhatsApp",
+      "new"
+     ],
+     [
+      "s4",
+      "S",
+      "Melanjutkan percakapan di aplikasi WhatsApp",
+      "same"
+     ]
+    ],
+    "edges": [
+     [
+      "st",
+      "a1"
+     ],
+     [
+      "a1",
+      "s2"
+     ],
+     [
+      "s2",
+      "d5"
+     ],
+     [
+      "d5",
+      "e6",
+      "Tidak"
+     ],
+     [
+      "e6",
+      "en"
+     ],
+     [
+      "d5",
+      "d7",
+      "Ya"
+     ],
+     [
+      "d7",
+      "e8",
+      "Tidak"
+     ],
+     [
+      "e8",
+      "en"
+     ],
+     [
+      "d7",
+      "a3",
+      "Ya"
+     ],
+     [
+      "a3",
+      "s4"
+     ],
+     [
+      "s4",
+      "en"
+     ]
+    ],
+    "endcol": "S"
+   }
+  },
+  {
+   "code": "P-008",
+   "name": "Membaca Panduan Kamera (P-008)",
+   "actor": "Pengunjung",
+   "activity": {
+    "nodes": [
+     [
+      "a1",
+      "A",
+      "Membuka halaman Guide dari menu",
+      "new"
+     ],
+     [
+      "s2",
+      "S",
+      "Menampilkan panduan kamera dan daftar isi",
+      "same"
+     ],
+     [
+      "d3",
+      "S",
+      "Halaman Guide berhasil dimuat?",
+      "new",
+      "dec"
+     ],
+     [
+      "e4",
+      "T",
+      "Menampilkan pemberitahuan kegagalan dan pilihan untuk mencoba kembali",
+      "same"
+     ],
+     [
+      "a5",
+      "A",
+      "Memilih bagian pada daftar isi",
+      "new"
+     ],
+     [
+      "s6",
+      "S",
+      "Menggulir ke bagian yang dipilih",
+      "same"
+     ],
+     [
+      "d8",
+      "S",
+      "Pengunjung membuka tautan langsung ke satu bagian?",
+      "new",
+      "dec"
+     ],
+     [
+      "e9",
+      "T",
+      "Menampilkan halaman Guide pada bagian tersebut dan menandai daftar isi",
+      "same"
+     ],
+     [
+      "s7",
+      "S",
+      "Menandai bagian pada daftar isi",
+      "new"
+     ]
+    ],
+    "edges": [
+     [
+      "st",
+      "a1"
+     ],
+     [
+      "a1",
+      "s2"
+     ],
+     [
+      "s2",
+      "d3"
+     ],
+     [
+      "d3",
+      "e4",
+      "Tidak"
+     ],
+     [
+      "e4",
+      "en"
+     ],
+     [
+      "d3",
+      "a5",
+      "Ya"
+     ],
+     [
+      "a5",
+      "s6"
+     ],
+     [
+      "s6",
+      "d8"
+     ],
+     [
+      "d8",
+      "e9",
+      "Ya"
+     ],
+     [
+      "e9",
+      "en"
+     ],
+     [
+      "d8",
+      "s7",
+      "Tidak"
+     ],
+     [
+      "s7",
+      "en"
+     ]
+    ],
+    "endcol": "S"
+   }
+  },
+  {
+   "code": "P-009",
+   "name": "Masuk dengan Google (Opsional) (P-009)",
+   "actor": "Pengunjung",
+   "activity": {
+    "nodes": [
+     [
+      "a1",
+      "A",
+      "Menekan ikon Masuk dengan Google pada navigasi",
+      "new"
+     ],
+     [
+      "s2",
+      "S",
+      "Mengarahkan Pengunjung ke halaman login Google",
+      "same"
+     ],
+     [
+      "a3",
+      "A",
+      "Memilih akun Google dan memberi izin",
+      "new"
+     ],
+     [
+      "s4",
+      "S",
+      "Memverifikasi hasil login, membuat atau memperbarui akun Pengunjung, dan membuat sesi",
+      "same"
+     ],
+     [
+      "d6",
+      "S",
+      "Login Google berhasil?",
+      "new",
+      "dec"
+     ],
+     [
+      "e7",
+      "T",
+      "Menampilkan pesan bahwa login gagal dan Pengunjung tetap dapat berbelanja tanpa login",
+      "same"
+     ],
+     [
+      "s5",
+      "S",
+      "Mengembalikan Pengunjung ke halaman semula dengan nama akun pada navigasi",
+      "new"
+     ],
+     [
+      "a8",
+      "A",
+      "Menekan nama akun pada navigasi",
+      "new"
+     ],
+     [
+      "s9",
+      "S",
+      "Menampilkan halaman My orders berisi daftar pesanan milik akun",
+      "same"
+     ],
+     [
+      "d10",
+      "S",
+      "Pengunjung sudah masuk?",
+      "new",
+      "dec"
+     ],
+     [
+      "e11",
+      "T",
+      "Menampilkan ajakan masuk dengan Google",
+      "same"
+     ],
+     [
+      "a12",
+      "A",
+      "Menekan Keluar atau Hapus akun",
+      "new"
+     ],
+     [
+      "s13",
+      "S",
+      "Mengakhiri sesi; pada hapus akun, data akun dihapus sedangkan pesanan tetap tersimpan sebagai catatan transaksi",
+      "same"
+     ],
+     [
+      "d14",
+      "S",
+      "Sesi masih berlaku?",
+      "new",
+      "dec"
+     ],
+     [
+      "e15",
+      "T",
+      "Menampilkan halaman My orders dalam keadaan belum masuk",
+      "same"
+     ]
+    ],
+    "edges": [
+     [
+      "st",
+      "a1"
+     ],
+     [
+      "a1",
+      "s2"
+     ],
+     [
+      "s2",
+      "a3"
+     ],
+     [
+      "a3",
+      "s4"
+     ],
+     [
+      "s4",
+      "d6"
+     ],
+     [
+      "d6",
+      "e7",
+      "Tidak"
+     ],
+     [
+      "e7",
+      "s2"
+     ],
+     [
+      "d6",
+      "s5",
+      "Ya"
+     ],
+     [
+      "s5",
+      "a8"
+     ],
+     [
+      "a8",
+      "s9"
+     ],
+     [
+      "s9",
+      "d10"
+     ],
+     [
+      "d10",
+      "e11",
+      "Tidak"
+     ],
+     [
+      "e11",
+      "en"
+     ],
+     [
+      "d10",
+      "a12",
+      "Ya"
+     ],
+     [
+      "a12",
+      "s13"
+     ],
+     [
+      "s13",
+      "d14"
+     ],
+     [
+      "d14",
+      "e15",
+      "Tidak"
+     ],
+     [
+      "e15",
+      "en"
+     ],
+     [
+      "d14",
+      "en",
+      "Ya"
+     ]
+    ],
+    "endcol": "S"
+   }
+  },
+  {
+   "code": "YGR-001",
+   "name": "Login Admin (YGR-001)",
+   "actor": "Admin YUNGROLL",
+   "activity": {
+    "nodes": [
+     [
+      "a1",
+      "A",
+      "Membuka halaman login admin",
+      "new"
+     ],
+     [
+      "s2",
+      "S",
+      "Menampilkan formulir login admin",
+      "same"
+     ],
+     [
+      "a3",
+      "A",
+      "Mengisi password dan menekan tombol Masuk ke dashboard",
+      "new"
+     ],
+     [
+      "s4",
+      "S",
+      "Memvalidasi password dan batas percobaan",
+      "same"
+     ],
+     [
+      "d6",
+      "S",
+      "Batas percobaan belum tercapai?",
+      "new",
+      "dec"
+     ],
+     [
+      "e7",
+      "T",
+      "Menolak sementara dan meminta admin mencoba kembali setelah jeda",
+      "same"
+     ],
+     [
+      "d8",
+      "S",
+      "Password valid?",
+      "new",
+      "dec"
+     ],
+     [
+      "e9",
+      "T",
+      "Menampilkan pesan penolakan dan tidak membuka dashboard",
+      "same"
+     ],
+     [
+      "s5",
+      "S",
+      "Membuat sesi dan token CSRF, lalu menampilkan dashboard",
+      "new"
+     ],
+     [
+      "d10",
+      "S",
+      "Sesi admin masih berlaku saat dashboard dipakai?",
+      "new",
+      "dec"
+     ],
+     [
+      "e11",
+      "T",
+      "Menolak akses endpoint admin dan meminta admin login kembali",
+      "same"
+     ],
+     [
+      "a12",
+      "A",
+      "Memilih Keluar setelah selesai menggunakan dashboard",
+      "new"
+     ],
+     [
+      "s13",
+      "S",
+      "Mengakhiri sesi admin",
+      "same"
+     ],
+     [
+      "d14",
+      "S",
+      "Sesi masih berlaku?",
+      "new",
+      "dec"
+     ],
+     [
+      "e15",
+      "T",
+      "Meminta admin login kembali",
+      "same"
+     ]
+    ],
+    "edges": [
+     [
+      "st",
+      "a1"
+     ],
+     [
+      "a1",
+      "s2"
+     ],
+     [
+      "s2",
+      "a3"
+     ],
+     [
+      "a3",
+      "s4"
+     ],
+     [
+      "s4",
+      "d6"
+     ],
+     [
+      "d6",
+      "e7",
+      "Tidak"
+     ],
+     [
+      "e7",
+      "s2"
+     ],
+     [
+      "d6",
+      "d8",
+      "Ya"
+     ],
+     [
+      "d8",
+      "e9",
+      "Tidak"
+     ],
+     [
+      "e9",
+      "s2"
+     ],
+     [
+      "d8",
+      "s5",
+      "Ya"
+     ],
+     [
+      "s5",
+      "d10"
+     ],
+     [
+      "d10",
+      "e11",
+      "Tidak"
+     ],
+     [
+      "e11",
+      "s2"
+     ],
+     [
+      "d10",
+      "a12",
+      "Ya"
+     ],
+     [
+      "a12",
+      "s13"
+     ],
+     [
+      "s13",
+      "d14"
+     ],
+     [
+      "d14",
+      "e15",
+      "Tidak"
+     ],
+     [
+      "e15",
+      "en"
+     ],
+     [
+      "d14",
+      "en",
+      "Ya"
+     ]
+    ],
+    "endcol": "S"
+   }
+  },
+  {
+   "code": "YGR-002",
+   "name": "Mengelola Katalog dan Stok Kamera (YGR-002)",
+   "actor": "Admin YUNGROLL",
+   "activity": {
+    "nodes": [
+     [
+      "a1",
+      "A",
+      "Membuka bagian Kamera & stok",
+      "new"
+     ],
+     [
+      "s2",
+      "S",
+      "Menampilkan daftar kamera termasuk Draft, Publish, dan status ketersediaannya",
+      "same"
+     ],
+     [
+      "a3",
+      "A",
+      "Memilih Tambah kamera",
+      "new"
+     ],
+     [
+      "s4",
+      "S",
+      "Menampilkan formulir merek, model/unit, harga jual IDR, status, deskripsi kondisi, dan unggah foto",
+      "same"
+     ],
+     [
+      "a5",
+      "A",
+      "Mengisi data, memilih foto, memeriksa pratinjau, lalu menekan Simpan ke database",
+      "new"
+     ],
+     [
+      "s6",
+      "S",
+      "Memvalidasi data dan file",
+      "same"
+     ],
+     [
+      "d9",
+      "S",
+      "Data dan foto valid?",
+      "new",
+      "dec"
+     ],
+     [
+      "e10",
+      "T",
+      "Menolak dan menampilkan pesan validasi",
+      "same"
+     ],
+     [
+      "s7",
+      "S",
+      "Mengunggah foto ke R2",
+      "new"
+     ],
+     [
+      "s8",
+      "S",
+      "Menyimpan data kamera ke D1",
+      "new"
+     ],
+     [
+      "d11",
+      "S",
+      "Penyimpanan D1 dan unggah R2 berhasil?",
+      "new",
+      "dec"
+     ],
+     [
+      "e12",
+      "T",
+      "Menampilkan pesan kegagalan dan tidak menyatakan perubahan berhasil",
+      "same"
+     ],
+     [
+      "a13",
+      "A",
+      "Memilih Edit pada salah satu unit",
+      "new"
+     ],
+     [
+      "s14",
+      "S",
+      "Menampilkan formulir berisi data kamera yang dipilih",
+      "same"
+     ],
+     [
+      "a15",
+      "A",
+      "Mengubah data, foto, atau status publikasi, lalu menekan Simpan ke database",
+      "new"
+     ],
+     [
+      "s16",
+      "S",
+      "Memvalidasi data dan file, mengunggah foto ke R2, lalu memperbarui data kamera di D1",
+      "same"
+     ],
+     [
+      "d18",
+      "S",
+      "Validasi, unggahan, dan penyimpanan berhasil?",
+      "new",
+      "dec"
+     ],
+     [
+      "e19",
+      "T",
+      "Menampilkan pesan dan tidak menyatakan perubahan berhasil",
+      "same"
+     ],
+     [
+      "s17",
+      "S",
+      "Menampilkan umpan balik perubahan",
+      "new"
+     ],
+     [
+      "a20",
+      "A",
+      "Memilih Edit, mematikan centang Tampilkan kamera di katalog publik, lalu menekan Simpan ke database",
+      "new"
+     ],
+     [
+      "s21",
+      "S",
+      "Menonaktifkan publikasi (published = 0) sehingga kamera berstatus Draft dan tidak tampil di katalog, tanpa menghapus record kamera",
+      "same"
+     ],
+     [
+      "d23",
+      "S",
+      "Penyimpanan berhasil?",
+      "new",
+      "dec"
+     ],
+     [
+      "e24",
+      "T",
+      "Menampilkan pesan kegagalan dan status publikasi tidak berubah",
+      "same"
+     ],
+     [
+      "s22",
+      "S",
+      "Menampilkan umpan balik penyembunyian",
+      "new"
+     ],
+     [
+      "a25",
+      "A",
+      "Memilih Hapus pada salah satu unit, lalu mengonfirmasi penghapusan",
+      "new"
+     ],
+     [
+      "s26",
+      "S",
+      "Menampilkan konfirmasi penghapusan permanen",
+      "new"
+     ],
+     [
+      "d27",
+      "S",
+      "Admin YUNGROLL mengonfirmasi?",
+      "new",
+      "dec"
+     ],
+     [
+      "e28",
+      "T",
+      "Membatalkan dan data kamera tidak berubah",
+      "same"
+     ],
+     [
+      "s29",
+      "S",
+      "Menghapus record kamera dari D1; foto di R2 tidak ikut dihapus",
+      "new"
+     ],
+     [
+      "d30",
+      "S",
+      "Penghapusan berhasil?",
+      "new",
+      "dec"
+     ],
+     [
+      "e31",
+      "T",
+      "Menampilkan pesan kegagalan dan kamera tetap ada",
+      "same"
+     ],
+     [
+      "s32",
+      "S",
+      "Menampilkan umpan balik penghapusan",
+      "new"
+     ]
+    ],
+    "edges": [
+     [
+      "st",
+      "a1"
+     ],
+     [
+      "a1",
+      "s2"
+     ],
+     [
+      "s2",
+      "a3"
+     ],
+     [
+      "a3",
+      "s4"
+     ],
+     [
+      "s4",
+      "a5"
+     ],
+     [
+      "a5",
+      "s6"
+     ],
+     [
+      "s6",
+      "d9"
+     ],
+     [
+      "d9",
+      "e10",
+      "Tidak"
+     ],
+     [
+      "e10",
+      "s4"
+     ],
+     [
+      "d9",
+      "s7",
+      "Ya"
+     ],
+     [
+      "s7",
+      "s8"
+     ],
+     [
+      "s8",
+      "d11"
+     ],
+     [
+      "d11",
+      "e12",
+      "Tidak"
+     ],
+     [
+      "e12",
+      "s4"
+     ],
+     [
+      "d11",
+      "a13",
+      "Ya"
+     ],
+     [
+      "a13",
+      "s14"
+     ],
+     [
+      "s14",
+      "a15"
+     ],
+     [
+      "a15",
+      "s16"
+     ],
+     [
+      "s16",
+      "d18"
+     ],
+     [
+      "d18",
+      "e19",
+      "Tidak"
+     ],
+     [
+      "e19",
+      "s14"
+     ],
+     [
+      "d18",
+      "s17",
+      "Ya"
+     ],
+     [
+      "s17",
+      "a20"
+     ],
+     [
+      "a20",
+      "s21"
+     ],
+     [
+      "s21",
+      "d23"
+     ],
+     [
+      "d23",
+      "e24",
+      "Tidak"
+     ],
+     [
+      "e24",
+      "en"
+     ],
+     [
+      "d23",
+      "s22",
+      "Ya"
+     ],
+     [
+      "s22",
+      "a25"
+     ],
+     [
+      "a25",
+      "s26"
+     ],
+     [
+      "s26",
+      "d27"
+     ],
+     [
+      "d27",
+      "e28",
+      "Tidak"
+     ],
+     [
+      "e28",
+      "en"
+     ],
+     [
+      "d27",
+      "s29",
+      "Ya"
+     ],
+     [
+      "s29",
+      "d30"
+     ],
+     [
+      "d30",
+      "e31",
+      "Tidak"
+     ],
+     [
+      "e31",
+      "en"
+     ],
+     [
+      "d30",
+      "s32",
+      "Ya"
+     ],
+     [
+      "s32",
+      "en"
+     ]
+    ],
+    "endcol": "S"
+   }
+  },
+  {
+   "code": "YGR-003",
+   "name": "Memantau Pesanan dan Receipt (YGR-003)",
+   "actor": "Admin YUNGROLL",
+   "activity": {
+    "nodes": [
+     [
+      "a1",
+      "A",
+      "Membuka daftar Pesanan & receipt pada dashboard",
+      "new"
+     ],
+     [
+      "s2",
+      "S",
+      "Menampilkan status pembayaran, status receipt, dan pesan hasil pengiriman email",
+      "same"
+     ],
+     [
+      "d3",
+      "S",
+      "Sesi masih berlaku?",
+      "new",
+      "dec"
+     ],
+     [
+      "e4",
+      "T",
+      "Menolak akses dan meminta admin login kembali",
+      "same"
+     ],
+     [
+      "a5",
+      "A",
+      "Menekan Verifikasi Midtrans & cek receipt pada pesanan",
+      "new"
+     ],
+     [
+      "s6",
+      "S",
+      "Memeriksa status order ke Midtrans",
+      "same"
+     ],
+     [
+      "d8",
+      "S",
+      "Status pembayaran sudah lunas dan terverifikasi?",
+      "new",
+      "dec"
+     ],
+     [
+      "e9",
+      "T",
+      "Tidak mengirim receipt dan menampilkan status dari Midtrans",
+      "same"
+     ],
+     [
+      "s7",
+      "S",
+      "Memperbarui order, mengubah status unit menjadi Sold, dan memproses receipt",
+      "new"
+     ],
+     [
+      "a10",
+      "A",
+      "Memperbaiki email penerima atau meminta kirim ulang receipt",
+      "new"
+     ],
+     [
+      "s11",
+      "S",
+      "Memvalidasi sesi admin dan status paid",
+      "same"
+     ],
+     [
+      "d16",
+      "S",
+      "Receipt belum pernah accepted untuk email yang sama?",
+      "new",
+      "dec"
+     ],
+     [
+      "e17",
+      "T",
+      "Mencegah pengiriman duplikat (accepted bukan bukti email masuk Inbox)",
+      "same"
+     ],
+     [
+      "s12",
+      "S",
+      "Memanggil Resend kembali",
+      "new"
+     ],
+     [
+      "d14",
+      "S",
+      "Resend berhasil dan konfigurasi email siap?",
+      "new",
+      "dec"
+     ],
+     [
+      "e15",
+      "T",
+      "Mencatat status failed atau not_sent beserta pesan tindak lanjut",
+      "same"
+     ],
+     [
+      "s13",
+      "S",
+      "Menampilkan status receipt terbaru",
+      "new"
+     ]
+    ],
+    "edges": [
+     [
+      "st",
+      "a1"
+     ],
+     [
+      "a1",
+      "s2"
+     ],
+     [
+      "s2",
+      "d3"
+     ],
+     [
+      "d3",
+      "e4",
+      "Tidak"
+     ],
+     [
+      "e4",
+      "en"
+     ],
+     [
+      "d3",
+      "a5",
+      "Ya"
+     ],
+     [
+      "a5",
+      "s6"
+     ],
+     [
+      "s6",
+      "d8"
+     ],
+     [
+      "d8",
+      "e9",
+      "Tidak"
+     ],
+     [
+      "e9",
+      "en"
+     ],
+     [
+      "d8",
+      "s7",
+      "Ya"
+     ],
+     [
+      "s7",
+      "a10"
+     ],
+     [
+      "a10",
+      "s11"
+     ],
+     [
+      "s11",
+      "d16"
+     ],
+     [
+      "d16",
+      "e17",
+      "Tidak"
+     ],
+     [
+      "e17",
+      "en"
+     ],
+     [
+      "d16",
+      "s12",
+      "Ya"
+     ],
+     [
+      "s12",
+      "d14"
+     ],
+     [
+      "d14",
+      "e15",
+      "Tidak"
+     ],
+     [
+      "e15",
+      "s13"
+     ],
+     [
+      "d14",
+      "s13",
+      "Ya"
+     ],
+     [
+      "s13",
+      "en"
+     ]
+    ],
+    "endcol": "S"
+   }
+  },
+  {
+   "code": "YGR-004",
+   "name": "Mengelola Ulasan Pembeli (YGR-004)",
+   "actor": "Admin YUNGROLL",
+   "activity": {
+    "nodes": [
+     [
+      "a1",
+      "A",
+      "Mengisi username pembeli, bintang, unit (opsional), dan isi ulasan, lalu menekan Simpan ulasan",
+      "new"
+     ],
+     [
+      "s2",
+      "S",
+      "Memvalidasi data ulasan",
+      "same"
+     ],
+     [
+      "d4",
+      "S",
+      "Data valid?",
+      "new",
+      "dec"
+     ],
+     [
+      "e5",
+      "T",
+      "Menampilkan pesan kesalahan dan ulasan tidak disimpan",
+      "same"
+     ],
+     [
+      "s3",
+      "S",
+      "Menyimpan ulasan ke D1 dan menampilkan daftar terbaru",
+      "new"
+     ],
+     [
+      "a6",
+      "A",
+      "Menekan Sembunyikan atau Tampilkan, tombol urutan, atau Hapus",
+      "new"
+     ],
+     [
+      "s7",
+      "S",
+      "Memperbarui status tampil, urutan, atau menghapus ulasan di D1",
+      "same"
+     ],
+     [
+      "d8",
+      "S",
+      "Ulasan ditemukan?",
+      "new",
+      "dec"
+     ],
+     [
+      "e9",
+      "T",
+      "Menampilkan pesan tidak ditemukan",
+      "same"
+     ]
+    ],
+    "edges": [
+     [
+      "st",
+      "a1"
+     ],
+     [
+      "a1",
+      "s2"
+     ],
+     [
+      "s2",
+      "d4"
+     ],
+     [
+      "d4",
+      "e5",
+      "Tidak"
+     ],
+     [
+      "e5",
+      "en"
+     ],
+     [
+      "d4",
+      "s3",
+      "Ya"
+     ],
+     [
+      "s3",
+      "a6"
+     ],
+     [
+      "a6",
+      "s7"
+     ],
+     [
+      "s7",
+      "d8"
+     ],
+     [
+      "d8",
+      "e9",
+      "Tidak"
+     ],
+     [
+      "e9",
+      "en"
+     ],
+     [
+      "d8",
+      "en",
+      "Ya"
+     ]
+    ],
+    "endcol": "S"
+   }
+  }
+ ]
+}

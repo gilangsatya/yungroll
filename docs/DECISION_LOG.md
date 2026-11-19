@@ -288,3 +288,134 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
 - **v13:** Koreksi Batasan g: foto carousel hero Beranda memang dapat diatur Admin dari dashboard (migrations/0004_hero.sql, /api/admin/hero, public/admin-hero.js). Dicatat sebagai pengecualian Batasan, bukan fitur baru. Builder: tahap10. Revisi 18.
 - Terbuka: (1) hero dan "Uji notifikasi email" belum dijabarkan sebagai fitur/bagian 4.1; (2) label HTML checkout masih menyebut "Midtrans Sandbox" padahal mode Production; (3) tampilan v13 belum diperiksa visual di Word; (4) tombol dashboard berlabel "Hapus" sebenarnya mengarsipkan.
 - File: SRS v13 (terbaru). Versi v9–v12 hanya cadangan.
+
+## D-046 — Penyelarasan SRS dengan tugas dosen Sequence Diagram dan Kebutuhan Produk (8 Nov 2026)
+- Tugas (due 9 Nov 13.00): ERD pilihan b = ERD 1 gambar + physical model ERD 1 gambar + struktur tabel 1 tabel; logic sequence dan gambar sequence mengikuti use case deskripsi, logic class, dan gambar class (fungsi pada sequence harus ada di class); kebutuhan produk hanya yang pasti ada di produk; validasi data. Tugas Activity Diagram (due 13 Nov 08.00): pendahuluan on point, kebutuhan fungsional sinkron dengan daftar fitur, caption dan penjelasan tiap gambar.
+- ERD: satu gambar tegak dua kolom (kiri tabel toko, kanan akun dan pendukung), PK satu bintang (*) dan FK dua bintang (**); Physical Model ERD tetap Gambar 17; Struktur Tabel digabung menjadi satu tabel (Tabel 17). Generator: scripts/gambar-erd-vertikal.mjs.
+- Temuan: fungsi pada Sequence P-005 dan P-006 (mis. cariWilayah, simpanQuote, getOrder) tidak ada di Class Diagram. Diperbaiki: Class Diagram Checkout ditambah fungsi model (saveQuote, useQuote, saveOrder, markFailed, getOrder, updateStatus, setSold, updateReceipt), sequence P-005/P-006 digambar ulang hanya dengan fungsi class, dan uraian "Logika sequence" ditambahkan untuk tiga sequence diagram.
+- Bab 5: butir target performa (belum ditetapkan) dihapus dan kalimat "harus diuji" dibuang agar hanya memuat hal yang pasti ada di produk. Builder: scripts/bangun-srs-tahap14.py.
+- File: SRS v17 dan FINAL; v16 (ERD dua gambar) tidak dipakai karena melanggar "2 gambar" pada pilihan b.
+
+## D-047 — Revisi dosen (Musketeers): checkout bertahap, class diagram ke atas, sequence checkout dipecah tiga (10 Nov 2026)
+- Catatan dosen: (1) di kebutuhan fungsional, kata "melihat" diganti "tampil/tampilkan" bila subjeknya sistem (subjek pembeli tetap "melihat"); (2) checkout bertahap, mulai dari tombol Beli unit ini, lalu formulir; (3) class diagram: semua panah dependency ke atas dan semua alur lewat satu controller; (4) Database, Biteship, dan Midtrans digambar sendiri-sendiri; (5) diagram tidak boleh menampilkan "GET", tampilkan nama function; (6) sequence checkout dipecah tiga: ke Database, Biteship, Midtrans.
+- Pemeriksaan: kolom Aplikasi dan 4.1 tidak memakai "melihat" (sudah "Tampil/Menampilkan"); activity diagram tidak berisi "melihat" maupun GET/SQL. Label tombol "Beli Sekarang" pada use case P-005 diperbaiki menjadi "Beli unit ini" sesuai website.
+- Dikerjakan: activity P-005 dan use case deskripsi P-005 bertahap (tiga alur); 4.1 halaman Checkout diawali "Tampil halaman checkout ... setelah menekan Beli unit ini"; Class Diagram YGR-002 dan checkout digambar ulang vertikal (scripts/gambar-class-vertikal.mjs) dengan BiteshipAPI dan MidtransAPI sebagai class sendiri dan Database berfungsi first/all/run (D1) dan put/head (R2); sequence P-005 menjadi tiga gambar (Gambar 20-22), P-006 Gambar 23, YGR-002 Gambar 24, label SQL dan GET diganti nama function; logika sequence ditambah untuk tiap sequence.
+- Catatan jujur: sebagian function baru (saveQuote, useQuote, saveOrder, markFailed, getOrder, updateStatus, setSold, updateReceipt, openCheckout, searchArea, getRates, showPayment) bersifat konseptual; di source langkah itu berada di dalam rute dan app.js.
+- File: SRS v18 dan FINAL. Builder: scripts/bangun-srs-tahap15.py.
+
+## D-048 — Revisi dosen poin 7 dan 8, dan penyempurnaan poin 2 (10 Nov 2026)
+- Poin 7 ("di seluruh file project, bedakan Model, Controller, View"): dipilih **label + peta MVC tanpa memindah file**. 58 file (src, public, migrations) diberi komentar penanda di baris pertama; dokumen docs/PETA_MVC.md dibuat; SRS memuat Tabel 18 (Pemetaan File ke Model, View, dan Controller). `npm run check` (53 berkas) dan `npm test` (130/130) lulus sesudah perubahan. Alasan tidak memindah folder: import, wrangler, dan tes bergantung pada path sekarang; risiko tinggi menjelang pengumpulan.
+- Poin 8 ("hindari database many to many"): diperiksa di migrations; tidak ada relasi many-to-many dan tidak ada tabel penghubung, semua relasi satu-ke-banyak.
+- Poin 2: sequence checkout ke Biteship dan ke Midtrans juga dimulai dari "Tekan Beli unit ini" lalu formulir tampil, baru langkah masing-masing (Gambar 21 dan 22).
+- Catatan: selisih format Prettier pada src/lib/auth.js dan google.js sudah ada sebelum perubahan ini (diff sama di HEAD), tidak diubah.
+- File: SRS v19 dan FINAL. Builder: scripts/bangun-srs-tahap16.py.
+
+## D-049 — Class dan sequence mengikuti pola SRS teman yang lolos revisi (10 Nov 2026)
+- Acuan: SRS teman (Ndalem Cokro Go) yang sudah lolos revisi dosen; perbandingan lengkap di docs/RENCANA_PERBAIKAN_DARI_CONTOH_TEMAN.md. Pemilik menyetujui semua saran.
+- Class Diagram (scripts/gambar-class-vertikal.mjs, ditulis ulang): View di kiri atas -> Controller (<<Interface>>); Model dan layanan luar di bawah dengan panah naik **menuju** Controller; Database di bawah Model dengan asosiasi (garis penuh, 1 di Model, * di Database). Database hanya variabel (DB, PHOTOS), tanpa function. Ini membalik arah panah versi D-047 (dulu dari Controller ke Model).
+- YGR-002 menjadi 4 class: CameraValidator digabung ke CameraModel (validateProduct); CameraModel juga mendapat savePhoto (konseptual; di source unggah foto ada di rute admin).
+- Sequence (scripts/gambar-sequence.mjs): label ke Database memakai variabel DB/PHOTOS (setara $db pada contoh); batang aktivasi pada Controller dan Model; kotak alt tetap penuh kiri ke kanan (kesalahan contoh teman tidak ditiru).
+- Uraian sequence: "A. Komponen yang Terlibat" (label tebal) dan "B. Rincian Pemetaan Aktivitas & Pemanggilan Function (Sebelum Gambar)" dengan "Kondisi Alternatif (alt)" bernomor n.1/n.2. Teks class: pola 1.1-4.3 dengan label Class Koneksi/Model/Controller/View.
+- Use case Admin: garis <<include>> kini memakai kepala panah terbuka (UML), garis aktor tetap tanpa panah. Membatalkan keputusan lama "use case tanpa panah".
+- Tidak dipakai: Controller memanggil function View (contoh teman) — panah balik tetap `return` sesuai aturan contoh dosen sebelumnya; "Aplikasi" tidak diganti "Website".
+- File: SRS v20 dan FINAL (79 halaman). Builder: scripts/bangun-srs-tahap17.py.
+
+## D-050 — Perapian to the point SRS v21 (11 Nov 2026)
+- Pemeriksaan v20: 32 paragraf di luar tabel lebih dari 260 karakter. Dipadatkan 21 paragraf dan butir (deskripsi produk, penjelasan ERD dan relasi, pengantar class diagram, butir validasi AT-04/06/18/19, Order ID, pengajuan rental, penutup Bab 6) serta 5 sel alur alternatif dan 3 baris Riwayat Revisi. Baris Revisi 11 yang berantakan akibat penggantian sebelumnya ditulis ulang.
+- Hasil: kata di luar tabel 8.816 -> 8.681, paragraf >260 karakter 32 -> 26, 79 -> 78 halaman. Fakta, angka, dan nama function tidak berubah.
+- Sisa paragraf panjang sengaja dibiarkan: rincian function Class Diagram (format dosen), Definisi Istilah, dan referensi.
+- File: SRS v21 dan FINAL. Builder: scripts/bangun-srs-tahap18.py.
+
+## D-051 - Notifikasi sukses pembayaran: toast tengah-bawah (18 Nov 2026)
+- Permintaan pemilik: pop-up tengah layar diganti toast tengah-bawah "Kamera berhasil dipesan". Sudah login: diarahkan ke halaman Pesanan (`orders.html`). Belum login: info bahwa detail order dikirim lewat email (cek Gmail), lalu ke Beranda. Jeda 5 detik.
+- Kode: `showPaidPopup` di `public/js/app.js` (menunggu `meReady`), gaya `.paid-toast` di `public/css/style.css`, tes `tests/paid-popup.test.js` disesuaikan. Syarat tetap: hanya muncul setelah server memverifikasi LUNAS ke Midtrans.
+- Dampak dokumen: SRS, TPDB, MPTI tidak diubah. Pemilik memutuskan "ubah kode saja"; cek keselarasan dengan SRS (P-005/P-006) dilakukan pemilik.
+- Bukti: `npm run check` 53 berkas gagal 0, `npm test` 131/131 (mock). Tampilan di browser dan alur Midtrans nyata belum diuji; belum di-deploy.
+
+## D-052 - Istilah "Website", bukan "Aplikasi" (18 Nov 2026)
+- Keputusan pemilik: YUNGROLL adalah website. Kolom/lajur/subjek "Aplikasi" pada Use Case Deskripsi (26 tabel), kalimat alur alternatif, header lajur Activity Diagram (13 gambar), dan kalimat penjelas diganti "Website".
+- Dikecualikan: judul template dosen ("Deskripsi Produk atau Aplikasi", dst.), template MPTI ("Spesifikasi Platform ... Aplikasi"), dan "aplikasi WhatsApp".
+- Activity Diagram juga dirapikan: pertanyaan decision dibuat positif (Ya = lanjut, Tidak = penanganan error), urutan cek duplikat dan hasil kirim pada P-006/YGR-003, serta pemeriksaan sesi pada YGR-001 diperbaiki.
+- Berkas: SRS (21) .docx/.pdf (67 halaman); laporan TPDB draf 9. Generator: academic/RPL/skrip-diagram/activity (uc2spec.py, fix_logic.py, gen_uc.mjs, swap.py).
+
+## D-053 - File draw.io per jenis diagram dan SRS (22) (19 Nov 2026)
+- Dosen meminta link draw.io tiap diagram. Dibuat 5 file lokal di academic/RPL/drawio/: Activity Diagram, Use Case Diagram, Sequence Diagram, Class Diagram, ERD Diagram (Chen + Physical Model). Dikerjakan dan diperiksa di lokal dulu; unggah ke draw.io web (Google Drive, Anyone with the link: Viewer) setelah aman.
+- Simbol Activity mengikuti instruksi dosen: Initial node, Final node (hitam tetap), panah Association 3 (endArrow=open;endFill=1), decision lebih kecil, garis dan teks lebih tipis, lajur aktor lebih sempit, judul lajur tidak tebal. Cabang decision tetap keluar dari bawah (Ya) dan kanan (Tidak), karena cabang dari sudut memaksa tata letak zig-zag.
+- Sequence: tiap partisipan satu objek umlLifeline, bar aktivasi sebagai anak, semua pesan terhubung (source/target) sehingga ikut bergeser. Bar diperpanjang melewati operand alt; teks guard tidak lagi menimpa label pesan.
+- ERD: PK tabel orders ditulis order_id (sesuai migration dan Physical Model); Gambar 16 lama menulis id.
+- SRS (22) (66 halaman): gambar 3-24 diganti dengan ekspor draw.io terbaru (Activity, ERD, Physical, Class, Sequence). Use Case (Gambar 1-2) tidak diubah.
+- Berkas: SRS (22) .docx/.pdf. Generator: academic/RPL/skrip-diagram/ (activity/gen_uc_drawio.mjs, sequence-class/gen_sequence_drawio_v2.py, class-erd/gen_class_drawio.py dan gen_erd_drawio.py, srs22_swap.py).
+- Lanjutan (19 Nov 2026): Gambar 16 (ERD Chen) dirapatkan, font diperbesar, dan halamannya dibuat landscape (seksi tersendiri) pada SRS (23), 68 halaman. SRS (22) berisi ERD portrait dan tidak dipakai lagi. Skrip: skrip-diagram/srs22_swap.py (ganti gambar), pemisah seksi dibuat lewat Word.
+- ERD Chen disamakan dengan notasi contoh teman (19 Nov 2026): tanda * (PK) dan ** (FK) di belakang nama atribut, entitas berhuruf biasa dan garis tipis, label relasi Title Case, kardinalitas 1/N besar. SRS (24) memuat versi ini (68 halaman); (23) dan (22) tidak dipakai lagi.
+
+## D-054 - Audit silang diagram dan SRS (25) (19 Nov 2026)
+- Class Diagram P-005/P-006: ditambah class ResendAPI (sendResend), karena Sequence Gambar 23 memakai lifeline ResendAPI yang sebelumnya tidak ada di Class Diagram. shippingQuoteId ditambahkan ke atribut CheckoutModel (sesuai teks SRS).
+- Sequence Gambar 20: alt untuk data pembeli tidak valid dan unit tidak tersedia/quote tidak berlaku; Gambar 23: alt lunas/receipt sudah accepted/belum accepted. Selaras dengan keputusan Activity P-005 dan P-006.
+- Physical Model: tipe kolom cameras.brand/model dan visitors.email/name dilengkapi (text NOT NULL). ERD dan Physical dicocokkan dengan migration 0001-0007: nama kolom, PK, dan NOT NULL sama.
+- Teks SRS: popup diganti notifikasi, tujuan setelah bayar sesuai kode (My orders bila sudah masuk, Beranda bila belum); istilah backend dan Pengunjung diseragamkan.
+- Belum selesai: simbol diagram belum bisa dicocokkan dengan contoh resmi dosen (Login Musyrif) karena berkasnya tidak ada di komputer; judul lajur Activity tidak tebal (mengikuti contoh teman) padahal catatan lama menyebut dosen memakai tebal.
+
+## D-055 - Activity gaya contoh dosen dan SRS (26) (19 Nov 2026)
+- Contoh dosen (Login Musyrif) diterima sebagai gambar. Activity diselaraskan: judul lajur tebal dan berbentuk swimlane, decision keluar dari sudut (Ya dari sudut kiri lalu turun, Tidak dari sudut kanan), decision digeser kanan agar kotak Ya tetap satu kolom, kanvas 1160 px.
+- Use Case draw.io: label <<include>> sebelumnya rusak (dibaca sebagai HTML); diperbaiki.
+- SRS (26): kalimat pengantar ditambahkan di atas 13 tabel Use Case Deskripsi (aturan dosen: pengantar sebelum tabel). Tetap tidak diubah: label Ya/Tidak, nama lajur Website, nama class View berakhiran Form.
+
+## D-056 - Pemadatan layout SRS (28) (19 Nov 2026)
+- Bab 2 sampai 6 tidak lagi dipaksa mulai di halaman baru (pageBreakBefore dihapus; hanya Bab 1 yang tetap). Penjelasan Gambar 16 dipindah ke sebelum halaman landscape agar halaman 4.5 terisi.
+- Hasil: 68 menjadi 64 halaman; halaman dengan sisa kosong lebih dari 18% (setelah halaman 6) turun dari 23 menjadi 12. Sisa celah berasal dari gambar besar (Activity per halaman, Sequence) yang tidak dipotong.
+- Berkas: SRS (28) .docx/.pdf.
+- Label decision Activity (19 Nov 2026): teks "Ya" dan "Tidak" benar, tetapi "Tidak" menimpa tepi kotak tujuan (terbaca "Tida"). Celah decision ke kotak diperlebar dan label diletakkan di tengah celah di atas garis. SRS (29), 64 halaman, memakai gambar ini; (28) tidak dipakai lagi.
+
+## D-057 - Paragraf deskriptif panjang menjadi poin (30) (19 Nov 2026)
+- Paragraf panjang diubah menjadi poin tanpa mengubah isi kalimat: Deskripsi Umum (2.1), penjelasan ERD (Gambar 16 dan 17), langkah dan logic class (function satu per poin), langkah dan notasi Sequence, Ketentuan Data per fitur, dan kriteria AT-01 sampai AT-18 (satu poin per kriteria).
+- Hasil: SRS (30), 68 halaman (naik dari 64 karena poin memakai lebih banyak baris). Skrip: skrip-diagram/srs30_poin.py.
+
+## D-058 - Diagram selaras kode, SRS (33) mengikuti template dosen (19 Nov 2026)
+- Class dan Sequence memakai nama function asli dari kode (public/js/app.js, public/admin-panel.js, src/). Method konseptual yang tidak ada di kode dihapus (openCheckout, searchArea, getRates, showPayment, saveQuote, useQuote, saveOrder, markFailed, getOrder, updateStatus, setSold, updateReceipt, savePhoto). checkAndSetPaid dipindah ke MidtransAPI, maybeReceipt ke ResendAPI; PaymentModel berisi orderPublic dan paymentState. ApiRoutes, MidtransAPI, dan ResendAPI berasosiasi dengan Database karena menjalankan query D1 langsung. Tanpa perubahan kode.
+- Sequence: guard alt [true]/[false] (2 operand per alt); alt bersyarat dipecah berurutan.
+- SRS (33): format tabel dan keterangan tabel mengikuti Template SRS RPL SI 2026/2027 (4); judul bab disamakan dengan template; Efficiency memakai Heading 4 (Performance, Space, Security); ditambah Tabel Struktur Tabel Database (aturan dosen: ERD, Physical Model, struktur tabel); gambar 1 sampai 24 dari draw.io (termasuk Use Case); teks Class dan Sequence diselaraskan. 72 halaman.
+- Daftar di SRS (34) (19 Nov 2026): tidak boleh memakai simbol bulat. Semua butir diubah menjadi huruf "a." dan angka "1)" mengikuti gaya Template SRS dosen; butir yang melanjutkan daftar bernomor memakai nomor lanjutan; kriteria AT-xx tanpa huruf. Skrip: skrip-diagram/srs34_huruf.py.
+- Gaya penulisan mengikuti SRS RPL (5) milik teman (19 Nov 2026): teks deskriptif = paragraf, bukan poin. SRS (35) mengembalikan ke paragraf: 2.1, penjelasan ERD, intro dan penutup Class Diagram, notasi Sequence, catatan YGR-002, pengantar Ketentuan Data dan Validasi. Daftar function memakai nomor bersarang n.m; ketentuan data memakai angka di bawah judul fitur berhuruf. Tanpa simbol bulat. Skrip: skrip-diagram/srs35_gaya_teman.py. SRS (34) tidak dipakai.
+
+## D-059 - Pemeriksaan menyeluruh dan SRS (37) final (19 Nov 2026)
+- Diperiksa: placeholder/salah ketik (0), istilah (Website, Client, backend), penomoran tabel 1-18 dan gambar 1-24 berurutan, rujukan silang, teks Class dan Sequence vs diagram (nama method cocok dua arah), angka SRS vs kode (stok 15 menit, quote 3 menit, foto 4 MiB, password 10/14, sesi 8 jam dan 14 hari, ulasan 12, hero 5), 5 file draw.io (tersambung, tanpa id ganda), seluruh halaman PDF.
+- Bug ditemukan dan diperbaiki: penomoran halaman direset (pgNumType start=1) di bagian landscape sehingga Daftar Isi dan Daftar Tabel memuat nomor halaman salah (mis. Tabel 17 tertulis halaman 1). Dihapus; daftar isi, tabel, dan gambar kini cocok dengan halaman sebenarnya.
+- Perapian: butir [true]/[false] pada Rincian Sequence diberi huruf (tidak ikut penomoran langkah); kalimat Notasi; sampul. SRS (37) = 71 halaman.
+- UTS RPL (19 Nov 2026): salinan bersih SRS (37) dibuat sebagai academic/RPL/UTS RPL.docx dan UTS RPL.pdf (tanpa komentar, revisi terlacak, atau teks tersembunyi). Soal UTS: 6 bagian SRS (poin 5/10/10/60/5/10), class dan sequence minimal 1 fitur, use case deskripsi dan activity wajib semua; dokumen hasil generate dinilai maksimal 1 poin per soal.
+
+## D-060 - ERD pilihan 1, tanpa Physical Model (19 Nov 2026)
+- Aturan dosen memberi dua pilihan ERD: (1) ERD notasi Chen saja, atau (2) ERD, Physical Model, dan struktur tabel. Template SRS dosen dan soal UTS hanya menyebut "Entity Relationship Diagram dan class diagrams". SRS (38) memakai pilihan 1: Gambar 17 (Physical Model) dan Tabel Struktur Tabel dihapus; gambar setelahnya menjadi Gambar 17-23 dan Tabel Pemetaan MVC menjadi Tabel 17. Riwayat Revisi 10 masih menyebut Physical Model (isian manual Gilang). Halaman Physical Model di file ERD draw.io dibiarkan sebagai cadangan (dipakai TPDB). 68 halaman. UTS RPL.docx dan UTS RPL.pdf diperbarui dari SRS (38).
+
+## D-061 - Semua elemen diagram hitam eksplisit, SRS (39) (19 Nov 2026)
+- Masalah: gambar draw.io hilang saat dipasang di Word karena warna bawaan (default/automatic) ikut tema gelap draw.io menjadi putih, sehingga garis dan teks putih tak terlihat di halaman Word putih.
+- Perbaikan: skrip `skrip-diagram/hitam_semua.py` memberi warna eksplisit pada semua sel di 5 file draw.io (garis dan teks #000000, isi bentuk #FFFFFF, teks dan label tanpa isi/tepi). Diaudit: 0 sel tanpa warna eksplisit, tidak ada warna lain.
+- SRS (39): 23 gambar diganti dengan hasil ekspor baru, baris Revisi 13 ditambahkan. 69 halaman, Daftar Isi/Tabel/Gambar cocok, tanpa simbol bulat. UTS RPL.docx dan UTS RPL.pdf diperbarui dari SRS (39).
+- Ekspor manual dari draw.io: Appearance Light, jangan centang Transparent Background, Zoom 200%, Border 10.
+
+## D-062 - Audit SRS (13) dan revisi Opsi B (20 Nov 2026)
+- Audit terhadap aturan dosen dan kode: tidak ada pelanggaran aturan dosen; dua inkonsistensi nyata diperbaiki lewat teks di Google Docs (12 penggantian, masing-masing 1 kemunculan).
+- P-005: use case "order tidak dibuat" jika token Midtrans gagal diganti "order ditandai gagal" (kode: order pending dibuat dulu, lalu status failed bila createSnap gagal; sesuai Sequence).
+- YGR-002: tombol Hapus = hapus permanen (kode DELETE), bukan arsip; Draft = published=0; Arsip pada filter dashboard = status Sold. Teks 4.1, use case "Arsipkan kamera", Bab 6, dan adminRoutes disesuaikan.
+- P-002 dan YGR-002: deskripsi use case memuat kuis rekomendasi dan foto kuis/hero. Diagram tidak diubah.
+- SHA-512: kalimat Bab 3 dijelaskan (kedua nilai di-hash lalu dibandingkan waktu-konstan; password tidak disimpan di database). Implementasi tidak diubah.
+- AT-17: ditambah syarat mode Sandbox; uang sungguhan hanya setelah Production diaktifkan. Timeout dan toleransi 2 menit penahanan dituliskan pasti.
+- Belum diputuskan: arah panah dependency Model-ApiRoutes (perlu cek gambar contoh dosen); label diagram Activity YGR-002 "Menampilkan umpan balik pengarsipan" masih memakai istilah arsip.
+- draw.io disinkronkan dengan D-062 (20 Nov 2026): Activity P-005 ("order ditandai gagal") dan Activity YGR-002 ("Menonaktifkan publikasi ... berstatus Draft") diubah di drawio dan spec_uc.json; PNG baru di academic/RPL/output/gambar-sinkron. Use Case, Sequence, Class, dan ERD tidak memerlukan perubahan teks. Gambar 7 dan 13 di Google Docs perlu diganti manual (Change image).
+- Activity YGR-002 (20 Nov 2026): ditambah alur Hapus kamera (konfirmasi, hapus record D1, foto R2 tidak ikut dihapus, pesan gagal). Hanya halaman YGR-002 yang diganti; 12 halaman lain sudah dicek identik. PNG baru: output/gambar-sinkron/Gambar 13 - Activity YGR-002.png.
+
+## D-063 - SRS (14) di Word: semua perbaikan 20 Nov 2026
+- Dibuat dari SRS (12) daftar otomatis. Teks: 11 penggantian sesuai D-062 plus kalimat submit(event) di Class Diagram. Tabel 14: sub-alur Hapus kamera ditambahkan (disalin dari blok Arsipkan). Gambar 7 (P-005) dan 13 (YGR-002) diganti PNG baru, diperkecil 10% agar keterangan Gambar 13 tetap satu halaman dengan gambarnya.
+- Daftar isi, tabel, dan gambar diperbarui lewat field Word dan dicocokkan: 35 entri cocok, 3 entri tabel awal dicek manual (halaman 9, 12, 13).
+- UTS RPL.docx dan UTS RPL.pdf diperbarui dari SRS (14).
+- Belum diselesaikan: istilah "Arsip" pada langkah publikasi (masih "pengarsipan"), dan arah panah dependency Model ke Controller di Class Diagram (menunggu contoh dosen).
+
+## D-064 - Versi final SRS (15) dan draw.io (20 Nov 2026)
+- Istilah: langkah publikasi "pengarsipan" menjadi "penyembunyian" (Draft = published 0, sembunyi dari katalog). "Arsip" hanya untuk kamera berstatus Sold di filter dashboard. Judul sub-alur Tabel 14 menjadi "Sembunyikan kamera". Diterapkan di SRS, label Activity YGR-002 (draw.io), dan spec_uc.json. Ini default dari saran saya, bukan hasil diskusi dengan dosen.
+- Dibiarkan terbuka: arah panah dependency Model ke Controller di Class Diagram. Harus dicek dengan contoh dosen yang tidak bisa saya buka.
+- Google Docs pribadi belum diubah sesuai D-064 (tidak bisa dibaca penuh). Sumber final: SRS (15).docx dan PDF-nya.
+- UTS RPL.docx dan UTS RPL.pdf diperbarui dari SRS (15).
+
+## D-065 - Class Diagram dicek ulang terhadap contoh dosen Login Musyrif (20 Nov 2026)
+- Koreksi D-064: panah dependency Model dan View menuju controller (ApiRoutes, <<Interface>>) SUDAH sesuai contoh dosen (ModelLogin dan FormLogin menunjuk ke Auth). Tidak perlu diubah. Item "arah panah" dihapus dari daftar terbuka.
+- Yang dicek: stereotype <<Interface>> untuk controller, class view dan model tanpa stereotype, asosiasi Model ke Database dengan multiplicity "*" di sisi Database dan "1" di sisi Model, penulisan atribut dan method, dan caption Gambar 17.
+- Tidak ada perubahan pada diagram atau SRS dari pengecekan ini.

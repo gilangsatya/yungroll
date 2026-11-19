@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 // YUNGROLL: logika toko (katalog, detail, rental, pencarian, checkout Midtrans). Efek tampilan ada di js/effects/, peta lengkap di docs/CODE_MAP.md.
 // File ini satu fungsi besar (IIFE) yang dibagi jadi 9 bagian bernomor "=====". Cari nomor bagiannya buat nemu fitur.
 (() => {
@@ -856,32 +857,33 @@
       message.className = 'payment-status ' + style;
       message.textContent = text;
     }
-    // (e) Popup "pembayaran berhasil": baru muncul setelah server memverifikasi LUNAS ke Midtrans, lalu pindah ke Beranda.
+    // (e) Toast "kamera berhasil dipesan" di tengah-bawah layar: baru muncul setelah server memverifikasi LUNAS ke Midtrans.
+    // Sudah login → pindah ke halaman Pesanan; belum login → info detail order dikirim lewat email, lalu ke Beranda.
     let paidShown = false;
-    function showPaidPopup(orderId) {
+    async function showPaidPopup(orderId) {
       if (paidShown) return;
       paidShown = true;
+      const me = await meReady;
+      const loggedIn = Boolean(me && me.user);
+      const dest = loggedIn ? 'orders.html' : '/';
       const box = document.createElement('div');
-      box.className = 'paid-popup';
-      box.setAttribute('role', 'alertdialog');
-      box.setAttribute('aria-modal', 'true');
-      box.setAttribute('aria-labelledby', 'paidTitle');
-      const card = document.createElement('div');
-      card.className = 'paid-popup-card';
-      const title = document.createElement('h2');
-      title.id = 'paidTitle';
-      title.textContent = 'Pembayaran berhasil';
-      const text = document.createElement('p');
-      text.textContent = `Order ${orderId} sudah lunas. Cek email kamu untuk receipt. Kamu akan diarahkan ke beranda dalam 5 detik.`;
+      box.className = 'paid-toast';
+      box.setAttribute('role', 'status');
+      box.setAttribute('aria-live', 'polite');
+      const title = document.createElement('strong');
+      title.textContent = 'Kamera berhasil dipesan';
+      const text = document.createElement('span');
+      text.textContent = loggedIn
+        ? `Order ${orderId} sudah masuk ke halaman Pesanan. Kamu akan diarahkan sebentar lagi.`
+        : `Detail order ${orderId} dikirim lewat email (cek Gmail kamu). Kamu akan diarahkan ke beranda sebentar lagi.`;
       const go = document.createElement('a');
-      go.href = '/';
-      go.className = 'paid-popup-btn';
-      go.textContent = 'Ke beranda sekarang';
-      card.append(title, text, go);
-      box.append(card);
+      go.href = dest;
+      go.className = 'paid-toast-link';
+      go.textContent = loggedIn ? 'Lihat pesanan' : 'Ke beranda';
+      box.append(title, text, go);
       document.body.append(box);
-      go.focus();
-      setTimeout(() => location.assign('/'), 5000);
+      requestAnimationFrame(() => box.classList.add('is-visible'));
+      setTimeout(() => location.assign(dest), 5000);
     }
     // Tanya status terbaru ke server (yang nanya ke Midtrans); kalau lunas, tampilin pesan + info status receipt, lalu munculin popup berhasil.
     async function checkStatus(orderId) {

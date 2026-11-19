@@ -1,3 +1,4 @@
+// MVC: VIEW — logika dan tampilan di browser.
 /* Data kuis "Which result do you like?". Nanti bisa diisi dari dashboard admin (window.YR_QUIZ menimpa data ini).
    Pemetaan foto → unit di bawah mengikuti contoh hasil foto di data demo, BUKAN klaim kamera yang memotret. */
 export default {
