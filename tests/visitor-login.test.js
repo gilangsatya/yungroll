@@ -80,7 +80,7 @@ class FakeDB {
           const s = db.sessions.get(args[0]);
           const v = s && db.visitors.find((x) => x.id === s.visitor_id);
           return s && v && s.expires_at > args[1]
-            ? { id: s.id, csrf: s.csrf, visitor_id: v.id, name: v.name, email: v.email }
+            ? { id: s.id, csrf: s.csrf, visitor_id: v.id, name: v.name, email: v.email, picture: v.picture }
             : null;
         }
         if (sql.includes('SELECT id FROM visitors WHERE google_sub'))
@@ -162,10 +162,10 @@ class FakeDB {
           return { meta: { changes: 1 } };
         }
         if (sql.includes('INSERT INTO visitors')) {
-          const [id, google_sub, email, name, created_at, last_login_at] = args;
+          const [id, google_sub, email, name, picture, created_at, last_login_at] = args;
           const ex = db.visitors.find((x) => x.google_sub === google_sub);
-          if (ex) Object.assign(ex, { email, name, last_login_at });
-          else db.visitors.push({ id, google_sub, email, name, created_at, last_login_at });
+          if (ex) Object.assign(ex, { email, name, picture, last_login_at });
+          else db.visitors.push({ id, google_sub, email, name, picture, created_at, last_login_at });
           return { meta: { changes: 1 } };
         }
         if (sql.includes('INSERT INTO visitor_sessions')) {
@@ -336,7 +336,10 @@ test('callback: sukses membuat akun + sesi dan kembali ke halaman tujuan; state/
     ok.cb.headers.getSetCookie().join('\n'),
     /yr_visitor_dev=[a-f0-9-]{36}; Path=\/; HttpOnly; SameSite=Lax/
   );
-  assert.deepEqual([ok.me.user, db.visitors.length], [{ name: 'Ayu Lestari', email: 'ayu@example.com' }, 1]);
+  assert.deepEqual(
+    [ok.me.user, db.visitors.length],
+    [{ name: 'Ayu Lestari', email: 'ayu@example.com', picture: '' }, 1]
+  );
   for (const claims of [
     { aud: 'lain' },
     { nonce: 'lain' },
@@ -490,5 +493,30 @@ test('logout dan hapus akun: wajib same-origin + CSRF; hapus akun melepas tautan
     );
   } finally {
     restore();
+  }
+});
+
+test('foto profil Google: hanya alamat googleusercontent yang disimpan; /api/me/picture mengambil foto lewat Worker dan butuh sesi', async () => {
+  const { env, db } = setup(google);
+  const foto = 'https://lh3.googleusercontent.com/a/ayu=s96-c';
+  const ok = await login(env, { claims: { picture: foto } });
+  assert.equal(ok.me.user.picture, '/api/me/picture');
+  assert.equal(db.visitors[0].picture, foto);
+  const asing = await login(setup(google).env, { claims: { picture: 'https://evil.example/x.png' } });
+  assert.equal(asing.me.user.picture, '', 'alamat dari luar host Google tidak disimpan');
+  const real = globalThis.fetch,
+    dilihat = [];
+  globalThis.fetch = async (url) => {
+    dilihat.push(String(url));
+    return new Response(new Uint8Array([255, 216, 255]), { headers: { 'content-type': 'image/jpeg' } });
+  };
+  try {
+    const gambar = await get(env, '/api/me/picture', { cookie: ok.session });
+    assert.equal(gambar.status, 200);
+    assert.equal(gambar.headers.get('content-type'), 'image/jpeg');
+    assert.deepEqual(dilihat, [foto]);
+    assert.equal((await get(env, '/api/me/picture')).status, 404, 'tanpa sesi tidak ada foto');
+  } finally {
+    globalThis.fetch = real;
   }
 });

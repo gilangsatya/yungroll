@@ -1647,6 +1647,10 @@ html.v3-menu-open {
   padding: 0;
   list-style: none;
   overflow: hidden;
+  /* Geser mendatar ditangani JS (home-carousel.js); gerakan tegak tetap untuk scroll halaman di HP. */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
 }
 .v3 .v3-cslide {
   position: absolute;
@@ -3728,7 +3732,7 @@ html.v3-menu-open {
   text-decoration: none;
   font-weight: 600;
 }
-/* Halaman rental: split dua kolom di bawah hero (kiri katalog+harga sewa, kanan kalender+form), dan strip foto hasil jepretan referensi pada kartu rental. */
+/* Halaman rental: split dua kolom di bawah hero (kiri katalog+harga sewa, kanan kalender+form), dan strip foto hasil foto kamera referensi pada kartu rental. */
 .rent-split {
   display: grid;
   gap: 48px;
@@ -3790,6 +3794,19 @@ html.v3-menu-open {
 }
 .v3 .nav-account:hover {
   background: var(--surface);
+}
+/* Foto profil Google: bulat 28 px, tanpa latar pil yang lebar; alt kosong karena nama sudah ada di aria-label. */
+.v3 .nav-account--photo {
+  min-height: 36px;
+  padding: 0 4px;
+  max-width: none;
+}
+.v3 .nav-account-photo {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 .v3 .account-note {
   margin-top: 12px;
@@ -3911,32 +3928,48 @@ html.v3-menu-open {
 
 /* Bagian kepercayaan "Sudah dipercaya pembeli di X": kotak bergaris, teks kiri dan tombol kanan di layar lebar. */
 .v3 .v3-xtrust {
-  padding-block: 32px 0;
+  padding-block: 0 var(--section);
 }
 .v3 .v3-xtrust .v3-h2 {
   font-size: clamp(24px, 3vw, 32px);
 }
+/* Kotak "Trusted on X": di tengah, dengan aksen oranye YUNGROLL (border dan latar lembut) supaya lebih menonjol. */
 .v3 .v3-xtrust-box {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
   gap: 16px;
-  padding: 22px 24px;
-  border: 1px solid var(--line);
+  padding: 28px 24px 44px;
+  border: 1px solid var(--accent);
   border-radius: 24px;
-  background: var(--bg);
+  background: var(--accent-soft);
+  text-align: center;
+}
+/* Eyebrow dibuat blok (flex) agar tidak ada spasi baseline ekstra di atas; jarak atas dan bawah kotak jadi sama. */
+.v3 .v3-xtrust-box .eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin-inline: auto;
 }
 .v3 .v3-xtrust-box p:not(.eyebrow) {
   max-width: 56ch;
-  margin: 8px 0 0;
+  margin: 8px auto 0;
   color: var(--muted-strong);
 }
 .v3 .v3-xtrust-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 14px;
 }
 .v3 .v3-xtrust-box .v3-btn {
-  justify-self: start;
+  justify-self: center;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
 }
 .v3 .x-trust-note {
   margin-top: 12px;
@@ -3947,15 +3980,8 @@ html.v3-menu-open {
 }
 @media (min-width: 720px) {
   .v3 .v3-xtrust-box {
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    padding: 24px 32px;
-  }
-  .v3 .v3-xtrust-box .v3-btn {
-    justify-self: end;
-  }
-  .v3 .v3-xtrust-actions {
-    justify-self: end;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 36px 32px 52px;
   }
 }
 

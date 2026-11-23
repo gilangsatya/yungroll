@@ -1,6 +1,6 @@
 // MVC: MODEL — data unit rental (informasi saja).
 // Data unit rental (cuma informasi, harga contoh). Dikirim ke browser lewat /data.js sebagai window.YR_RENTALS. Nggak ada booking atau pembayaran.
-// "shots" = foto hasil jepretan sebagai referensi (dipakai ulang dari foto produk dengan brand/model sama di seed-cameras.json), bukan stok nyata.
+// "shots" = foto hasil foto kamera sebagai referensi (dipakai ulang dari foto produk dengan brand/model sama di seed-cameras.json), bukan stok nyata.
 export const rentals = [
   {
     id: 'rent-a620',

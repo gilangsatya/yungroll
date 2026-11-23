@@ -10,7 +10,7 @@ import {
   visitorSession,
   visitorTtlMs
 } from '../lib/auth.js';
-import { googleAuthUrl, googleExchange, googleReady } from '../lib/google.js';
+import { fotoGoogle, googleAuthUrl, googleExchange, googleReady } from '../lib/google.js';
 import { orderPublic } from '../data/store.js';
 
 // Cuma jalur situs sendiri yang boleh jadi tujuan setelah login (biar nggak jadi open redirect).
@@ -29,8 +29,26 @@ export async function visitorApi(req, env, path, url) {
     return json({
       success: true,
       googleEnabled: googleReady(env),
-      user: s ? { name: s.name, email: s.email } : null,
+      user: s ? { name: s.name, email: s.email, picture: s.picture ? '/api/me/picture' : '' } : null,
       csrf: s ? s.csrf : null
+    });
+  }
+  // Foto profil akun Google: browser memintanya dari situs sendiri (satu asal), lalu Worker mengambil dari host Google yang sudah dicek.
+  if (path === '/api/me/picture' && req.method === 'GET') {
+    const s = await visitorSession(req, env);
+    if (!s || !fotoGoogle(s.picture)) return json({ success: false, error: 'Foto tidak tersedia.' }, 404);
+    const up = await fetch(s.picture, { signal: AbortSignal.timeout(5000), redirect: 'error' }).catch(
+      () => null
+    );
+    const tipe = up && up.headers.get('content-type');
+    if (!up || !up.ok || !tipe || !tipe.startsWith('image/'))
+      return json({ success: false, error: 'Foto tidak tersedia.' }, 404);
+    return new Response(up.body, {
+      headers: {
+        'content-type': tipe,
+        'cache-control': 'private, max-age=86400',
+        'x-content-type-options': 'nosniff'
+      }
     });
   }
   // Langkah 1 login Google: bikin state+nonce (anti-CSRF buat OAuth) terus arahkan browser ke halaman login Google.
@@ -67,9 +85,9 @@ export async function visitorApi(req, env, path, url) {
     }
     const t = now();
     await env.DB.prepare(
-      'INSERT INTO visitors(id,google_sub,email,name,created_at,last_login_at) VALUES(?,?,?,?,?,?) ON CONFLICT(google_sub) DO UPDATE SET email=excluded.email,name=excluded.name,last_login_at=excluded.last_login_at'
+      'INSERT INTO visitors(id,google_sub,email,name,picture,created_at,last_login_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(google_sub) DO UPDATE SET email=excluded.email,name=excluded.name,picture=excluded.picture,last_login_at=excluded.last_login_at'
     )
-      .bind(id(), g.sub, g.email, g.name, t, t)
+      .bind(id(), g.sub, g.email, g.name, g.picture, t, t)
       .run();
     const v = await env.DB.prepare('SELECT id FROM visitors WHERE google_sub=?').bind(g.sub).first(),
       sid = id();

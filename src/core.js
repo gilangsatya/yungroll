@@ -78,7 +78,7 @@ export function validateProduct(body, prior) {
     conditionPhotos.length > 4 ||
     conditionPhotos.some((x) => x && !safeMedia(x))
   )
-    throw fail('Daftar gambar tidak valid. Maksimal 4 foto kondisi dan 6 hasil jepretan.');
+    throw fail('Daftar gambar tidak valid. Maksimal 4 foto kondisi dan 6 hasil foto kamera.');
   const p = {
     id: prior?.id,
     brand,
@@ -99,7 +99,7 @@ export function validateProduct(body, prior) {
   };
   if (p.condition.length > 4000 || !p.category || p.category.length > 50)
     throw fail('Deskripsi kondisi terlalu panjang atau data kamera tidak valid.');
-  // Jumlah foto nggak ada minimumnya, cuma dibatasi maksimal (4 kondisi, 6 hasil jepretan).
+  // Jumlah foto nggak ada minimumnya, cuma dibatasi maksimal (4 kondisi, 6 hasil foto kamera).
   return p;
 }
 // Validasi ulasan dari admin: nama 2-40, bintang 1-5, isi 10-300, unit boleh kosong (maks 60). prior = data lama kalau cuma update sebagian.

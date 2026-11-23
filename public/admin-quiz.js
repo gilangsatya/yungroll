@@ -187,7 +187,7 @@
         el(
           'p',
           'field-help',
-          'Belum ada foto. Tambahkan foto hasil jepretan di bawah. Tanpa foto, kuis tidak tampil di beranda.'
+          'Belum ada foto. Tambahkan hasil foto kamera di bawah. Tanpa foto, kuis tidak tampil di beranda.'
         )
       );
   }

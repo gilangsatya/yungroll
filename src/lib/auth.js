@@ -56,7 +56,7 @@ export async function visitorSession(req, env) {
   const sid = cookieValue(req, visitorName(req));
   if (!/^[a-f0-9-]{36}$/.test(sid)) return null;
   return env.DB.prepare(
-    'SELECT s.id,s.csrf,v.id AS visitor_id,v.name,v.email FROM visitor_sessions s JOIN visitors v ON v.id=s.visitor_id WHERE s.id=? AND s.expires_at>?'
+    'SELECT s.id,s.csrf,v.id AS visitor_id,v.name,v.email,v.picture FROM visitor_sessions s JOIN visitors v ON v.id=s.visitor_id WHERE s.id=? AND s.expires_at>?'
   )
     .bind(sid, epoch())
     .first();

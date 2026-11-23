@@ -213,7 +213,7 @@
         })
     );
   }
-  // Sama kayak conditionField(), tapi buat daftar foto hasil jepretan.
+  // Sama kayak conditionField(), tapi buat daftar foto hasil foto kamera.
   function sampleField() {
     const el = $('#samplePhotoList');
     const saved = state.shots.map(
@@ -226,7 +226,7 @@
     );
     el.innerHTML =
       [...saved, ...pending].join('') ||
-      '<p class="admin-note">Belum ada hasil jepretan. Pilih file untuk melihat preview sebelum menyimpan.</p>';
+      '<p class="admin-note">Belum ada hasil foto kamera. Pilih file untuk melihat preview sebelum menyimpan.</p>';
     el.querySelectorAll('[data-remove-sample]').forEach(
       (b) =>
         (b.onclick = () => {

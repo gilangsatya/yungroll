@@ -74,6 +74,12 @@ export async function googleExchange(env, req, code, nonce) {
   return {
     sub: String(p.sub),
     email: String(p.email).slice(0, 120),
-    name: String(p.name || p.email.split('@')[0]).slice(0, 100)
+    name: String(p.name || p.email.split('@')[0]).slice(0, 100),
+    picture: fotoGoogle(p.picture)
   };
 }
+// Foto profil hanya disimpan kalau alamatnya dari host foto Google (googleusercontent.com, https); selain itu dikosongkan.
+export const fotoGoogle = (url) =>
+  typeof url === 'string' && /^https:\/\/[a-z0-9.-]+\.googleusercontent\.com\/[^\s]{1,400}$/i.test(url)
+    ? url
+    : '';

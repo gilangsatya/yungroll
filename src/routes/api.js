@@ -29,7 +29,12 @@ export async function api(req, env, ctx, path, url) {
   // Rute /api/admin/* dilempar ke file terpisah (routes/admin.js).
   if (path.startsWith('/api/admin/')) return adminRoutes(req, env, path);
   // Rute akun pengunjung opsional (login Google, Pesanan saya) dilempar ke routes/visitor.js.
-  if (path === '/api/me' || path === '/api/my/orders' || path.startsWith('/api/auth/'))
+  if (
+    path === '/api/me' ||
+    path === '/api/me/picture' ||
+    path === '/api/my/orders' ||
+    path.startsWith('/api/auth/')
+  )
     return visitorApi(req, env, path, url);
   // Dipanggil frontend checkout buat tau Turnstile (anti-bot) lagi aktif apa nggak, dan site key publiknya.
   if (path === '/api/security/config' && req.method === 'GET')
@@ -295,8 +300,14 @@ export async function api(req, env, ctx, path, url) {
     const order = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?')
       .bind(String(b.order_id))
       .first();
-    if (!order || Number(b.gross_amount) !== order.amount)
-      throw err('Order webhook tidak dikenal/nominal tidak cocok.', 404);
+    // Order tidak dikenal (misalnya tes dari dashboard Midtrans): tanda tangan sudah diverifikasi di atas, jadi dibalas 200
+    // supaya Midtrans tidak mengulang. Tidak ada data yang diubah; hanya dicatat di log (ID dipotong, tanpa rahasia).
+    if (!order) {
+      console.warn('Notifikasi Midtrans untuk order tidak dikenal:', String(b.order_id).slice(0, 80));
+      return json({ success: true, matched: false });
+    }
+    // Order dikenal tapi nominal tidak cocok tetap ditolak, karena itu tanda ada yang tidak beres.
+    if (Number(b.gross_amount) !== order.amount) throw err('Nominal webhook tidak cocok.', 404);
     const updated = await checkAndSetPaid(env, order);
     if (updated.status === 'paid') ctx.waitUntil(maybeReceipt(env, order.order_id));
     return json({ success: true });

@@ -14,3 +14,7 @@ node_modules/
 
 # berkas kunci sementara Word/Excel
 ~$*
+
+# tugas kuliah, bukan bagian website
+academic/
+portfolio/

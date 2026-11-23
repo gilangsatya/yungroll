@@ -65,8 +65,25 @@
     a.className = 'nav-account';
     if (me.user) {
       a.href = 'orders.html';
-      a.textContent = me.user.name.split(' ')[0] || 'Akun';
+      const namaDepan = me.user.name.split(' ')[0] || 'Akun';
       a.setAttribute('aria-label', 'My orders — ' + me.user.name);
+      if (me.user.picture) {
+        // Foto profil Google (bulat). Kalau gagal dimuat, kembali ke nama depan supaya navbar tetap terbaca.
+        a.classList.add('nav-account--photo');
+        const foto = document.createElement('img');
+        foto.className = 'nav-account-photo';
+        foto.src = me.user.picture;
+        foto.alt = '';
+        foto.width = 28;
+        foto.height = 28;
+        foto.onerror = () => {
+          a.classList.remove('nav-account--photo');
+          a.textContent = namaDepan;
+        };
+        a.appendChild(foto);
+      } else {
+        a.textContent = namaDepan;
+      }
     } else {
       // Belum login: tombolnya cuma ikon orang (bukan pil warna) biar gak lebih menonjol dari logo, mengikuti gaya Apple.
       a.href = '/api/auth/google/start?return=' + encodeURIComponent(location.pathname + location.search);
@@ -223,7 +240,7 @@
     render();
   }
   // ===== 5. GALERI: daftar foto contoh, carousel beranda, tembok galeri =====
-  // Foto contoh hasil jepretan digicam (assets/photos/). Ukurannya dicatat biar tembok galeri nggak geser waktu gambar baru muncul.
+  // Foto contoh hasil foto kamera digicam (assets/photos/). Ukurannya dicatat biar tembok galeri nggak geser waktu gambar baru muncul.
   const galleryPhotos = [
     {
       f: 'photos/hasil-19.jpeg',
@@ -470,7 +487,7 @@
           `<figure class="gallery-cell" data-label="${esc(p.label)}"><img src="${image(p.f)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"></figure>`
       )
       .join('');
-  // ===== 7. DETAIL KAMERA: info unit, foto kondisi, hasil jepretan, lightbox =====
+  // ===== 7. DETAIL KAMERA: info unit, foto kondisi, hasil foto kamera, lightbox =====
   // Galeri detail unit dan lightbox (tombol panah dan swipe di HP).
   let lightboxImages = [],
     lightboxAt = 0;

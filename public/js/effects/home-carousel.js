@@ -22,10 +22,11 @@ if (carousel && row) {
 
   let userPaused = false,
     hovered = false,
+    dragging = false,
     onScreen = false,
     timer = 0;
   const autoplay = motionOk() && n > 1;
-  const playing = () => autoplay && !userPaused && !hovered && onScreen && !document.hidden;
+  const playing = () => autoplay && !userPaused && !hovered && !dragging && onScreen && !document.hidden;
   function plan() {
     clearTimeout(timer);
     timer = playing()
@@ -55,6 +56,39 @@ if (carousel && row) {
     hovered = false;
     plan();
   });
+  // Geser manual (sentuh dan mouse): catat titik awal, lalu pindah slide saat jari/mouse dilepas.
+  // Hanya gerakan mendatar yang dihitung; gerakan tegak dibiarkan untuk scroll halaman (touch-action: pan-y di CSS).
+  let downX = 0,
+    downY = 0,
+    downAt = 0,
+    dragId = null;
+  row.addEventListener('pointerdown', (e) => {
+    if (n < 2) return;
+    dragging = true;
+    dragId = e.pointerId;
+    downX = e.clientX;
+    downY = e.clientY;
+    downAt = performance.now();
+    plan();
+  });
+  row.addEventListener('pointerup', (e) => {
+    if (e.pointerId !== dragId) return;
+    dragging = false;
+    dragId = null;
+    const step = swipeStep(e.clientX - downX, e.clientY - downY, performance.now() - downAt);
+    if (step !== 0) {
+      at = (at + step + n) % n;
+      render();
+    }
+    plan();
+  });
+  // Cegah drag gambar bawaan browser (ghost image di desktop) yang membatalkan geser mouse.
+  row.addEventListener('dragstart', (e) => e.preventDefault());
+  row.addEventListener('pointercancel', () => {
+    dragging = false;
+    dragId = null;
+    plan();
+  });
   document.addEventListener('visibilitychange', plan);
   if ('IntersectionObserver' in window)
     new IntersectionObserver(
@@ -65,4 +99,16 @@ if (carousel && row) {
       { threshold: 0.3 }
     ).observe(row);
   plan();
+}
+
+/* Menentukan slide mana yang dituju setelah geser selesai.
+   Hasil: 1 = slide berikutnya (geser ke kiri), -1 = slide sebelumnya (geser ke kanan), 0 = tidak pindah.
+   Geser dianggap swipe bila mendatar (lebih lebar dari tegak), jaraknya minimal 40px, dan
+   jarak minimal 90px atau cukup cepat (lebih dari 0.3px per ms) supaya sentuhan tidak salah pindah. */
+function swipeStep(dx, dy, elapsedMs) {
+  const jarak = Math.abs(dx);
+  if (jarak < 40 || jarak <= Math.abs(dy)) return 0;
+  const cepat = jarak / Math.max(elapsedMs, 1) > 0.3;
+  if (jarak < 90 && !cepat) return 0;
+  return dx < 0 ? 1 : -1;
 }
