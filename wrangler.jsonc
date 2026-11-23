@@ -1,0 +1,47 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "yungroll-test",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-10-23",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/data.js",
+      "/admin",
+      "/admin.html",
+      "/checkout",
+      "/checkout.html",
+      "/",
+      "/index.html",
+      "/assets/uploads/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "yungroll-test-db",
+      "database_id": "6d9b18b9-ad9a-4d5c-9691-181f8d75208c",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "PHOTOS",
+      "bucket_name": "yungroll-test-photos"
+    }
+  ],
+  "vars": {
+    "BITESHIP_BASE_URL": "https://api.biteship.com",
+    "BITESHIP_ORIGIN_POSTAL_CODE": "55281",
+    "BITESHIP_COURIERS": "jne",
+    "BITESHIP_ITEM_WEIGHT_GRAMS": "1000",
+    "BITESHIP_ITEM_LENGTH_CM": "20",
+    "BITESHIP_ITEM_WIDTH_CM": "15",
+    "BITESHIP_ITEM_HEIGHT_CM": "12",
+    "ENABLE_TEST_PAYMENT": "true",
+    "TURNSTILE_SITE_KEY": "",
+    "GOOGLE_CLIENT_ID": "958969181797-6lp4e0spnmg93ch75n5cjok08qi0vl7t.apps.googleusercontent.com"
+  }
+}

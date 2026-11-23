@@ -1,0 +1,72 @@
+BUKTI SERTIFIKAT HTTPS - YUNGROLL
+Diambil: 2026-11-03 18:29 UTC (dari komputer pengembang, lewat openssl)
+Isi file ini informasi publik sertifikat; tidak ada rahasia.
+
+=== www.yungroll.com ===
+subject=CN=yungroll.com
+issuer=C=US, O=Google Trust Services, CN=WE1
+notBefore=Nov  3 17:28:44 2026 GMT
+notAfter=Feb  1 18:28:42 2027 GMT
+sha256 Fingerprint=07:9F:74:06:E1:5D:38:1C:AB:C8:4C:67:10:B9:AA:72:2F:24:64:2C:F0:FE:1A:E3:C8:0E:CE:57:B5:99:54:DC
+X509v3 Subject Alternative Name: 
+    DNS:yungroll.com, DNS:www.yungroll.com, DNS:*.www.yungroll.com
+Protokol: Protocol: TLSv1.3
+Header HSTS: Strict-Transport-Security: max-age=31536000; includeSubDomains
+--- sertifikat (PEM) ---
+-----BEGIN CERTIFICATE-----
+MIIDmzCCA0GgAwIBAgIQJf/W9GpffOkTPTluiFYp4jAKBggqhkjOPQQDAjA7MQsw
+CQYDVQQGEwJVUzEeMBwGA1UEChMVR29vZ2xlIFRydXN0IFNlcnZpY2VzMQwwCgYD
+VQQDEwNXRTEwHhcNMjYxMTAzMTcyODQ0WhcNMjcwMjAxMTgyODQyWjAXMRUwEwYD
+VQQDEwx5dW5ncm9sbC5jb20wWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAAQ7Isbd
+aXlhOlgUb7nLIefOWRQ0z5nIf4POisagZ91TmwbNCjcNe02iHNhgez9oS53skVSY
+GELIwPdXtOs409KBo4ICSTCCAkUwDgYDVR0PAQH/BAQDAgeAMBMGA1UdJQQMMAoG
+CCsGAQUFBwMBMAwGA1UdEwEB/wQCMAAwHQYDVR0OBBYEFGBL7i0r+5HYxK2pBNbS
+YlbCp/r9MB8GA1UdIwQYMBaAFJB3kjVnxP+ozKnme9mAeXvMk/k4MDUGCCsGAQUF
+BwEBBCkwJzAlBggrBgEFBQcwAoYZaHR0cDovL2kucGtpLmdvb2cvd2UxLmNydDA9
+BgNVHREENjA0ggx5dW5ncm9sbC5jb22CEHd3dy55dW5ncm9sbC5jb22CEioud3d3
+Lnl1bmdyb2xsLmNvbTATBgNVHSAEDDAKMAgGBmeBDAECATA2BgNVHR8ELzAtMCug
+KaAnhiVodHRwOi8vYy5wa2kuZ29vZy93ZTEvTW10a2dLMjF4Ym8uY3JsMIIBCwYK
+KwYBBAHWeQIEAgSB/ASB+QD3AHYATGPcmOWcHauI9h6KPd6uj6tEozd7X5uUw/uh
+nPzBviYAAAGhoqu5ewAABAMARzBFAiEAtDPySfjmZhdFB0WpdbQM0XEEum4fvCrz
+13fvwTdklgYCIEIXeH0ligC3fu2ZJbMmCY5kb39T/Q5KDBKQ3isMDXjGAH0AooEA
+GHNOF24dR+CVQPOBulRml81jqENQcW64CU7a8Q0AAAGhoqu6NgAIAAAFADa90SAE
+AwBGMEQCIHgLXoF8JbpDvsVa/u3ST1BtR6XXWIua4aKyzD+sZWR3AiAT3HdNhXer
+t4jadLjzUfC5UcowUkhGLbBFHv8ecR96CTAKBggqhkjOPQQDAgNIADBFAiEAw+6/
+q5+0PVdd0y7jWtnQV2Ezst+/Ltwo02q3I0dV2ugCIGhWTMFZuibt1ENzP/x03Y46
+tiv2QNCxyMAtz7ilGrho
+-----END CERTIFICATE-----
+
+=== yungroll-test.yungroll-gilang.workers.dev ===
+subject=CN=yungroll-gilang.workers.dev
+issuer=C=US, O=Let's Encrypt, CN=YE1
+notBefore=Oct 30 05:57:12 2026 GMT
+notAfter=Jan 28 05:57:11 2027 GMT
+sha256 Fingerprint=1A:C2:8A:7E:70:9F:44:09:EF:8E:03:27:F6:BC:67:B0:06:2B:01:A5:75:38:F1:07:56:A5:0F:B8:A9:97:99:F6
+X509v3 Subject Alternative Name: 
+    DNS:*.yungroll-gilang.workers.dev, DNS:yungroll-gilang.workers.dev
+Protokol: Protocol: TLSv1.3
+Header HSTS: Strict-Transport-Security: max-age=31536000; includeSubDomains
+--- sertifikat (PEM) ---
+-----BEGIN CERTIFICATE-----
+MIIDxTCCA0qgAwIBAgISBvIbplgagznjD36tjfL36vmLMAoGCCqGSM49BAMDMDMx
+CzAJBgNVBAYTAlVTMRYwFAYDVQQKEw1MZXQncyBFbmNyeXB0MQwwCgYDVQQDEwNZ
+RTEwHhcNMjYxMDMwMDU1NzEyWhcNMjcwMTI4MDU1NzExWjAmMSQwIgYDVQQDExt5
+dW5ncm9sbC1naWxhbmcud29ya2Vycy5kZXYwWTATBgcqhkjOPQIBBggqhkjOPQMB
+BwNCAARPWJ8/j4/fRAQmdcWZVCuvIaiVOLKkySpgNu6b1VBh+j7Se2nw0qOJDCo6
+BPBicrBJzHSYh8Iye9FRcCYAci2qo4ICSTCCAkUwDgYDVR0PAQH/BAQDAgeAMBMG
+A1UdJQQMMAoGCCsGAQUFBwMBMAwGA1UdEwEB/wQCMAAwHQYDVR0OBBYEFLJULQKx
+MonMWRakwtnofAIB2lZXMB8GA1UdIwQYMBaAFLsgykcL/tflnPmPCSqjjDdFsbzY
+MDMGCCsGAQUFBwEBBCcwJTAjBggrBgEFBQcwAoYXaHR0cDovL3llMS5pLmxlbmNy
+Lm9yZy8wRQYDVR0RBD4wPIIdKi55dW5ncm9sbC1naWxhbmcud29ya2Vycy5kZXaC
+G3l1bmdyb2xsLWdpbGFuZy53b3JrZXJzLmRldjATBgNVHSAEDDAKMAgGBmeBDAEC
+ATAuBgNVHR8EJzAlMCOgIaAfhh1odHRwOi8veWUxLmMubGVuY3Iub3JnLzEyLmNy
+bDCCAQ0GCisGAQQB1nkCBAIEgf4EgfsA+QB2AByfaCzp+vBFaVD4G5aKh93bMhDY
+TObIsuOCUkrEz1mfAAABoYuXyQAAAAQDAEcwRQIgA9RFkWpE+zNE0cr4I3xwT38W
+u2ooa7Zfw6MneZ5LMnkCIQDgbSUbz9eB2ASS7pc4jFH2p2JGLTMdKnTmHsAOJrLj
+kwB/ABqLnWuN15HRzQVJ7bYDVdYGtk+tMNtx/niPD8fI+8SxAAABoYuX0GQACAAA
+BQAP9anaBAMASDBGAiEAty7ffkOjv0dkOeoBbgzb/T05/c506QMfhFun0slmb2EC
+IQC/kyjl7dH+ogsjjsTGOlqHyv1ix7T/GOyARc4QJQji2TAKBggqhkjOPQQDAwNp
+ADBmAjEA6hGsjg26p+HPo7M+HNNt4VmqSNHrLkVTjP3ITUtLvqz1nu/kJLBXKB1n
+Ar5RRrjhAjEA6McvWDfuK0kjvvxf/8cIUbmVao7T1Oji8ov9d9yGSX4iUfjMgZfR
+r2fYWfgaQErH
+-----END CERTIFICATE-----

@@ -1,0 +1,45 @@
+/* MVC: VIEW — tampilan halaman di browser. */
+/* base.css — reset minimal untuk halaman publik. Seluruh tampilan diatur style.css (dimuat sesudah file ini).
+   Sejak redesign "Flash Diary", aturan lama Flash Editorial yang tidak di-scope dihapus agar tidak bocor ke tata letak HP. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+}
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

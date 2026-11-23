@@ -1,0 +1,274 @@
+<!doctype html>
+<!-- MVC: VIEW — halaman yang tampil di browser. -->
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="#ffffff" name="theme-color" />
+    <meta
+      content="Jelajahi koleksi digicam yungroll, hasil foto, rental kamera, dan panduan penggunaan."
+      name="description" />
+    <title>Checkout Digicam — yungroll</title>
+    <link href="assets/logo.svg" rel="icon" type="image/svg+xml" />
+    <link href="css/base.css" rel="stylesheet" />
+    <link href="css/style.css" rel="stylesheet" />
+  </head>
+  <body class="v3" data-page="checkout" data-theme="v3">
+    <header class="navbar" id="siteTop">
+      <div class="nav-inner">
+        <a aria-label="yungroll — beranda" class="wordmark" href="index.html">yungroll</a>
+        <nav aria-label="Navigasi utama" class="nav-main" id="mainNav">
+          <a href="shop.html">Catalog</a><a href="rent.html">Rental</a><a href="gallery.html">Gallery</a
+          ><a href="guide.html">Guide</a>
+        </nav>
+        <div class="nav-tools">
+          <a
+            aria-label="yungroll di X (Twitter), buka di tab baru"
+            class="nav-social"
+            href="https://x.com/_yungroll"
+            rel="noopener noreferrer"
+            target="_blank"
+            ><svg aria-hidden="true" focusable="false" height="18" viewBox="0 0 24 24" width="18">
+              <path
+                d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+                fill="currentColor"></path></svg></a
+          ><button aria-label="Buka pencarian" class="search-button" data-search-open="" type="button">
+            <svg aria-hidden="true" focusable="false" height="20" viewBox="0 0 24 24" width="20">
+              <circle
+                cx="10.5"
+                cy="10.5"
+                fill="none"
+                r="6.5"
+                stroke="currentColor"
+                stroke-width="1.8"></circle>
+              <path
+                d="M15.5 15.5 21 21"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-width="1.8"></path>
+            </svg></button
+          ><button
+            aria-controls="mainNav"
+            aria-expanded="false"
+            aria-label="Buka menu"
+            class="nav-menu-toggle"
+            data-mobile-toggle=""
+            type="button">
+            <span aria-hidden="true" class="burger"><i></i><i></i></span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="inner-intro content-wrap">
+        <p class="eyebrow">CHECKOUT / ONE CAMERA</p>
+        <div class="inner-title-row">
+          <h1>One camera.<br /><i>One order.</i></h1>
+          <p>Isi data penerima dan alamat pengiriman, lalu pilih layanan pengiriman yang tersedia.</p>
+        </div>
+      </section>
+      <div class="content-wrap checkout-layout">
+        <form class="checkout-form" id="checkoutForm">
+          <section class="checkout-panel">
+            <h2><span>01</span> Buyer details</h2>
+            <div class="form-grid">
+              <label
+                >Nama lengkap
+                <input
+                  autocomplete="name"
+                  name="name"
+                  minlength="3"
+                  maxlength="100"
+                  placeholder="Nama penerima"
+                  required="" /></label
+              ><label
+                >Nomor WhatsApp
+                <input
+                  autocomplete="tel"
+                  inputmode="tel"
+                  name="phone"
+                  minlength="10"
+                  maxlength="18"
+                  pattern="(\+62|62|0)8[0-9]{8,11}"
+                  title="Nomor Indonesia, contoh 081234567890"
+                  placeholder="08xxxxxxxxxx"
+                  required="" /></label
+              ><label class="full"
+                >Email penerima receipt
+                <input
+                  autocomplete="email"
+                  name="email"
+                  placeholder="nama@email.com"
+                  type="email"
+                  maxlength="120"
+                  required /></label
+              ><label class="full"
+                >Konfirmasi email (ketik ulang)
+                <input
+                  autocomplete="off"
+                  name="emailConfirm"
+                  placeholder="Ketik ulang alamat email"
+                  type="email"
+                  maxlength="120"
+                  required
+              /></label>
+              <p class="checkout-hint" id="emailHelp" role="status" aria-live="polite">
+                Pastikan kedua alamat email sama. Email receipt dikirim ke alamat tersebut setelah pembayaran
+                terverifikasi.
+              </p>
+            </div>
+          </section>
+          <section class="checkout-panel">
+            <h2><span>02</span> Shipping address</h2>
+            <label
+              >Alamat lengkap
+              <textarea
+                autocomplete="street-address"
+                name="address"
+                minlength="15"
+                maxlength="600"
+                placeholder="Nama jalan, nomor rumah, kelurahan, RT/RW, patokan... "
+                required=""
+                rows="4"></textarea>
+            </label>
+            <div class="area-search">
+              <label
+                >Cari wilayah atau kode pos
+                <input
+                  aria-controls="areaList"
+                  aria-expanded="false"
+                  autocomplete="off"
+                  id="areaSearch"
+                  placeholder="Contoh: 16680 atau Dramaga"
+                  required=""
+                  type="search"
+              /></label>
+              <div class="area-results" hidden="" id="areaList"></div>
+              <p class="checkout-hint" id="areaStatus">
+                Pilih salah satu hasil wilayah untuk memastikan area tujuan valid.
+              </p>
+            </div>
+            <button class="pill-dark" id="getRates" type="button">Cek ongkir</button>
+            <div aria-live="polite" class="shipping-result" id="shippingResult">
+              <p>Masukkan wilayah tujuan untuk melihat pilihan layanan pengiriman.</p>
+            </div>
+          </section>
+          <section class="checkout-panel" id="whatsappConsentPanel">
+            <h2><span>03</span> Order notifications</h2>
+            <p class="checkout-hint">
+              Email receipt Sandbox akan dikirim <strong>hanya jika</strong> pembayaran terverifikasi, domain
+              email sudah diverifikasi, dan pengiriman email diaktifkan oleh admin. Tombol WhatsApp pada email
+              membuka chat dengan nomor pesanan terisi; tidak mengirim pesan otomatis. Simpan Order ID jika
+              email tidak diterima.
+            </p>
+          </section>
+          <section class="checkout-panel" id="paymentPanel">
+            <h2><span>04</span> Sandbox payment</h2>
+            <p class="checkout-hint sandbox-callout">
+              MODE SANDBOX — transaksi simulasi, bukan pembelian atau pembayaran sungguhan.
+            </p>
+            <div id="turnstileMount" aria-label="Verifikasi anti-bot" hidden></div>
+            <p class="checkout-hint" id="sandboxConfigStatus" role="status">
+              Menghubungkan Midtrans Sandbox…
+            </p>
+            <button class="pill-dark" id="payWithMidtrans" type="submit" disabled>
+              Bayar dengan Midtrans Sandbox
+            </button>
+            <p class="checkout-hint" id="payHint" aria-live="polite">
+              Untuk alur checkout lengkap, lengkapi formulir, pilih wilayah, dan cek ongkir terlebih dahulu.
+            </p>
+            <p class="checkout-hint x-trust-note">
+              Ragu sebelum membayar?
+              <a href="https://x.com/_yungroll" rel="noopener noreferrer" target="_blank"
+                >Lihat rekam jejak yungroll di X ↗</a
+              >
+            </p>
+            <div aria-live="polite" class="payment-status" id="paymentStatus"></div>
+            <a
+              class="outline-link"
+              href="#"
+              id="midtransRedirectFallback"
+              hidden
+              target="_blank"
+              rel="noopener noreferrer"
+              >Buka halaman pembayaran Midtrans ↗</a
+            ><button class="outline-link" id="checkPaymentStatus" hidden type="button">
+              Periksa status pembayaran
+            </button>
+          </section>
+        </form>
+        <aside class="checkout-summary" id="checkoutSummary">
+          <h2>Order summary</h2>
+          <div id="checkoutProduct"></div>
+          <div class="summary-row"><span>Subtotal</span><strong id="summarySubtotal">—</strong></div>
+          <div class="summary-row">
+            <span>Ongkir</span><strong id="summaryShipping">Belum dipilih</strong>
+          </div>
+          <div class="summary-row total">
+            <span>Total checkout Sandbox</span><strong id="summaryTotal">—</strong>
+          </div>
+          <p>
+            Pembayaran Sandbox hanya simulasi. Belum ada pesanan nyata, perubahan stok, atau pengiriman
+            otomatis.
+          </p>
+          <a class="outline-link" href="shop.html">← Back to catalog</a>
+        </aside>
+      </div>
+    </main>
+    <footer class="footer">
+      <div class="content-wrap">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <p class="footer-mark">yungroll</p>
+            <p>Curated digicams, new stories.<br />Digicam pilihan dari Yogyakarta.</p>
+          </div>
+          <nav aria-label="Tautan footer" class="footer-links">
+            <div>
+              <small>EXPLORE</small><a href="shop.html">Catalog</a><a href="rent.html">Rental</a
+              ><a href="gallery.html">Gallery</a><a href="guide.html">Guide</a>
+            </div>
+            <div>
+              <small>BELANJA</small><a href="orders.html">My orders</a><span>Satu unit per pesanan</span
+              ><span>Kirim ke seluruh Indonesia</span><span>Bayar lewat Midtrans</span
+              ><span>Rental khusus warga Yogyakarta</span>
+            </div>
+            <div>
+              <small>BANTUAN</small><a href="guide.html">Camera guide</a
+              ><a href="guide.html#memory">Memory cards</a><a href="guide.html#transfer">Photo transfer</a
+              ><a data-wa-link="" hidden="" href="#" rel="noopener noreferrer" target="_blank"
+                >Chat WhatsApp</a
+              >
+            </div>
+          </nav>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2026 yungroll</span><span>CURATED DIGICAMS · YOGYAKARTA</span>
+        </div>
+      </div>
+    </footer>
+    <dialog aria-label="Cari kamera" class="search-modal" id="site-search">
+      <div class="modal-header">
+        <strong>Search cameras.</strong
+        ><button aria-label="Tutup" data-close-modal="" type="button">×</button>
+      </div>
+      <form action="shop.html">
+        <label class="global-search"
+          ><span>⌕</span
+          ><input
+            autocomplete="off"
+            id="global-search-input"
+            name="search"
+            placeholder="Coba Canon, Sony, compact…"
+            required=""
+            type="search" /><button type="submit">Search →</button></label
+        >
+      </form>
+      <div id="global-suggestions"></div>
+    </dialog>
+    <div aria-live="polite" class="toast" id="toast" role="status"></div>
+    <script src="data.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/effects/main.js" type="module"></script>
+  </body>
+</html>
