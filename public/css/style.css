@@ -3056,6 +3056,9 @@ html.v3-menu-open {
   text-decoration: underline;
   cursor: pointer;
 }
+.v3 .checkout-panel .area-fields {
+  margin-bottom: 24px;
+}
 .v3 .checkout-panel .area-fields input[readonly] {
   background: var(--surface);
   color: var(--muted);
