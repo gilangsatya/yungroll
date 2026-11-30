@@ -842,21 +842,34 @@
             'Midtrans belum terhubung. Isi MIDTRANS_CLIENT_KEY dan MIDTRANS_SERVER_KEY di .env, lalu restart server.';
           return;
         }
-        // Mode Production: sembunyikan label Sandbox dan pakai tulisan tombol biasa.
+        // Sesuaikan teks UI dengan mode: Sandbox menampilkan penanda simulasi; Production netral.
         liveMode = !cfg.sandbox;
+        const callout = $('.sandbox-callout'),
+          head = $('#paymentPanel h2'),
+          totalLabel = $('#checkoutSummary .summary-row.total span'),
+          sandboxNote = $('#checkoutSummary > p'),
+          notifHint = $('#whatsappConsentPanel .checkout-hint');
         if (liveMode) {
           modeName = 'Midtrans';
-          const callout = $('.sandbox-callout');
           if (callout) callout.hidden = true;
-          const head = $('#paymentPanel h2');
           if (head && head.lastChild) head.lastChild.textContent = ' Pembayaran';
           payBtn.textContent = 'Bayar dengan Midtrans';
-          const totalLabel = $('#checkoutSummary .summary-row.total span'),
-            sandboxNote = $('#checkoutSummary > p');
           if (totalLabel) totalLabel.textContent = 'Total checkout';
           if (sandboxNote)
             sandboxNote.textContent =
               'Setelah pembayaran terverifikasi, pesanan diproses dan stok otomatis diperbarui.';
+        } else {
+          modeName = 'Midtrans Sandbox';
+          if (callout) callout.hidden = false;
+          if (head && head.lastChild) head.lastChild.textContent = ' Sandbox payment';
+          payBtn.textContent = 'Bayar dengan Midtrans Sandbox';
+          if (totalLabel) totalLabel.textContent = 'Total checkout Sandbox';
+          if (sandboxNote)
+            sandboxNote.textContent =
+              'Pembayaran Sandbox hanya simulasi. Belum ada pesanan nyata, perubahan stok, atau pengiriman otomatis.';
+          if (notifHint)
+            notifHint.innerHTML =
+              'Email receipt Sandbox akan dikirim <strong>hanya jika</strong> pembayaran terverifikasi, domain email sudah diverifikasi, dan pengiriman email diaktifkan oleh admin. Tombol WhatsApp pada email membuka chat dengan nomor pesanan terisi; tidak mengirim pesan otomatis. Simpan Order ID jika email tidak diterima.';
         }
         let popupAvailable = true;
         try {
@@ -1067,7 +1080,7 @@
           showPaidPopup(orderId);
         } else if (st === 'pending' || st === 'review')
           show(
-            `Status pembayaran: ${st.toUpperCase()}. Order: ${orderId}. Coba cek lagi setelah menyelesaikan simulasi.`,
+            `Status pembayaran: ${st.toUpperCase()}. Order: ${orderId}. Coba cek lagi setelah menyelesaikan ${liveMode ? 'pembayaran' : 'simulasi'}.`,
             'payment-pending'
           );
         else show(`Status transaksi: ${st.toUpperCase()}. Order: ${orderId}.`, 'payment-pending');

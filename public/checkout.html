@@ -203,23 +203,23 @@
           <section class="checkout-panel" id="whatsappConsentPanel">
             <h2><span>03</span> Order notifications</h2>
             <p class="checkout-hint">
-              Email receipt Sandbox akan dikirim <strong>hanya jika</strong> pembayaran terverifikasi, domain
+              Email receipt akan dikirim <strong>hanya jika</strong> pembayaran terverifikasi, domain
               email sudah diverifikasi, dan pengiriman email diaktifkan oleh admin. Tombol WhatsApp pada email
               membuka chat dengan nomor pesanan terisi; tidak mengirim pesan otomatis. Simpan Order ID jika
               email tidak diterima.
             </p>
           </section>
           <section class="checkout-panel" id="paymentPanel">
-            <h2><span>04</span> Sandbox payment</h2>
-            <p class="checkout-hint sandbox-callout">
+            <h2><span>04</span> Pembayaran</h2>
+            <p class="checkout-hint sandbox-callout" hidden>
               MODE SANDBOX — transaksi simulasi, bukan pembelian atau pembayaran sungguhan.
             </p>
             <div id="turnstileMount" aria-label="Verifikasi anti-bot" hidden></div>
             <p class="checkout-hint" id="sandboxConfigStatus" role="status">
-              Menghubungkan Midtrans Sandbox…
+              Menghubungkan Midtrans…
             </p>
             <button class="pill-dark" id="payWithMidtrans" type="submit" disabled>
-              Bayar dengan Midtrans Sandbox
+              Bayar dengan Midtrans
             </button>
             <p class="checkout-hint" id="payHint" aria-live="polite">
               Untuk alur checkout lengkap, lengkapi formulir, pilih wilayah, dan cek ongkir terlebih dahulu.
@@ -252,11 +252,10 @@
             <span>Ongkir</span><strong id="summaryShipping">Belum dipilih</strong>
           </div>
           <div class="summary-row total">
-            <span>Total checkout Sandbox</span><strong id="summaryTotal">—</strong>
+            <span>Total checkout</span><strong id="summaryTotal">—</strong>
           </div>
           <p>
-            Pembayaran Sandbox hanya simulasi. Belum ada pesanan nyata, perubahan stok, atau pengiriman
-            otomatis.
+            Setelah pembayaran terverifikasi, pesanan diproses dan stok otomatis diperbarui.
           </p>
           <a class="outline-link" href="shop.html">← Back to catalog</a>
         </aside>

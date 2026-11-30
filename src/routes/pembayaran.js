@@ -5,7 +5,7 @@
    ApiRoutes → OrderModel.claimReceipt() → ResendAPI.sendResend() → OrderModel.updateReceipt().
    Status bayar (orders.status) dan status receipt (orders.receipt_status) tetap dipisah. */
 import { id } from '../lib/http.js';
-import { getMidtransStatus } from '../integrations/midtrans.js';
+import { getMidtransStatus, midtransEnv } from '../integrations/midtrans.js';
 import { emailConfig, sendResend } from '../integrations/email.js';
 import { claimReceipt, getOrder, updatePayment, updateReceipt } from '../data/store.js';
 import { paymentState, receiptHTML } from '../core.js';
@@ -35,11 +35,14 @@ export async function sendReceipt(env, orderId, force = false) {
   const allowed = force ? ['not_sent', 'failed', 'accepted'] : ['not_sent'];
   if (!(await claimReceipt(env, orderId, allowed))) return;
   const attemptId = id('mail-');
+  const sandbox = midtransEnv(env) !== 'production';
   try {
     const providerId = await sendResend(env, {
       to: order.buyer_email,
-      subject: `yungroll — Pembayaran Sandbox Terverifikasi | ${order.order_id}`,
-      html: receiptHTML(order, env.YUNGROLL_WA_NUMBER, true),
+      subject: sandbox
+        ? `yungroll — Pembayaran Sandbox Terverifikasi | ${order.order_id}`
+        : `yungroll — Pembayaran Terverifikasi | ${order.order_id}`,
+      html: receiptHTML(order, env.YUNGROLL_WA_NUMBER, sandbox),
       idempotencyKey: attemptId
     });
     await updateReceipt(env, orderId, {

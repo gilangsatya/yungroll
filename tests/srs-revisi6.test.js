@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as store from '../src/data/store.js';
-import { EMAIL_RE, NAME_RE, PHONE_RE } from '../src/core.js';
+import { EMAIL_RE, NAME_RE, PHONE_RE, receiptHTML } from '../src/core.js';
+import { sendReceipt } from '../src/routes/pembayaran.js';
 
 const root = new URL('../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
@@ -111,4 +112,86 @@ test('form alamat dipecah: alamat, kode pos (angka), provinsi/kota/kecamatan bac
   for (const k of ['postalCode', 'province', 'city', 'district', 'village'])
     assert.ok(app.includes(`${k}: String(fd.get('${k}')`), k + ' dikirim ke server');
   assert.ok(app.includes(".replace(/\\D/g, '').slice(0, 5)"), 'kode pos hanya angka, maksimal 5');
+});
+
+test('receipt dan checkout: teks Sandbox hanya muncul saat mode Sandbox, tidak saat Production', async () => {
+  const sampleOrder = {
+    order_id: 'YR-TEST-99',
+    kind: 'checkout',
+    status: 'paid',
+    receipt_status: 'not_sent',
+    buyer_name: 'Gilang',
+    buyer_email: 'gilang@example.com',
+    product_name: 'Sony W810',
+    amount: 1770000,
+    shipping: 20000
+  };
+  const prodHtml = receiptHTML(sampleOrder, '6281932595060', false);
+  assert.doesNotMatch(prodHtml, /SANDBOX|Sandbox|simulasi|BUKAN BUKTI PEMBELIAN NYATA/);
+  const sbHtml = receiptHTML(sampleOrder, '6281932595060', true);
+  assert.match(sbHtml, /SANDBOX/);
+  assert.match(sbHtml, /simulasi/);
+  assert.match(sbHtml, /BUKAN BUKTI PEMBELIAN NYATA/);
+
+  // Uji sendReceipt untuk Production vs Sandbox (pakai DB mock dan fetch mock).
+  for (const [midtransEnvVal, expectSandbox] of [
+    ['production', false],
+    ['sandbox', true]
+  ]) {
+    let sent = null;
+    const origFetch = globalThis.fetch;
+    try {
+      globalThis.fetch = async (url, opts) => {
+        if (String(url) === 'https://api.resend.com/emails') {
+          sent = JSON.parse(opts.body);
+          return new Response(JSON.stringify({ id: 'mail-id-1' }), {
+            status: 200,
+            headers: { 'content-type': 'application/json' }
+          });
+        }
+        throw Error('Unexpected fetch: ' + url);
+      };
+      const env = {
+        MIDTRANS_ENV: midtransEnvVal,
+        ENABLE_SANDBOX_EMAIL: 'true',
+        RESEND_API_KEY: 're_test_1234567890',
+        RECEIPT_FROM: 'yungroll <receipt@yungroll.com>',
+        YUNGROLL_WA_NUMBER: '6281932595060',
+        DB: {
+          prepare(sql) {
+            return {
+              bind() {
+                return this;
+              },
+              async first() {
+                return sql.includes('FROM orders') ? { ...sampleOrder } : null;
+              },
+              async run() {
+                return { meta: { changes: 1 } };
+              }
+            };
+          }
+        }
+      };
+      await sendReceipt(env, sampleOrder.order_id);
+      assert.ok(sent, `receipt terkirim untuk mode ${midtransEnvVal}`);
+      if (expectSandbox) {
+        assert.match(sent.subject, /Sandbox/);
+        assert.match(sent.html, /BUKAN BUKTI PEMBELIAN NYATA/);
+      } else {
+        assert.doesNotMatch(sent.subject, /Sandbox/);
+        assert.doesNotMatch(sent.html, /SANDBOX|Sandbox|simulasi|BUKAN BUKTI PEMBELIAN NYATA/);
+      }
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  }
+
+  // HTML bawaan checkout netral (callout Sandbox tersembunyi, tanpa teks Sandbox di label bawaan).
+  const html = read('public/checkout.html');
+  assert.match(html, /class="checkout-hint sandbox-callout" hidden/);
+  assert.doesNotMatch(html, /<span>04<\/span> Sandbox payment/);
+  assert.doesNotMatch(html, /Bayar dengan Midtrans Sandbox/);
+  assert.doesNotMatch(html, /Total checkout Sandbox/);
+  assert.doesNotMatch(html, /Email receipt Sandbox/);
 });
