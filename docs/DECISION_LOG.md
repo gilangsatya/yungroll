@@ -446,3 +446,11 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
 - Aturan baru: `POSTAL_RE` (5 angka), `PLACE_RE` (huruf, spasi, titik, tanda hubung, 3-60 karakter). Batas alamat turun dari 15-600 menjadi 10-300 karakter karena wilayah punya kolom sendiri.
 - Tes: `npm test` 146/146 (mock). Dicek di `wrangler dev` dengan Biteship ditiru di browser (tidak ada kunci Biteship lokal): kode pos membuang non-angka, memilih hasil mengisi provinsi/kota/kecamatan, fokus pindah ke kelurahan, pencarian nama kecamatan jalan. Belum diuji dengan Biteship live.
 - SRS Revisi 6 diperbarui: kebutuhan fungsional P-004, use case Membeli Digicam (alur alamat dan kode pos, decision wilayah ditemukan), activity otomatis, class CheckoutForm (`startAreaSearch`), sequence, ketentuan data, dan validasi. Crosscheck otomatis 377 lulus.
+
+## D-069 - Teks Sandbox/Production mengikuti mode aktif + deploy (30 Nov 2026, branch srs-revisi-6)
+- `src/routes/pembayaran.js`: `sendReceipt` membaca `midtransEnv(env) !== 'production'`. Saat Production, subjek email tanpa kata "Sandbox" (`yungroll — Pembayaran Terverifikasi | ...`) dan `receiptHTML(..., false)` tanpa label `SANDBOX` / `simulasi` / `BUKAN BUKTI PEMBELIAN NYATA`.
+- `public/checkout.html` & `public/js/app.js`: HTML bawaan checkout dinetralkan (`.sandbox-callout` diberi `hidden`, judul `04 Pembayaran`, tombol `Bayar dengan Midtrans`, label `Total checkout`). JS hanya menampilkan penanda Sandbox saat `cfg.sandbox === true`.
+- Tes: `npm run check` 54 berkas (0 gagal), `npm test` 147/147 (mock, termasuk uji `sendReceipt` Production vs Sandbox di `tests/srs-revisi6.test.js`).
+- Deploy: commit `6c320e3`, versi Worker `8639e5e3-5dfb-4064-a256-457413d9edd6` (`yungroll-test`).
+- Verifikasi langsung di `https://yungroll.com`: `/api/health` 200 (`mode: PRODUCTION`), `/api/midtrans/config` 200 (`sandbox: false`), `POST /api/shipping/rates` tanpa login 401, hash SHA-256 `public/js/app.js` sama (`6a6e424...`), dan HTML `/checkout` sudah netral.
+
