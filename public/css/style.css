@@ -3020,6 +3020,19 @@ html.v3-menu-open {
 .v3 .checkout-panel textarea:user-invalid {
   border-color: var(--accent);
 }
+.v3 .field-error {
+  display: block;
+  min-height: 0;
+  margin-top: 6px;
+  color: var(--accent);
+  font: 400 13px/1.4 var(--font);
+}
+.v3 .field-error:empty {
+  display: none;
+}
+.v3 .checkout-panel input[aria-invalid='true'] {
+  border-color: var(--accent);
+}
 .v3 .checkout-hint {
   color: var(--muted);
   font: 400 14px/1.55 var(--font);
@@ -3032,6 +3045,21 @@ html.v3-menu-open {
   display: grid;
   gap: 8px;
   margin-bottom: 20px;
+}
+.v3 .area-fallback {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: 400 14px/1.5 var(--font);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.v3 .checkout-panel .area-fields input[readonly] {
+  background: var(--surface);
+  color: var(--muted);
+  cursor: default;
 }
 .v3 .area-results {
   max-height: 280px;

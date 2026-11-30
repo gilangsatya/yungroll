@@ -13,7 +13,12 @@ const buyer = {
   phone: '081234567890',
   email: 'ayu@gmail.com',
   emailConfirm: 'ayu@gmail.com',
-  address: 'Jl. Mawar No 12 RT 01 Kelurahan Sukamaju',
+  address: 'Jl. Mawar No 12 RT 01',
+  postalCode: '16680',
+  province: 'Jawa Barat',
+  city: 'Kota Bogor',
+  district: 'Dramaga',
+  village: 'Sukamaju',
   destinationAreaId: 'IDN-123456'
 };
 const product = {
@@ -45,8 +50,78 @@ test('email HTML injection ditolak', () =>
   ));
 test('alamat terlalu pendek ditolak', () =>
   assert.throws(() => validateBuyer({ ...buyer, address: 'kos 1' }), /Alamat/));
+test('alamat dipecah: kode pos 5 angka, wilayah terisi, kelurahan huruf; hasil digabung jadi satu teks alamat', () => {
+  assert.equal(
+    validateBuyer(buyer).address,
+    'Jl. Mawar No 12 RT 01, Kel. Sukamaju, Kec. Dramaga, Kota Bogor, Jawa Barat 16680'
+  );
+  for (const postalCode of ['1668', '166800', '1668a', '16 680', ''])
+    assert.throws(() => validateBuyer({ ...buyer, postalCode }), /Kode pos/, 'ditolak: ' + postalCode);
+  for (const [k, pesan] of [
+    ['province', /Provinsi belum terisi/],
+    ['city', /Kota\/Kabupaten belum terisi/],
+    ['district', /Kecamatan belum terisi/]
+  ])
+    assert.throws(() => validateBuyer({ ...buyer, [k]: '' }), pesan);
+  for (const village of ['', 'Su', 'Sukamaju123', 'Suka@maju'])
+    assert.throws(() => validateBuyer({ ...buyer, village }), /Kelurahan/, 'ditolak: ' + village);
+  assert.equal(
+    validateBuyer({ ...buyer, village: 'Kebon Kacang' }).address.includes('Kel. Kebon Kacang'),
+    true
+  );
+});
 test('nomor WA bukan Indonesia ditolak', () =>
-  assert.throws(() => validateBuyer({ ...buyer, phone: '123456' }), /HP/));
+  assert.throws(() => validateBuyer({ ...buyer, phone: '123456' }), /WhatsApp/));
+test('nama hanya huruf dan spasi: angka, simbol, dan emoji ditolak; nama dengan aksen diterima', () => {
+  for (const name of [
+    'Ayu123',
+    'Ayu_Putri',
+    'Ayu@Putri',
+    'Ayu-Putri',
+    "Ayu O'Neil",
+    'Ayu.',
+    'Ayu  Putri',
+    '1234',
+    'Ayu 😀'
+  ])
+    assert.throws(() => validateBuyer({ ...buyer, name }), /Nama hanya boleh/, 'ditolak: ' + name);
+  assert.equal(validateBuyer({ ...buyer, name: 'Ayu Putri Lestari' }).name, 'Ayu Putri Lestari');
+  assert.equal(validateBuyer({ ...buyer, name: 'José Müller' }).name, 'José Müller');
+  assert.throws(() => validateBuyer({ ...buyer, name: 'Ay' }), /minimal 3/);
+});
+test('nomor WhatsApp hanya angka: huruf, spasi, tanda hubung, dan + ditolak', () => {
+  for (const phone of [
+    '0812-3456-7890',
+    '0812 3456 7890',
+    '+6281234567890',
+    '08123abc7890',
+    '081234567890x',
+    '(0812)34567890'
+  ])
+    assert.throws(() => validateBuyer({ ...buyer, phone }), /hanya boleh angka/, 'ditolak: ' + phone);
+  assert.equal(validateBuyer({ ...buyer, phone: '6281234567890' }).phone, '6281234567890');
+  assert.equal(validateBuyer({ ...buyer, phone: '081234567890' }).phone, '081234567890');
+});
+test('email wajib memakai @ dan domain; konfirmasi email memakai aturan yang sama dan harus identik', () => {
+  for (const email of ['ayugmail.com', 'ayu@', '@gmail.com', 'ayu@gmail', 'ayu@@gmail.com', 'ayu @gmail.com'])
+    assert.throws(
+      () => validateBuyer({ ...buyer, email, emailConfirm: email }),
+      /Email tidak valid/,
+      'ditolak: ' + email
+    );
+  assert.throws(
+    () => validateBuyer({ ...buyer, emailConfirm: 'ayugmail.com' }),
+    /Konfirmasi email tidak valid/
+  );
+  assert.throws(
+    () => validateBuyer({ ...buyer, emailConfirm: 'ayu@yahoo.com' }),
+    /Konfirmasi email tidak sama/
+  );
+  assert.equal(
+    validateBuyer({ ...buyer, email: 'AYU@Gmail.com', emailConfirm: 'ayu@gmail.com' }).email,
+    'ayu@gmail.com'
+  );
+});
 test('wilayah tidak dari autocomplete ditolak', () =>
   assert.throws(() => validateBuyer({ ...buyer, destinationAreaId: 'x' }), /wilayah/i));
 test('kamera baru dapat dipublish dengan foto lengkap', () =>

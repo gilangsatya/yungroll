@@ -123,7 +123,8 @@ test('header keamanan ada di semua respons Worker: API 200/404/415, data.js, 404
     ['/api/health', undefined, 200],
     ['/api/tidak-ada', undefined, 404],
     ['/api/catalog/products', undefined, 200],
-    ['/api/shipping/rates', { method: 'POST', headers: { origin: base }, body: '{}' }, 415],
+    ['/api/admin/login', { method: 'POST', headers: { origin: base }, body: '{}' }, 415],
+    ['/api/shipping/rates', { method: 'POST', headers: { origin: base }, body: '{}' }, 401],
     ['/data.js', undefined, 200],
     ['/missing.html', undefined, 404],
     ['/admin.html', undefined, 302],
@@ -308,7 +309,7 @@ test('body JSON: wajib application/json dan maksimal 64 KiB', async () => {
     body: '{}'
   });
   assert.equal(plain.status, 415);
-  const form = await call(e, '/api/shipping/rates', {
+  const form = await call(e, '/api/midtrans/notification', {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded', origin: base },
     body: 'a=1'
@@ -390,5 +391,9 @@ test('flash.html dihapus dan dialihkan permanen (301) ke beranda lewat _redirect
   const redirects = read('public/_redirects').replace(/\r\n/g, '\n');
   assert.match(redirects, /^\/flash\.html \/ 301$/m);
   assert.match(redirects, /^\/flash \/ 301$/m);
-  assert.doesNotMatch(rapatkanCss(read('public/css/style.css')), /v3-redirect/, 'CSS halaman pengalih ikut dihapus');
+  assert.doesNotMatch(
+    rapatkanCss(read('public/css/style.css')),
+    /v3-redirect/,
+    'CSS halaman pengalih ikut dihapus'
+  );
 });

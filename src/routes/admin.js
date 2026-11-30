@@ -4,9 +4,11 @@
    (dan CSRF untuk metode selain GET). Tes keamanan memeriksa urutan ini. */
 import { epoch, err, id, isLocal, json, limit, now, readJSON, requireSameOrigin } from '../lib/http.js';
 import { adminConfigured, adminSession, passwordMatches, requireAdmin, sessionCookie } from '../lib/auth.js';
-import { checkAndSetPaid } from '../integrations/midtrans.js';
-import { emailConfig, isValidEmail, maybeReceipt, sendResend } from '../integrations/email.js';
+import { emailConfig, isValidEmail, sendResend } from '../integrations/email.js';
+import { checkAndSetPaid, sendReceipt } from './pembayaran.js';
 import {
+  deleteProduct,
+  getOrder,
   getProduct,
   getReview,
   heroConfig,
@@ -14,6 +16,8 @@ import {
   listReviews,
   orderPublic,
   quizConfig,
+  savePhoto,
+  updateBuyerEmail,
   updateProduct,
   validateHeroRefs,
   validatePhotoRefs,
@@ -224,7 +228,7 @@ export async function adminRoutes(req, env, path) {
   // Hapus record kamera permanen dari database (bukan arsip; arsip pakai published=0 di PATCH).
   if (m && req.method === 'DELETE') {
     if (!(await getProduct(env, m[1]))) throw err('Kamera tidak ditemukan.', 404);
-    await env.DB.prepare('DELETE FROM cameras WHERE id=?').bind(m[1]).run();
+    await deleteProduct(env, m[1]);
     return json({ success: true });
   }
   // Unggah satu foto ke R2: cek tipe dari header, ukuran maksimal 4 MB, lalu cek isi filenya beneran JPG/PNG/WebP (bukan cuma percaya klaim header).
@@ -237,10 +241,7 @@ export async function adminRoutes(req, env, path) {
     const b = await req.arrayBuffer();
     if (b.byteLength > 4 * 1024 * 1024) throw err('Foto maksimal 4 MB.', 413);
     if (!validImage(b, type)) throw err('Isi file tidak sesuai format foto.', 415);
-    const key = 'uploads/' + crypto.randomUUID() + '.' + types[type];
-    await env.PHOTOS.put(key, b, {
-      httpMetadata: { contentType: type, cacheControl: 'public, max-age=3600' }
-    });
+    const key = await savePhoto(env, 'uploads/' + crypto.randomUUID() + '.' + types[type], b, type);
     return json({ success: true, img: key }, 201);
   }
   // Cek status konfigurasi pengiriman email receipt (sudah siap apa belum, domain pengirim apa, dll) buat ditampilin di dashboard.
@@ -297,11 +298,11 @@ export async function adminRoutes(req, env, path) {
   // Admin cek ulang status pembayaran ke Midtrans secara manual (misal webhook gagal masuk); kalau ternyata lunas, receipt langsung diproses.
   if (verify && req.method === 'POST') {
     await limit(req, env, 'admin-verify-order', 10, 60_000);
-    const order = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?').bind(verify[1]).first();
+    const order = await getOrder(env, verify[1]);
     if (!order || order.kind !== 'checkout') throw err('Order checkout tidak ditemukan.', 404);
     const updated = await checkAndSetPaid(env, order); // status dicek ke Midtrans di server, nggak percaya flag dari browser
-    if (updated.status === 'paid') await maybeReceipt(env, order.order_id);
-    const fresh = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?').bind(order.order_id).first();
+    if (updated.status === 'paid') await sendReceipt(env, order.order_id);
+    const fresh = await getOrder(env, order.order_id);
     return json({
       success: true,
       order: orderPublic(fresh),
@@ -318,7 +319,7 @@ export async function adminRoutes(req, env, path) {
   // Admin perbaiki email pembeli yang salah ketik lalu kirim ulang receipt; cuma boleh buat order yang udah lunas (paid).
   if (receipt && req.method === 'POST') {
     await limit(req, env, 'admin-receipt', 12, 60_000);
-    const o = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?').bind(receipt[1]).first();
+    const o = await getOrder(env, receipt[1]);
     if (!o || o.kind !== 'checkout') throw err('Order checkout tidak ditemukan.', 404);
     if (o.status !== 'paid') throw err('Email receipt hanya untuk order berstatus lunas terverifikasi.', 409);
     const c = emailConfig(env);
@@ -337,13 +338,9 @@ export async function adminRoutes(req, env, path) {
         'Receipt sudah diterima Resend untuk email ini. Cek status di Resend sebelum mengirim ulang.',
         409
       );
-    await env.DB.prepare("UPDATE orders SET buyer_email=?,receipt_status='not_sent' WHERE order_id=?")
-      .bind(email, o.order_id)
-      .run();
-    await maybeReceipt(env, o.order_id, false);
-    const row = await env.DB.prepare('SELECT receipt_status,receipt_message FROM orders WHERE order_id=?')
-      .bind(o.order_id)
-      .first();
+    await updateBuyerEmail(env, o.order_id, email);
+    await sendReceipt(env, o.order_id, false);
+    const row = await getOrder(env, o.order_id);
     return json({
       success: true,
       receiptStatus: row.receipt_status,

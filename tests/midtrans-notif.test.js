@@ -14,7 +14,7 @@ const webhook = api.slice(
 
 test('webhook: tanda tangan SHA-512 diverifikasi sebelum order dicari atau status diubah', () => {
   const sig = webhook.indexOf("throw err('Signature webhook tidak cocok.', 403)");
-  const cari = webhook.indexOf('SELECT * FROM orders WHERE order_id=?');
+  const cari = webhook.indexOf('getOrder(env, String(b.order_id))');
   const ubah = webhook.indexOf('checkAndSetPaid(env, order)');
   assert.ok(sig > 0 && cari > sig && ubah > cari, 'urutan: tanda tangan, lalu cari order, lalu ubah status');
 });

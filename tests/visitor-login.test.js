@@ -228,7 +228,12 @@ const buyer = (quote) => ({
   phone: '081234567890',
   email: 'ayu@example.com',
   emailConfirm: 'ayu@example.com',
-  address: 'Jl. Contoh No. 5 RT 01 RW 02, Sleman'
+  address: 'Jl. Contoh No. 5 RT 01 RW 02',
+  postalCode: '55281',
+  province: 'Daerah Istimewa Yogyakarta',
+  city: 'Kabupaten Sleman',
+  district: 'Depok',
+  village: 'Caturtunggal'
 });
 // Midtrans tiruan untuk checkout; Google tiruan untuk pertukaran code (dipasang lewat globalThis.fetch).
 function fakeFetch(handlers) {
@@ -288,7 +293,7 @@ async function login(env, { claims = {}, ret = '/orders.html' } = {}) {
   }
 }
 
-test('tanpa login: /api/me kosong, tombol Google hanya aktif bila kunci terpasang, dan checkout tamu tetap berhasil (order tanpa akun)', async () => {
+test('tanpa login: /api/me kosong, tombol Google hanya aktif bila kunci terpasang, dan checkout tamu ditolak 401 (SRS Revisi 6: login wajib)', async () => {
   const off = setup(),
     on = setup(google);
   assert.deepEqual(await (await get(off.env, '/api/me')).json(), {
@@ -306,8 +311,9 @@ test('tanpa login: /api/me kosong, tombol Google hanya aktif bila kunci terpasan
   const restore = fakeFetch({});
   try {
     const r = await post(on.env, '/api/midtrans/create-checkout', {}, buyer('q1'));
-    assert.equal(r.status, 201);
-    assert.equal(on.db.orders[0].visitor_id, undefined, 'pembeli tamu tidak tertaut akun');
+    assert.equal(r.status, 401, 'pembelian wajib masuk dengan Google');
+    assert.match((await r.json()).error, /masuk dengan Google/i);
+    assert.equal(on.db.orders.length, 0, 'tidak ada order tamu yang tercatat');
   } finally {
     restore();
   }
@@ -398,6 +404,18 @@ test('pembeli login: pesanan tertaut ke akun; riwayat hanya milik sendiri dan ta
   try {
     assert.equal(
       (await post(env, '/api/midtrans/create-checkout', { cookie: session }, buyer('q1'))).status,
+      403,
+      'checkout tanpa token CSRF pengunjung ditolak'
+    );
+    assert.equal(
+      (
+        await post(
+          env,
+          '/api/midtrans/create-checkout',
+          { cookie: session, 'x-visitor-csrf': me.csrf },
+          buyer('q1')
+        )
+      ).status,
       201
     );
     assert.equal(db.orders[0].visitor_id, me.user && db.visitors[0].id, 'order tertaut ke akun yang login');
@@ -423,7 +441,7 @@ test('pembeli login: pesanan tertaut ke akun; riwayat hanya milik sendiri dan ta
     restore();
   }
 });
-test('cookie sesi palsu/kedaluwarsa diabaikan: checkout tetap berhasil sebagai tamu', async () => {
+test('cookie sesi palsu/kedaluwarsa tidak dianggap login: checkout ditolak 401', async () => {
   const { env, db } = setup(google),
     restore = fakeFetch({});
   try {
@@ -433,8 +451,8 @@ test('cookie sesi palsu/kedaluwarsa diabaikan: checkout tetap berhasil sebagai t
       { cookie: 'yr_visitor_dev=00000000-0000-0000-0000-000000000000' },
       buyer('q1')
     );
-    assert.equal(r.status, 201);
-    assert.equal(db.orders[0].visitor_id, undefined);
+    assert.equal(r.status, 401);
+    assert.equal(db.orders.length, 0);
   } finally {
     restore();
   }
@@ -444,7 +462,12 @@ test('logout dan hapus akun: wajib same-origin + CSRF; hapus akun melepas tautan
     { session, me } = await login(env),
     restore = fakeFetch({});
   try {
-    await post(env, '/api/midtrans/create-checkout', { cookie: session }, buyer('q1'));
+    await post(
+      env,
+      '/api/midtrans/create-checkout',
+      { cookie: session, 'x-visitor-csrf': me.csrf },
+      buyer('q1')
+    );
     const h = (csrf) => ({ cookie: session, 'x-visitor-csrf': csrf });
     assert.equal((await post(env, '/api/auth/logout', { cookie: session })).status, 403, 'tanpa CSRF');
     assert.equal(

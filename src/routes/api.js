@@ -1,34 +1,36 @@
 // MVC: CONTROLLER — rute API publik (katalog, ongkir, checkout, webhook).
 /* Rute /api/* buat pengunjung: katalog, wilayah, ongkir, checkout Midtrans, webhook, dan cek status order.
    Rute admin dioper ke routes/admin.js. Alur checkout: shipping/rates (bikin quote) → create-checkout
-   (hitung total di server, kunci quote, bikin transaksi Midtrans, simpan order pending) → status/notification (verifikasi lunas). */
-import { epoch, err, id, json, limit, now, readJSON, requireSameOrigin } from '../lib/http.js';
-import { sha512, visitorSession } from '../lib/auth.js';
-import {
-  HOLD_MINUTES,
-  checkAndSetPaid,
-  createSnap,
-  midtransConfigured,
-  midtransEnv,
-  midtransHosts
-} from '../integrations/midtrans.js';
+   (hitung total di server, kunci quote, bikin transaksi Midtrans, simpan order pending) → status/notification (verifikasi lunas).
+   Pembelian wajib login Google (SRS Revisi 6): ongkir dan checkout memakai requireVisitor (sesi + CSRF pengunjung).
+   Data pesanan dan quote diakses lewat OrderModel (data/store.js), bukan query langsung di sini. */
+import { err, id, json, limit, readJSON, requireSameOrigin } from '../lib/http.js';
+import { requireVisitor, sha512 } from '../lib/auth.js';
+import { createSnap, midtransConfigured, midtransEnv, midtransHosts } from '../integrations/midtrans.js';
 import { biteship, normalizeArea } from '../integrations/biteship.js';
-import { emailConfig, maybeReceipt } from '../integrations/email.js';
-import { getProduct, listProducts, orderPublic } from '../data/store.js';
+import { emailConfig } from '../integrations/email.js';
+import {
+  createOrder,
+  getOrder,
+  getProduct,
+  heldMessage,
+  isHeld,
+  listProducts,
+  orderPublic,
+  saveQuote,
+  updatePayment,
+  useQuote
+} from '../data/store.js';
 import { adminRoutes } from './admin.js';
 import { visitorApi } from './visitor.js';
+import { checkAndSetPaid, sendReceipt } from './pembayaran.js';
 import { validateBuyer } from '../core.js';
 
-// Unit dianggap ditahan kalau ada order checkout LUNAS atau order PENDING yang masih dalam masa tahan (HOLD_MINUTES + 2 menit selisih waktu).
-const heldSql =
-  "SELECT 1 FROM orders WHERE product_id=? AND kind='checkout' AND (status='paid' OR (status='pending' AND created_at>?))";
-const holdCutoff = () => new Date(Date.now() - (HOLD_MINUTES + 2) * 60000).toISOString();
-const heldMessage = `Unit ini sedang dalam proses pembayaran pembeli lain. Coba lagi dalam ${HOLD_MINUTES} menit.`;
 // Router API publik: cocokkan path dan metode lalu jalankan logikanya; selain itu 404.
 export async function api(req, env, ctx, path, url) {
   // Rute /api/admin/* dilempar ke file terpisah (routes/admin.js).
   if (path.startsWith('/api/admin/')) return adminRoutes(req, env, path);
-  // Rute akun pengunjung opsional (login Google, Pesanan saya) dilempar ke routes/visitor.js.
+  // Rute akun pengunjung (login Google, Pesanan saya) dilempar ke routes/visitor.js.
   if (
     path === '/api/me' ||
     path === '/api/me/picture' ||
@@ -108,6 +110,7 @@ export async function api(req, env, ctx, path, url) {
   if (path === '/api/shipping/rates' && req.method === 'POST') {
     requireSameOrigin(req);
     await limit(req, env, 'rates', 18);
+    await requireVisitor(req, env, true);
     const b = await readJSON(req);
     if (
       ['items', 'quantity', 'qty', 'weight', 'value', 'price', 'amount', 'parcel'].some((k) =>
@@ -118,7 +121,7 @@ export async function api(req, env, ctx, path, url) {
     const p = await getProduct(env, String(b.productId || '')),
       dest = String(b.destinationAreaId || '');
     if (!p || !p.published || p.status !== 'Ready') throw err('Kamera sedang tidak tersedia.', 409);
-    if (await env.DB.prepare(heldSql).bind(p.id, holdCutoff()).first()) throw err(heldMessage, 409);
+    if (await isHeld(env, p.id)) throw err(heldMessage, 409);
     if (!/^[a-zA-Z0-9_-]{6,120}$/.test(dest)) throw err('Pilih wilayah tujuan dari pencarian Biteship.');
     const origin = env.BITESHIP_ORIGIN_AREA_ID
       ? { origin_area_id: env.BITESHIP_ORIGIN_AREA_ID }
@@ -161,12 +164,13 @@ export async function api(req, env, ctx, path, url) {
       .slice(0, 15);
     const pricing = [];
     for (const r of prices) {
-      const quoteId = id();
-      await env.DB.prepare(
-        'INSERT INTO shipping_quotes(id,product_id,destination_area_id,price,service_name,expires_at) VALUES(?,?,?,?,?,?)'
-      )
-        .bind(quoteId, p.id, dest, r.price, r.courierName + ' ' + r.serviceName, epoch() + 180000)
-        .run();
+      const quoteId = await saveQuote(env, {
+        id: id(),
+        productId: p.id,
+        destinationAreaId: dest,
+        price: r.price,
+        serviceName: r.courierName + ' ' + r.serviceName
+      });
       pricing.push({ ...r, quoteId });
     }
     return json({
@@ -181,6 +185,7 @@ export async function api(req, env, ctx, path, url) {
     requireSameOrigin(req);
     await limit(req, env, 'midtrans-checkout', 8);
     if (env.ENABLE_TEST_PAYMENT !== 'true') throw err('Checkout uji sedang dinonaktifkan.', 403);
+    const visitor = await requireVisitor(req, env, true);
     const b = await readJSON(req);
     if (
       ['price', 'amount', 'gross_amount', 'items', 'quantity', 'qty', 'shippingPrice', 'shippingFee'].some(
@@ -191,12 +196,6 @@ export async function api(req, env, ctx, path, url) {
     const buyer = validateBuyer(b),
       p = await getProduct(env, String(b.productId || ''));
     if (!p || !p.published || p.status !== 'Ready') throw err('Unit tidak tersedia untuk checkout.', 409);
-    const quote = await env.DB.prepare(
-      'SELECT * FROM shipping_quotes WHERE id=? AND product_id=? AND destination_area_id=? AND expires_at>? AND used_at IS NULL'
-    )
-      .bind(String(b.shippingQuoteId || ''), p.id, String(b.destinationAreaId || ''), epoch())
-      .first();
-    if (!quote) throw err('Quote ongkir tidak ditemukan/kedaluwarsa. Hitung ulang ongkir.', 409);
     // Kalau Turnstile (anti-bot) diaktifkan di server, token dari browser dicek dulu ke Cloudflare sebelum lanjut.
     if (env.TURNSTILE_SECRET_KEY) {
       const token = String(b.turnstileToken || '');
@@ -209,55 +208,27 @@ export async function api(req, env, ctx, path, url) {
       const v = await verify.json();
       if (!v.success) throw err('Verifikasi anti-bot gagal. Coba lagi.', 403);
     }
+    // Quote dicek masih berlaku lalu ditandai terpakai (sekali pakai) oleh OrderModel.
+    const quote = await useQuote(env, b.shippingQuoteId, p.id, b.destinationAreaId);
     const amount = p.price + quote.price,
       orderId =
         (midtransEnv(env) === 'production' ? 'YR-LIVE-' : 'YR-SBX-') +
         crypto.randomUUID().replace(/-/g, '').slice(0, 20);
     if (!Number.isSafeInteger(amount) || amount < 1000 || amount > 1e9)
       throw err('Total pembayaran tidak valid.');
-    const consumed = await env.DB.prepare(
-      'UPDATE shipping_quotes SET used_at=? WHERE id=? AND used_at IS NULL AND expires_at>?'
-    )
-      .bind(epoch(), quote.id, epoch())
-      .run();
-    if (!consumed.meta?.changes) throw err('Quote ongkir sudah digunakan. Cek ongkir ulang.', 409);
-    // Kunci stok: order pending dibuat DULUAN secara atomik (cuma kalau belum ada order lunas/pending lain buat unit ini), baru transaksi Midtrans dibuat.
-    const reserved = await env.DB.prepare(
-      'INSERT INTO orders(order_id,kind,amount,product_id,product_name,buyer_name,buyer_phone,buyer_email,address,destination_area_id,shipping,status,created_at,updated_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,? WHERE NOT EXISTS(' +
-        heldSql +
-        ')'
-    )
-      .bind(
-        orderId,
-        'checkout',
-        amount,
-        p.id,
-        (p.brand + ' ' + p.model).slice(0, 130),
-        buyer.name,
-        buyer.phone,
-        buyer.email,
-        buyer.address,
-        quote.destination_area_id,
-        quote.price,
-        'pending',
-        now(),
-        now(),
-        p.id,
-        holdCutoff()
-      )
-      .run();
-    if (!reserved.meta?.changes) {
-      await env.DB.prepare('UPDATE shipping_quotes SET used_at=NULL WHERE id=?').bind(quote.id).run();
-      throw err(heldMessage, 409);
-    }
-    // Kalau pembeli login Google (opsional), tautkan pesanan ke akunnya. Kalau gagal di sini, checkout jangan sampai gagal.
-    try {
-      const vs = await visitorSession(req, env);
-      if (vs)
-        await env.DB.prepare('UPDATE orders SET visitor_id=? WHERE order_id=?')
-          .bind(vs.visitor_id, orderId)
-          .run();
-    } catch {}
+    // Kunci stok: order pending dibuat DULUAN secara atomik (cuma kalau belum ada order lunas/pending lain buat unit ini),
+    // langsung tertaut ke akun Pembeli, baru transaksi Midtrans dibuat.
+    await createOrder(env, {
+      orderId,
+      amount,
+      productId: p.id,
+      productName: (p.brand + ' ' + p.model).slice(0, 130),
+      buyer,
+      destinationAreaId: quote.destination_area_id,
+      shipping: quote.price,
+      quoteId: quote.id,
+      visitorId: visitor.visitor_id
+    });
     let snap;
     try {
       snap = await createSnap(
@@ -271,9 +242,7 @@ export async function api(req, env, ctx, path, url) {
         buyer
       );
     } catch (e) {
-      await env.DB.prepare("UPDATE orders SET status='failed',updated_at=? WHERE order_id=?")
-        .bind(now(), orderId)
-        .run();
+      await updatePayment(env, { order_id: orderId }, 'failed');
       throw e;
     }
     return json({ success: true, orderId, amount, ...snap }, 201);
@@ -297,9 +266,7 @@ export async function api(req, env, ctx, path, url) {
     for (let i = 0; i < 128; i++)
       diff |= expected.charCodeAt(i) ^ String(b.signature_key).toLowerCase().charCodeAt(i);
     if (diff) throw err('Signature webhook tidak cocok.', 403);
-    const order = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?')
-      .bind(String(b.order_id))
-      .first();
+    const order = await getOrder(env, String(b.order_id));
     // Order tidak dikenal (misalnya tes dari dashboard Midtrans): tanda tangan sudah diverifikasi di atas, jadi dibalas 200
     // supaya Midtrans tidak mengulang. Tidak ada data yang diubah; hanya dicatat di log (ID dipotong, tanpa rahasia).
     if (!order) {
@@ -309,7 +276,7 @@ export async function api(req, env, ctx, path, url) {
     // Order dikenal tapi nominal tidak cocok tetap ditolak, karena itu tanda ada yang tidak beres.
     if (Number(b.gross_amount) !== order.amount) throw err('Nominal webhook tidak cocok.', 404);
     const updated = await checkAndSetPaid(env, order);
-    if (updated.status === 'paid') ctx.waitUntil(maybeReceipt(env, order.order_id));
+    if (updated.status === 'paid') ctx.waitUntil(sendReceipt(env, order.order_id));
     return json({ success: true });
   }
   // Ambil Order ID dari URL buat rute cek status pembayaran di bawah (dipanggil halaman checkout berulang-ulang sambil nunggu pembeli bayar).
@@ -317,13 +284,13 @@ export async function api(req, env, ctx, path, url) {
   // Pembeli cek status pembayarannya sendiri; server selalu tanya ulang ke Midtrans (nggak percaya status lama di D1 begitu saja).
   if (match && req.method === 'GET') {
     await limit(req, env, 'midtrans-status', 25);
-    const order = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?').bind(match[1]).first();
+    const order = await getOrder(env, match[1]);
     if (!order) throw err('Order tidak ditemukan.', 404);
     const updated = await checkAndSetPaid(env, order);
     // Proses receipt ditunggu di jalur cek status ini biar pembeli lihat hasil email yang sebenarnya,
     // bukan nilai not_sent lama yang terkirim sebelum tugas latar belakang memperbarui D1.
-    if (updated.status === 'paid') await maybeReceipt(env, order.order_id);
-    const o = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?').bind(order.order_id).first();
+    if (updated.status === 'paid') await sendReceipt(env, order.order_id);
+    const o = await getOrder(env, order.order_id);
     const mail = emailConfig(env);
     return json({
       success: true,

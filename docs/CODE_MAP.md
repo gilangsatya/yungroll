@@ -48,8 +48,8 @@ Urutan skrip di setiap halaman: `data.js` (dibuat worker, berisi data produk) â†
 | Rental (informatif saja) | `js/app.js` bagian 6, `src/rentals.js`, `js/rent-request.js` | `rentalProducts`, `wa.me` |
 | Pencarian global | `js/app.js` bagian 3 | `global-search-input` |
 | Checkout, ongkir, Midtrans Sandbox (browser) | `js/app.js` bagian 8 | `checkoutForm`, `startPayment` |
-| Checkout (server): hitung total, kunci quote, buat transaksi | `src/routes/api.js` | `create-checkout`, `shipping_quotes` |
-| Verifikasi lunas ke Midtrans | `src/integrations/midtrans.js`, dipanggil dari `routes/api.js` | `getMidtransStatus`, `checkAndSetPaid` |
+| Checkout (server): wajib login, hitung total, kunci quote, buat transaksi | `src/routes/api.js`; data pesanan/quote di OrderModel `src/data/store.js` | `requireVisitor`, `create-checkout`, `useQuote`, `createOrder` |
+| Verifikasi lunas ke Midtrans | `getMidtransStatus` di `src/integrations/midtrans.js`; alurnya `checkAndSetPaid` di `src/routes/pembayaran.js`; status disimpan `updatePayment` (store.js) | `checkAndSetPaid`, `updatePayment` |
 | Kuis pemilihan kamera | `js/quiz.js` (tampilan), `js/quiz-logic.js` (skor), `js/quiz-data.js` (contoh); admin: `admin-quiz.js`, rute `/api/admin/quiz` di `routes/admin.js`, `validateQuiz` di `core.js` | `recommend`, `YR_QUIZ` |
 | Hero beranda (lima foto acak, melayang, berputar) | `index.html`, `style.css` bagian 12, `js/effects/hero-float.js`, `js/hero-slides.js` | `v3-hero-float`, `pickHeroPhotos` |
 | Header keamanan + CSP (semua respons) | `security()`, `PAGE_CSP`, `CHECKOUT_CSP`, `API_CSP` di `src/lib/http.js`; dipasang di `src/worker.js`; aset statis: `public/_headers` | `tests/security.test.js` |
@@ -63,7 +63,7 @@ Urutan skrip di setiap halaman: `data.js` (dibuat worker, berisi data produk) â†
 | API katalog publik | `src/routes/api.js` | `/api/catalog/products` |
 | Admin: login, sesi, CSRF | `src/lib/auth.js`, `src/routes/admin.js` | `requireAdmin`, `adminSession` |
 | Admin: produk, unggah foto | `src/routes/admin.js`, `src/data/store.js`, `public/admin-panel.js` | `/api/admin/upload`, `validImage` |
-| Email receipt (Resend) | `src/integrations/email.js` (kirim, anti-ganda), `src/core.js` (template) | `idempotencyKey`, `receipt_status`, `receiptHTML` |
+| Email receipt (Resend) | `sendResend` di `src/integrations/email.js`; alur anti-ganda `sendReceipt` di `src/routes/pembayaran.js`; status di `claimReceipt`/`updateReceipt` (store.js); template di `src/core.js` | `idempotencyKey`, `receipt_status`, `receiptHTML` |
 | Skema database | `migrations/0001_schema.sql` | â€” |
 | Tes kontrak tampilan | `tests/v3-contract.test.js`, `tests/v4-contract.test.js` | `test(` |
 | Tes keamanan | `tests/security.test.js` (membaca semua modul `src/`) | `test(` |

@@ -1,6 +1,7 @@
 /* Tes kunci stok saat checkout dan sakelar Midtrans Sandbox/Production (memakai database dan Midtrans tiruan, bukan layanan live).
    Yang dibuktikan: satu unit tidak bisa dibayar dua pembeli sekaligus, order gagal melepas unit, masa tahan habis melepas unit,
-   dan mode Production memakai alamat serta format kunci Production. Kunci di berkas ini hanya nilai uji. */
+   dan mode Production memakai alamat serta format kunci Production. Kunci di berkas ini hanya nilai uji.
+   Sejak SRS Revisi 6 pembelian wajib login Google, jadi setiap checkout tiruan membawa cookie sesi Pembeli dan token CSRF-nya. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/worker.js';
@@ -60,6 +61,10 @@ class FakeDB {
         return this;
       },
       async first() {
+        if (sql.includes('FROM visitor_sessions s JOIN visitors'))
+          return args[0] === SID
+            ? { id: SID, csrf: CSRF, visitor_id: 'v-1', name: 'Ayu', email: 'ayu@example.com', picture: '' }
+            : null;
         if (sql.includes('SELECT cnt FROM rate_limits')) return { cnt: db.limits.get(args[0]) || 0 };
         if (sql.includes('FROM cameras')) return args[0] === 'cam-1' ? cam : null;
         if (sql.includes('FROM shipping_quotes')) {
@@ -99,9 +104,14 @@ class FakeDB {
           db.orders.push({ order_id, kind, amount, product_id, product_name, shipping, status, created_at });
           return { meta: { changes: 1 } };
         }
-        if (sql.includes("UPDATE orders SET status='failed'")) {
+        if (sql.includes('UPDATE orders SET status=?')) {
+          const o = db.orders.find((x) => x.order_id === args[2]);
+          if (o) o.status = args[0];
+          return { meta: { changes: 1 } };
+        }
+        if (sql.includes('UPDATE orders SET visitor_id=?')) {
           const o = db.orders.find((x) => x.order_id === args[1]);
-          if (o) o.status = 'failed';
+          if (o) o.visitor_id = args[0];
           return { meta: { changes: 1 } };
         }
         throw Error('Unknown run ' + sql);
@@ -110,6 +120,9 @@ class FakeDB {
   }
 }
 const ctx = { waitUntil() {} };
+// Sesi Pembeli tiruan (cookie lokal yr_visitor_dev) dan token CSRF-nya.
+const SID = '11111111-2222-3333-4444-555555555555';
+const CSRF = 'csrf-uji-pembeli';
 const sandboxKeys = {
   MIDTRANS_SERVER_KEY: 'SB-Mid-server-ujiuji123',
   MIDTRANS_CLIENT_KEY: 'SB-Mid-client-ujiuji123'
@@ -133,13 +146,23 @@ const buyerBody = (quote) => ({
   phone: '081234567890',
   email: 'ayu@example.com',
   emailConfirm: 'ayu@example.com',
-  address: 'Jl. Contoh No. 5 RT 01 RW 02, Sleman'
+  address: 'Jl. Contoh No. 5 RT 01 RW 02',
+  postalCode: '55281',
+  province: 'Daerah Istimewa Yogyakarta',
+  city: 'Kabupaten Sleman',
+  district: 'Depok',
+  village: 'Caturtunggal'
 });
 const checkout = (env, quote) =>
   worker.fetch(
     new Request('http://localhost:8787/api/midtrans/create-checkout', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', origin: 'http://localhost:8787' },
+      headers: {
+        'content-type': 'application/json',
+        origin: 'http://localhost:8787',
+        cookie: 'yr_visitor_dev=' + SID,
+        'x-visitor-csrf': CSRF
+      },
       body: JSON.stringify(buyerBody(quote))
     }),
     env,
@@ -172,6 +195,7 @@ test('dua pembeli: pembeli kedua ditolak 409 selama unit masih ditahan, kuota on
     assert.equal(b.status, 409);
     assert.match((await b.json()).error, /proses pembayaran pembeli lain/);
     assert.equal(db.orders.length, 1, 'hanya satu order yang tercatat');
+    assert.equal(db.orders[0].visitor_id, 'v-1', 'order tertaut ke akun Pembeli yang login');
     assert.equal(db.quotes.get('q2').used_at, null, 'kuota ongkir pembeli kedua tidak hangus');
     assert.equal(calls.length, 1, 'Midtrans hanya dipanggil sekali');
   } finally {

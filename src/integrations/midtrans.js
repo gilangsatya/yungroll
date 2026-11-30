@@ -1,9 +1,12 @@
 // MVC: LAYANAN LUAR — dipanggil oleh Controller; bukan Model, View, atau Controller.
 /* Pembayaran Midtrans (Sandbox atau Production): bikin transaksi (Snap) dan cek status ke server Midtrans.
-   Prinsipnya: status LUNAS nggak pernah dipercaya dari browser. checkAndSetPaid() nanya langsung ke Midtrans (server ke server),
-   cocokkan order_id dan nominal, baru simpan status ke database. */
-import { err, now } from '../lib/http.js';
-import { paymentState } from '../core.js';
+   Prinsipnya: status LUNAS nggak pernah dipercaya dari browser. getMidtransStatus() nanya langsung ke Midtrans (server ke server)
+   dan mencocokkan order_id serta nominal. File ini tidak menyentuh database; status disimpan OrderModel (data/store.js)
+   lewat controller routes/pembayaran.js. */
+import { err } from '../lib/http.js';
+import { HOLD_MINUTES } from '../core.js';
+
+export { HOLD_MINUTES };
 
 // Lingkungan Midtrans: 'sandbox' (bawaan), atau 'production' cuma kalau MIDTRANS_ENV=production. Kuncinya harus cocok.
 export const midtransEnv = (env) => (env.MIDTRANS_ENV === 'production' ? 'production' : 'sandbox');
@@ -12,8 +15,6 @@ const HOSTS = {
   production: { app: 'https://app.midtrans.com', api: 'https://api.midtrans.com' }
 };
 export const midtransHosts = (env) => HOSTS[midtransEnv(env)];
-// Berapa menit satu unit ditahan buat satu pembeli; transaksi Snap kedaluwarsa di waktu yang sama.
-export const HOLD_MINUTES = 15;
 // Cek kunci Midtrans sudah diisi sesuai lingkungannya (SB-Mid-... buat Sandbox, Mid-... buat Production).
 export function midtransConfigured(env) {
   const prod = midtransEnv(env) === 'production',
@@ -83,7 +84,7 @@ export async function createSnap(env, orderId, amount, items, buyer) {
   return { token: d.token, redirectUrl: d.redirect_url };
 }
 // Tanya status transaksi ke Midtrans dan pastikan order_id dan nominalnya cocok.
-async function getMidtransStatus(env, order) {
+export async function getMidtransStatus(env, order) {
   const p = await midtrans(
     midtransHosts(env).api + '/v2/' + encodeURIComponent(order.order_id) + '/status',
     'GET',
@@ -92,18 +93,4 @@ async function getMidtransStatus(env, order) {
   if (String(p.order_id) !== order.order_id || Number(p.gross_amount) !== order.amount)
     throw err('Status/nominal Midtrans tidak sesuai.', 409);
   return p;
-}
-// Sumber kebenaran status bayar: tanya Midtrans, ubah ke status internal, simpan ke tabel orders.
-export async function checkAndSetPaid(env, order) {
-  const status = await getMidtransStatus(env, order);
-  const state = paymentState(status.transaction_status, status.fraud_status);
-  await env.DB.prepare('UPDATE orders SET status=?,updated_at=? WHERE order_id=?')
-    .bind(state, now(), order.order_id)
-    .run();
-  // Unit cuma satu: begitu LUNAS terverifikasi, kamera langsung Sold (aman diulang; yang sudah Sold nggak disentuh).
-  if (state === 'paid' && order.product_id)
-    await env.DB.prepare("UPDATE cameras SET status='Sold',updated_at=? WHERE id=? AND status<>'Sold'")
-      .bind(now(), order.product_id)
-      .run();
-  return { ...order, status: state };
 }

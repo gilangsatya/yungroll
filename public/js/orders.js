@@ -1,5 +1,5 @@
 // MVC: VIEW — logika dan tampilan di browser.
-// YUNGROLL: halaman "My Orders" (akun pengunjung opsional, login Google). Cuma baca /api/me dan /api/my/orders; nggak ada data pribadi lain di browser.
+// YUNGROLL: halaman "My Orders" (akun Pembeli lewat login Google; wajib untuk membeli sejak SRS Revisi 6). Cuma baca /api/me dan /api/my/orders; nggak ada data pribadi lain di browser.
 // Satu fungsi (IIFE); aman dimuat di halaman mana pun karena langsung berhenti kalau #ordersBox nggak ada.
 (() => {
   'use strict';
@@ -58,8 +58,8 @@
         'p',
         'account-note',
         googleEnabled
-          ? 'Masuk dengan Google untuk melihat riwayat pesananmu. Login opsional: kamu tetap bisa membeli tanpa akun.'
-          : 'Login Google belum diaktifkan di situs ini. Kamu tetap bisa membeli tanpa akun.'
+          ? 'Masuk dengan Google untuk membeli kamera dan melihat riwayat pesananmu.'
+          : 'Login Google belum diaktifkan di situs ini, jadi pembelian belum dapat dilakukan.'
       )
     );
     if (googleEnabled) {

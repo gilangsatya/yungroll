@@ -3,6 +3,8 @@
    Isi: validasi pembeli, produk, kuis, dan ulasan; ubah status Midtrans jadi status internal; escape HTML; dua template email. */
 // Bikin Error yang bawa kode status HTTP; dipakai err()/safeError() di lib/http.js buat balikin pesan yang aman ditampilkan.
 export const fail = (message, status = 400) => Object.assign(new Error(message), { status });
+// Berapa menit satu unit ditahan buat satu pembeli; transaksi Midtrans kedaluwarsa di waktu yang sama.
+export const HOLD_MINUTES = 15;
 // Ambil string dari input, buang spasi di pinggir, potong ke panjang maksimal (+1 biar validasi "kepanjangan" tetap bisa ketahuan).
 export const string = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max + 1) : '');
 // Ganti karakter HTML berbahaya jadi entity, biar teks dari pengguna aman ditaruh di dalam email HTML.
@@ -20,6 +22,17 @@ export const safeMedia = (name) =>
   /^(?:uploads\/[a-f0-9-]{36}\.(?:jpg|png|webp)|(?:cameras\/|photos\/)?[a-z0-9-]+\.(?:jpg|jpeg|png|webp|svg))$/i.test(
     name
   );
+// Aturan isian checkout (SRS Revisi 6, Ketentuan Data P-004). Browser memakai aturan yang sama (public/js/app.js).
+// Nama: hanya huruf dan spasi (tanpa angka dan simbol). Nomor WhatsApp: hanya angka, 08xxxxxxxxxx atau 628xxxxxxxxxx.
+// Email: wajib memakai @ dengan domain yang valid. Konfirmasi email: aturan sama dengan email dan harus identik.
+export const NAME_RE = /^\p{L}+(?: \p{L}+)*$/u;
+export const PHONE_RE = /^(?:62|0)8\d{8,11}$/;
+export const EMAIL_RE =
+  /^[-a-zA-Z0-9.!#$%&'*+/=?^_`{|}~]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z]{2,})+$/;
+// Alamat pengiriman dipecah (SRS Revisi 6): alamat jalan, kode pos (5 angka), lalu provinsi, kota/kabupaten, dan kecamatan yang
+// diisi otomatis dari hasil pencarian Biteship, serta kelurahan yang diisi pembeli. Nama wilayah: huruf, spasi, titik, tanda hubung.
+export const POSTAL_RE = /^\d{5}$/;
+export const PLACE_RE = /^\p{L}[\p{L} .'-]{1,58}\p{L}\.?$/u;
 // Validasi data pembeli pas checkout: nama, nomor HP Indonesia, email (harus sama dengan konfirmasinya), alamat, dan wilayah tujuan.
 export function validateBuyer(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('Formulir tidak valid.');
@@ -27,25 +40,40 @@ export function validateBuyer(body) {
     phone = string(body.phone, 22),
     email = string(body.email, 120).toLowerCase(),
     emailConfirm = string(body.emailConfirm, 120).toLowerCase(),
-    address = string(body.address, 600);
-  if (name.length < 3 || name.length > 100 || !/[\p{L}]/u.test(name))
-    throw fail('Nama penerima minimal 3 dan maksimal 100 karakter.');
-  if (!/^(?:\+62|62|0)8\d{8,11}$/.test(phone.replace(/[\s-]/g, '')))
-    throw fail('Nomor HP Indonesia tidak valid. Gunakan 08xxxxxxxxxx.');
-  if (
-    email.length < 6 ||
-    email.length > 120 ||
-    !/^[-a-zA-Z0-9.!#$%&'*+/=?^_`{|}~]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z]{2,})+$/.test(
-      email
-    )
-  )
-    throw fail('Isi alamat email yang valid.');
+    address = string(body.address, 300),
+    postalCode = string(body.postalCode, 5),
+    province = string(body.province, 60),
+    city = string(body.city, 60),
+    district = string(body.district, 60),
+    village = string(body.village, 60);
+  if (name.length < 3 || name.length > 100) throw fail('Nama penerima minimal 3 dan maksimal 100 karakter.');
+  if (!NAME_RE.test(name)) throw fail('Nama hanya boleh berisi huruf dan spasi, tanpa angka atau simbol.');
+  if (!PHONE_RE.test(phone)) throw fail('Nomor WhatsApp hanya boleh angka, contoh 081234567890.');
+  if (email.length < 6 || email.length > 120 || !EMAIL_RE.test(email))
+    throw fail('Email tidak valid. Gunakan @ dan domain yang benar, contoh nama@email.com.');
+  if (!EMAIL_RE.test(emailConfirm))
+    throw fail('Konfirmasi email tidak valid. Gunakan @ dan domain yang benar.');
   if (email !== emailConfirm) throw fail('Konfirmasi email tidak sama. Periksa kembali alamat email.');
-  if (address.length < 15 || address.length > 600)
-    throw fail('Alamat lengkap perlu 15–600 karakter, termasuk patokan/RT/RW jika ada.');
+  if (address.length < 10 || address.length > 300)
+    throw fail('Alamat perlu 10–300 karakter: nama jalan, nomor rumah, RT/RW, atau patokan.');
+  if (!POSTAL_RE.test(postalCode)) throw fail('Kode pos hanya boleh 5 angka, contoh 16680.');
   if (!/^[a-zA-Z0-9_-]{6,120}$/.test(String(body.destinationAreaId || '')))
-    throw fail('Pilih wilayah tujuan dari hasil pencarian.');
-  return { name, phone, email, address };
+    throw fail('Pilih wilayah tujuan dari hasil pencarian kode pos.');
+  for (const [label, v] of [
+    ['Provinsi', province],
+    ['Kota/Kabupaten', city],
+    ['Kecamatan', district]
+  ])
+    if (!PLACE_RE.test(v)) throw fail(label + ' belum terisi. Pilih wilayah dari hasil pencarian kode pos.');
+  if (!PLACE_RE.test(village))
+    throw fail('Kelurahan hanya boleh huruf, spasi, titik, atau tanda hubung (minimal 3 huruf).');
+  // Satu teks alamat untuk database dan receipt: kolom orders.address tetap satu, jadi skema database tidak berubah.
+  return {
+    name,
+    phone,
+    email,
+    address: `${address}, Kel. ${village}, Kec. ${district}, ${city}, ${province} ${postalCode}`
+  };
 }
 // Validasi data kamera dari admin (tambah atau ubah): merek, model, harga, status stok, dan daftar foto.
 // prior = data lama kalau ini update sebagian (field yang nggak dikirim tetap pakai nilai lama).

@@ -1,9 +1,9 @@
 // MVC: LAYANAN LUAR — dipanggil oleh Controller; bukan Model, View, atau Controller.
-/* Email receipt lewat Resend: cek config, kirim, dan alur kirim receipt setelah order lunas.
-   Biar email nggak dobel: maybeReceipt() "merebut" order dulu lewat UPDATE ... WHERE receipt_status IN (...), baru kirim pakai Idempotency-Key.
-   Status bayar (orders.status) dan status receipt (orders.receipt_status) dipisah. */
-import { err, id, now } from '../lib/http.js';
-import { receiptHTML, validWANumber } from '../core.js';
+/* Email receipt lewat Resend: cek config dan kirim satu email (pakai Idempotency-Key).
+   File ini tidak menyentuh database. Alur kirim receipt (rebut hak kirim, kirim, catat hasil) ada di controller
+   routes/pembayaran.js dan datanya disimpan OrderModel (data/store.js). */
+import { err } from '../lib/http.js';
+import { validWANumber } from '../core.js';
 
 // Format email yang wajar (6-120 karakter, ada @ dan domain).
 export function isValidEmail(value) {
@@ -72,58 +72,4 @@ export async function sendResend(env, { to, subject, html, idempotencyKey }) {
     );
   }
   return data.id;
-}
-// Kirim receipt kalau order LUNAS: rebut dulu (status sending) biar nggak terkirim dobel, baru catat hasilnya.
-export async function maybeReceipt(env, orderId, force = false) {
-  const order = await env.DB.prepare('SELECT * FROM orders WHERE order_id=?').bind(orderId).first();
-  if (!order || order.kind !== 'checkout' || order.status !== 'paid' || !order.buyer_email) return;
-  const config = emailConfig(env);
-  if (!config.ready) {
-    if (order.receipt_status === 'not_sent')
-      await env.DB.prepare(
-        "UPDATE orders SET receipt_message=? WHERE order_id=? AND receipt_status='not_sent'"
-      )
-        .bind('Email belum siap: ' + config.missing.join(', '), orderId)
-        .run();
-    return;
-  }
-  const current = force ? ['not_sent', 'failed', 'accepted'] : ['not_sent'];
-  const placeholders = current.map(() => '?').join(',');
-  const claim = await env.DB.prepare(
-    `UPDATE orders SET receipt_status='sending' WHERE order_id=? AND status='paid' AND receipt_status IN (${placeholders})`
-  )
-    .bind(orderId, ...current)
-    .run();
-  if (!claim.meta?.changes) return;
-  const attemptId = id('mail-');
-  try {
-    const html = receiptHTML(order, env.YUNGROLL_WA_NUMBER, true);
-    const providerId = await sendResend(env, {
-      to: order.buyer_email,
-      subject: `yungroll — Pembayaran Sandbox Terverifikasi | ${order.order_id}`,
-      html,
-      idempotencyKey: attemptId
-    });
-    await env.DB.prepare("UPDATE orders SET receipt_status='accepted',receipt_message=? WHERE order_id=?")
-      .bind('Diterima Resend (belum tentu masuk Inbox).', orderId)
-      .run();
-    await env.DB.prepare(
-      'INSERT INTO receipt_attempts(id,order_id,email,attempted_at,status,provider_id,message) VALUES(?,?,?,?,?,?,?)'
-    )
-      .bind(attemptId, orderId, order.buyer_email, now(), 'accepted', providerId, 'accepted')
-      .run();
-  } catch (e) {
-    console.error('Resend receipt error', String(e.message).slice(0, 160));
-    const failureMessage = String(e?.message || 'Pengiriman email gagal.')
-      .replace(/[\r\n]+/g, ' ')
-      .slice(0, 220);
-    await env.DB.prepare("UPDATE orders SET receipt_status='failed',receipt_message=? WHERE order_id=?")
-      .bind(failureMessage, orderId)
-      .run();
-    await env.DB.prepare(
-      'INSERT INTO receipt_attempts(id,order_id,email,attempted_at,status,message) VALUES(?,?,?,?,?,?)'
-    )
-      .bind(attemptId, orderId, order.buyer_email, now(), 'failed', failureMessage)
-      .run();
-  }
 }

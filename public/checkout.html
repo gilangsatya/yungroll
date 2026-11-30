@@ -80,18 +80,20 @@
                   name="name"
                   minlength="3"
                   maxlength="100"
+                  pattern="[A-Za-zÀ-ÖØ-öø-ÿ]+( [A-Za-zÀ-ÖØ-öø-ÿ]+)*"
+                  title="Hanya huruf dan spasi"
                   placeholder="Nama penerima"
                   required="" /></label
               ><label
                 >Nomor WhatsApp
                 <input
                   autocomplete="tel"
-                  inputmode="tel"
+                  inputmode="numeric"
                   name="phone"
                   minlength="10"
-                  maxlength="18"
-                  pattern="(\+62|62|0)8[0-9]{8,11}"
-                  title="Nomor Indonesia, contoh 081234567890"
+                  maxlength="14"
+                  pattern="(62|0)8[0-9]{8,11}"
+                  title="Hanya angka, contoh 081234567890"
                   placeholder="08xxxxxxxxxx"
                   required="" /></label
               ><label class="full"
@@ -122,32 +124,76 @@
           <section class="checkout-panel">
             <h2><span>02</span> Shipping address</h2>
             <label
-              >Alamat lengkap
+              >Alamat
               <textarea
                 autocomplete="street-address"
                 name="address"
-                minlength="15"
-                maxlength="600"
-                placeholder="Nama jalan, nomor rumah, kelurahan, RT/RW, patokan... "
+                minlength="10"
+                maxlength="300"
+                placeholder="Nama jalan, nomor rumah, RT/RW, patokan"
                 required=""
-                rows="4"></textarea>
+                rows="3"></textarea>
             </label>
             <div class="area-search">
               <label
-                >Cari wilayah atau kode pos
+                >Kode pos
                 <input
                   aria-controls="areaList"
                   aria-expanded="false"
-                  autocomplete="off"
+                  autocomplete="postal-code"
                   id="areaSearch"
-                  placeholder="Contoh: 16680 atau Dramaga"
+                  inputmode="numeric"
+                  maxlength="5"
+                  name="postalCode"
+                  pattern="[0-9]{5}"
+                  placeholder="Contoh: 16680"
                   required=""
-                  type="search"
+                  title="5 angka, contoh 16680"
+                  type="text"
               /></label>
               <div class="area-results" hidden="" id="areaList"></div>
               <p class="checkout-hint" id="areaStatus">
-                Pilih salah satu hasil wilayah untuk memastikan area tujuan valid.
+                Ketik 5 angka kode pos, lalu pilih wilayahmu. Provinsi, kota, dan kecamatan terisi otomatis.
               </p>
+              <button class="area-fallback" id="areaFallback" type="button">
+                Kode pos tidak ketemu? Cari dengan nama kecamatan
+              </button>
+              <label hidden="" id="areaNameBox"
+                >Nama kecamatan
+                <input
+                  autocomplete="off"
+                  id="areaName"
+                  maxlength="60"
+                  placeholder="Contoh: Dramaga"
+                  type="search"
+              /></label>
+            </div>
+            <div class="form-grid area-fields">
+              <label
+                >Provinsi
+                <input name="province" placeholder="Terisi otomatis" readonly="" required="" />
+              </label>
+              <label
+                >Kota/Kabupaten
+                <input name="city" placeholder="Terisi otomatis" readonly="" required="" />
+              </label>
+              <label
+                >Kecamatan
+                <input name="district" placeholder="Terisi otomatis" readonly="" required="" />
+              </label>
+              <label
+                >Kelurahan
+                <input
+                  autocomplete="off"
+                  maxlength="60"
+                  minlength="3"
+                  name="village"
+                  pattern="[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ .'\-]{1,58}[A-Za-zÀ-ÖØ-öø-ÿ]\.?"
+                  placeholder="Contoh: Dramaga"
+                  required=""
+                  title="Huruf, spasi, titik, atau tanda hubung"
+                />
+              </label>
             </div>
             <button class="pill-dark" id="getRates" type="button">Cek ongkir</button>
             <div aria-live="polite" class="shipping-result" id="shippingResult">

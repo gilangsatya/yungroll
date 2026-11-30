@@ -54,7 +54,8 @@
     clearTimeout(window._yrToast);
     window._yrToast = setTimeout(() => el.classList.remove('is-visible'), 3600);
   }
-  // Akun pengunjung OPSIONAL (login Google): tautan kecil di navbar. Kalau login Google belum disetel di server, nggak ada yang ditambahkan dan situs jalan seperti biasa.
+  // Akun pengunjung (login Google): tautan kecil di navbar. Mencari kamera tidak perlu login, tetapi membeli WAJIB login (SRS Revisi 6).
+  // Kalau login Google belum disetel di server, tautan tidak ditambahkan.
   const meReady = fetch('/api/me', { credentials: 'same-origin' })
     .then((r) => (r.ok ? r.json() : null))
     .catch(() => null);
@@ -91,7 +92,7 @@
       a.title = 'Masuk dengan Google';
       a.innerHTML =
         '<svg aria-hidden="true" focusable="false" height="20" viewBox="0 0 24 24" width="20"><circle cx="12" cy="8" fill="none" r="3.6" stroke="currentColor" stroke-width="1.8"></circle><path d="M5 20c1.2-3.6 4-5.4 7-5.4s5.8 1.8 7 5.4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path></svg>';
-      a.setAttribute('aria-label', 'Masuk dengan Google (opsional)');
+      a.setAttribute('aria-label', 'Masuk dengan Google');
     }
     tools.prepend(a);
   });
@@ -502,6 +503,14 @@
       $$('.detail-gallery-section').forEach((e) => (e.hidden = true));
     } else {
       mount.innerHTML = `<div class="detail-visual"><img src="${image(p.img)}" alt="Foto ${esc(p.brand)} ${esc(p.model)}"></div><div class="detail-info"><p class="eyebrow">YUNGROLL / UNIT ${esc(p.id)}</p><h1>${esc(p.brand)}<br>${esc(p.model)}</h1><span class="status-detail" data-status="${esc(p.status)}">${p.status === 'Ready' ? 'Tersedia' : p.status === 'Sold' ? 'Terjual' : esc(p.status)}</span><p class="detail-price">${rupiah(p.price)}</p><h2 class="condition-heading">Deskripsi kondisi</h2><p class="detail-condition">${esc(p.condition || 'Deskripsi kondisi belum ditambahkan.')}</p>${p.status === 'Ready' ? `<a class="pill-dark full-cta" href="checkout.html?product=${encodeURIComponent(p.id)}">Beli unit ini →</a>` : '<span class="disabled-cta">Unit tidak tersedia untuk checkout</span>'}</div>`;
+      // Pembelian wajib login (SRS Revisi 6): untuk tamu, tombol Beli unit ini mengarah ke Masuk dengan Google lalu kembali ke checkout.
+      const buy = mount.querySelector('.full-cta');
+      if (buy)
+        meReady.then((me) => {
+          if (me && !me.user && me.googleEnabled)
+            buy.href =
+              '/api/auth/google/start?return=' + encodeURIComponent('/checkout.html?product=' + p.id);
+        });
       const conditionNames = ['Bodi depan', 'Bodi atas', 'Bodi belakang', 'Layar dan tes fungsi'];
       const conditionImgs = [0, 1, 2, 3].map((i) => p.conditionPhotos?.[i] || 'camera-angle-placeholder.svg');
       $('#conditionGrid').innerHTML = conditionNames
@@ -614,6 +623,32 @@
       card.innerHTML = `<div class="checkout-product"><img src="${image(p.img)}" alt="Unit kamera"><div><strong>${esc(p.brand)} ${esc(p.model)}</strong><span>1 UNIT KAMERA</span><a href="shop.html">Ganti kamera</a></div></div>`;
       subtotal.textContent = total.textContent = rupiah(p.price);
     }
+    // Pembelian wajib login Google (SRS Revisi 6). Pembeli yang sudah masuk memakai token CSRF akunnya;
+    // tamu melihat ajakan masuk dan formulir dikunci (server juga menolak ongkir/checkout tanpa login).
+    let visitorCsrf = '';
+    meReady.then((me) => {
+      if (me && me.user) {
+        visitorCsrf = me.csrf || '';
+        return;
+      }
+      if (!p || p.status !== 'Ready') return;
+      getRates.disabled = true;
+      checkoutForm.querySelectorAll('input, textarea').forEach((x) => (x.disabled = true));
+      const note = document.createElement('p');
+      note.className = 'account-note';
+      note.textContent =
+        me && me.googleEnabled
+          ? 'Masuk dengan Google dulu untuk membeli unit ini.'
+          : 'Login Google belum diaktifkan di situs ini, jadi pembelian belum dapat dilakukan.';
+      card.append(note);
+      if (me && me.googleEnabled) {
+        const a = document.createElement('a');
+        a.className = 'v3-btn v3-btn-primary account-cta';
+        a.textContent = 'Masuk dengan Google';
+        a.href = '/api/auth/google/start?return=' + encodeURIComponent(location.pathname + location.search);
+        card.append(a);
+      }
+    });
     // (pembantu) Baca balasan JSON server; error server diubah jadi pesan yang bisa ditampilkan
     async function apiJson(response) {
       const contentType = response.headers.get('content-type') || '';
@@ -633,12 +668,77 @@
     }
     // Petunjuk di bawah tombol bayar menyebut langkah yang masih kurang, bukan kalimat tetap.
     const payHint = $('#payHint');
+    // Validasi isian pembeli dengan pesan langsung di bawah kolom. Aturannya sama dengan server (validateBuyer di src/core.js):
+    // nama hanya huruf dan spasi, nomor WhatsApp hanya angka, email wajib memakai @, konfirmasi email sama dengan email.
+    const NAME_RE = /^\p{L}+(?: \p{L}+)*$/u,
+      PHONE_RE = /^(?:62|0)8\d{8,11}$/,
+      EMAIL_RE =
+        /^[-a-zA-Z0-9.!#$%&'*+/=?^_`{|}~]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z]{2,})+$/;
+    const fieldOf = (n) => checkoutForm.elements.namedItem(n);
+    // Pesan kesalahan satu kolom; string kosong berarti kolom valid. Kolom yang masih kosong tidak diberi pesan (cukup tanda wajib isi).
+    const buyerProblem = (n) => {
+      const v = (fieldOf(n)?.value || '').trim();
+      if (!v) return '';
+      if (n === 'name')
+        return v.length < 3
+          ? 'Nama minimal 3 huruf.'
+          : NAME_RE.test(v)
+            ? ''
+            : 'Nama hanya boleh huruf dan spasi, tanpa angka atau simbol.';
+      if (n === 'phone') return PHONE_RE.test(v) ? '' : 'Nomor WhatsApp hanya angka, contoh 081234567890.';
+      if (n === 'email')
+        return EMAIL_RE.test(v.toLowerCase())
+          ? ''
+          : v.includes('@')
+            ? 'Email belum lengkap. Contoh: nama@email.com.'
+            : 'Email harus memakai @. Contoh: nama@email.com.';
+      if (n === 'emailConfirm') {
+        if (!EMAIL_RE.test(v.toLowerCase()))
+          return v.includes('@')
+            ? 'Konfirmasi email belum lengkap. Contoh: nama@email.com.'
+            : 'Konfirmasi email harus memakai @. Contoh: nama@email.com.';
+        return v.toLowerCase() === (fieldOf('email')?.value || '').trim().toLowerCase()
+          ? ''
+          : 'Konfirmasi email harus sama dengan email di atas.';
+      }
+      return '';
+    };
+    // Tampilkan pesan di bawah kolom (elemen kecil dibuat sekali) dan samakan dengan validasi bawaan browser.
+    const showFieldProblem = (n) => {
+      const field = fieldOf(n);
+      if (!field) return;
+      const msg = buyerProblem(n);
+      field.setCustomValidity(msg);
+      let note = field.parentElement.querySelector('.field-error');
+      if (!note) {
+        note = document.createElement('small');
+        note.className = 'field-error';
+        note.setAttribute('role', 'alert');
+        field.id = field.id || 'buyer-' + n;
+        note.id = field.id + '-error';
+        field.setAttribute('aria-describedby', note.id);
+        field.insertAdjacentElement('afterend', note);
+      }
+      note.textContent = msg;
+      field.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    };
+    // Nomor WhatsApp: karakter selain angka langsung dibuang saat mengetik atau menempel.
+    fieldOf('phone')?.addEventListener('input', (e) => {
+      const bersih = e.target.value.replace(/\D/g, '');
+      if (bersih !== e.target.value) e.target.value = bersih;
+    });
+    for (const n of ['name', 'phone', 'email', 'emailConfirm'])
+      fieldOf(n)?.addEventListener('input', () => {
+        showFieldProblem(n);
+        // Mengubah email memengaruhi pesan konfirmasi, begitu juga sebaliknya.
+        if (n === 'email' && fieldOf('emailConfirm')?.value) showFieldProblem('emailConfirm');
+      });
     // Cek semua field data pembeli udah valid dan email+konfirmasinya sama persis.
     const buyerReady = () => {
-      const f = (n) => checkoutForm.elements.namedItem(n);
+      const f = fieldOf;
       return (
         ['name', 'phone', 'email', 'emailConfirm', 'address'].every((n) => f(n)?.validity.valid) &&
-        f('email').value.trim().toLowerCase() === f('emailConfirm').value.trim().toLowerCase()
+        ['name', 'phone', 'email', 'emailConfirm'].every((n) => !buyerProblem(n))
       );
     };
     const payHintText = () => {
@@ -670,7 +770,10 @@
         ['email', me.user.email],
         ['emailConfirm', me.user.email]
       ])
-        if (f(n) && !f(n).value) f(n).value = v;
+        if (f(n) && !f(n).value) {
+          f(n).value = v;
+          showFieldProblem(n);
+        }
       const help = $('#emailHelp');
       if (help)
         help.textContent =
@@ -770,14 +873,33 @@
       .catch((e) => {
         configMessage.textContent = e.message;
       });
-    // (a) Cari wilayah: ketik minimal 3 huruf → GET /api/areas (Biteship) → pengguna pilih satu hasil
+    // (a) Cari wilayah: ketik 5 angka kode pos (atau nama kecamatan sebagai cadangan) → GET /api/areas (Biteship) → pembeli
+    // memilih satu hasil → provinsi, kota/kabupaten, dan kecamatan terisi otomatis (kolom baca-saja); kelurahan diisi pembeli.
+    const areaName = $('#areaName');
+    const placeFields = ['province', 'city', 'district'];
+    const clearPlace = () =>
+      placeFields.forEach((n) => {
+        const el = checkoutForm.elements.namedItem(n);
+        if (el) el.value = '';
+      });
+    // Kolom kode pos hanya menerima angka (maksimal 5); karakter lain dibuang saat mengetik atau menempel.
     area?.addEventListener('input', () => {
-      const q = area.value.trim();
+      const bersih = area.value.replace(/\D/g, '').slice(0, 5);
+      if (bersih !== area.value) area.value = bersih;
+    });
+    $('#areaFallback')?.addEventListener('click', () => {
+      const box = $('#areaNameBox');
+      box.hidden = !box.hidden;
+      if (!box.hidden) areaName.focus();
+    });
+    const startAreaSearch = (q, kind) => {
       reset();
+      clearPlace();
       clearTimeout(searchTimer);
       const seq = ++searchSeq;
-      if (q.length < 3) {
-        areaStatus.textContent = 'Ketik minimal 3 karakter.';
+      if (kind === 'postal' ? q.length < 5 : q.length < 3) {
+        areaStatus.textContent =
+          kind === 'postal' ? 'Ketik 5 angka kode pos.' : 'Ketik minimal 3 huruf nama kecamatan.';
         return;
       }
       areaStatus.textContent = 'Mencari wilayah…';
@@ -792,14 +914,23 @@
                 (a, i) =>
                   `<button type="button" data-area-index="${i}"><strong>${esc(a.name)}</strong><span>${esc(a.postalCode)}</span></button>`
               )
-              .join('') || '<p>Tidak ada wilayah cocok. Coba nama kecamatan atau kode pos.</p>';
+              .join('') ||
+            '<p>Tidak ada wilayah cocok. Periksa kode pos, atau cari dengan nama kecamatan.</p>';
           results.hidden = false;
           $$('[data-area-index]', results).forEach((button) =>
             button.addEventListener('click', () => {
               selectedArea = arr[Number(button.dataset.areaIndex)];
-              area.value = selectedArea.name;
+              // Kode pos, provinsi, kota/kabupaten, dan kecamatan dari hasil pilihan; kelurahan tetap diisi pembeli.
+              if (/^\d{5}$/.test(selectedArea.postalCode)) area.value = selectedArea.postalCode;
+              const isi = {
+                province: selectedArea.province,
+                city: selectedArea.city,
+                district: selectedArea.district
+              };
+              for (const n of placeFields) checkoutForm.elements.namedItem(n).value = isi[n] || '';
               results.hidden = true;
-              areaStatus.textContent = `Area terpilih · ${selectedArea.name} (${selectedArea.postalCode || 'kode pos tidak tersedia'}).`;
+              areaStatus.textContent = `Wilayah terpilih · ${selectedArea.name}. Lengkapi kelurahan.`;
+              checkoutForm.elements.namedItem('village')?.focus();
               resetRateOnly();
               resultBox.innerHTML = '<p>Pilih "Cek ongkir" untuk menampilkan layanan pengiriman.</p>';
             })
@@ -813,12 +944,18 @@
           }
         }
       }, 360);
-    });
+    };
+    area?.addEventListener('input', () => startAreaSearch(area.value.trim(), 'postal'));
+    areaName?.addEventListener('input', () => startAreaSearch(areaName.value.trim(), 'name'));
     // (b) Hitung ongkir: POST /api/shipping/rates cuma kirim id produk + id wilayah; server bikin quote ongkir yang berlaku 3 menit
     getRates?.addEventListener('click', async () => {
       if (!p) return;
+      if (!visitorCsrf) {
+        toast('Masuk dengan Google dulu untuk membeli unit ini.');
+        return;
+      }
       if (!selectedArea) {
-        toast('Pilih wilayah dari hasil autocomplete terlebih dahulu.');
+        toast('Ketik kode pos lalu pilih wilayah dari hasilnya terlebih dahulu.');
         area.focus();
         return;
       }
@@ -831,7 +968,7 @@
         const data = await apiJson(
           await fetch('/api/shipping/rates', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-visitor-csrf': visitorCsrf },
             body: JSON.stringify({ productId: p.id, destinationAreaId: selectedArea.id })
           })
         );
@@ -941,6 +1078,10 @@
     // (c) Bayar: POST /api/midtrans/create-checkout → server bikin transaksi → buka popup Snap. Hasil popup BUKAN bukti lunas
     async function startPayment(route, body) {
       if (working || !sandboxReady) return;
+      if (!visitorCsrf) {
+        toast('Masuk dengan Google dulu untuk membeli unit ini.');
+        return;
+      }
       working = true;
       updateButtons();
       show('Meminta token pembayaran dari server…');
@@ -948,7 +1089,7 @@
         const d = await apiJson(
           await fetch(route, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'x-visitor-csrf': visitorCsrf },
             body: JSON.stringify(body)
           })
         );
@@ -999,11 +1140,6 @@
     $('#checkPaymentStatus')?.addEventListener('click', () => {
       if (lastOrder) checkStatus(lastOrder);
     });
-    checkoutForm.elements
-      .namedItem('emailConfirm')
-      ?.addEventListener('input', () =>
-        checkoutForm.elements.namedItem('emailConfirm').setCustomValidity('')
-      );
     // Kirim form: validasi bawaan browser, email diketik dua kali, dan peringatan salah ketik domain (gmial.com → gmail.com)
     checkoutForm.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1014,11 +1150,7 @@
       if (!checkoutForm.reportValidity()) return;
       const fieldEmail = checkoutForm.elements.namedItem('email'),
         fieldConfirm = checkoutForm.elements.namedItem('emailConfirm');
-      fieldConfirm.setCustomValidity(
-        fieldEmail.value.trim().toLowerCase() !== fieldConfirm.value.trim().toLowerCase()
-          ? 'Alamat email tidak sama.'
-          : ''
-      );
+      for (const n of ['name', 'phone', 'email', 'emailConfirm']) showFieldProblem(n);
       if (!checkoutForm.reportValidity()) return;
       const domain = fieldEmail.value.trim().toLowerCase().split('@')[1];
       const typo = {
@@ -1047,6 +1179,11 @@
         email: String(fd.get('email') || ''),
         emailConfirm: String(fd.get('emailConfirm') || ''),
         address: String(fd.get('address') || ''),
+        postalCode: String(fd.get('postalCode') || ''),
+        province: String(fd.get('province') || ''),
+        city: String(fd.get('city') || ''),
+        district: String(fd.get('district') || ''),
+        village: String(fd.get('village') || ''),
         turnstileToken: window.yrTurnstileToken || ''
       });
     });

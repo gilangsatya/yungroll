@@ -419,3 +419,30 @@ secara eksplisit ditandai sebagai usulan atau isu terbuka.
 - Koreksi D-064: panah dependency Model dan View menuju controller (ApiRoutes, <<Interface>>) SUDAH sesuai contoh dosen (ModelLogin dan FormLogin menunjuk ke Auth). Tidak perlu diubah. Item "arah panah" dihapus dari daftar terbuka.
 - Yang dicek: stereotype <<Interface>> untuk controller, class view dan model tanpa stereotype, asosiasi Model ke Database dengan multiplicity "*" di sisi Database dan "1" di sisi Model, penulisan atribut dan method, dan caption Gambar 17.
 - Tidak ada perubahan pada diagram atau SRS dari pengecekan ini.
+
+## D-066 - Kode disesuaikan dengan SRS Revisi 6 (30 Nov 2026, branch srs-revisi-6)
+- Keputusan Gilang setelah review dosen: **pembelian wajib login Google**. `/api/shipping/rates` dan `/api/midtrans/create-checkout` memanggil `requireVisitor(req, env, true)` (sesi + same-origin + header `x-visitor-csrf`); tanpa login dibalas 401. Setiap order baru tertaut ke akun (`orders.visitor_id`). Mencari kamera, rental, dan halaman publik tetap tanpa login.
+- Browser: tombol Beli unit ini untuk tamu mengarah ke `/api/auth/google/start?return=/checkout.html?product=...`; halaman checkout mengunci formulir dan menampilkan ajakan masuk; permintaan ongkir dan bayar mengirim token CSRF Pembeli. Teks "tetap bisa membeli tanpa akun" dihapus.
+- Class diagram SRS Revisi 6: hanya Model yang mengakses database. OrderModel baru di `src/data/store.js` (`isHeld`, `saveQuote`, `useQuote`, `createOrder`, `getOrder`, `updatePayment`, `updateBuyerEmail`, `claimReceipt`, `updateReceipt`); CameraModel ditambah `savePhoto` dan `deleteProduct`. `integrations/midtrans.js` dan `integrations/email.js` tidak lagi menyentuh D1.
+- Alur verifikasi lunas dan receipt dipindah ke controller baru `src/routes/pembayaran.js` (`checkAndSetPaid`, `sendReceipt`, menggantikan `maybeReceipt`). Teks SQL dan aturan anti-ganda (`receipt_status`, `idempotencyKey`) tidak berubah. `HOLD_MINUTES` pindah ke `core.js` (tetap diekspor ulang dari midtrans.js).
+- Tes: stock-lock, visitor-login, security, dan midtrans-notif disesuaikan (checkout tamu sekarang 401); tes baru `tests/srs-revisi6.test.js`. Hasil: `npm run check` 0 gagal, `npm test` 139/139 (mock). Dicek di `wrangler dev` lokal sebagai tamu: rates dan checkout 401, tombol Beli mengarah ke login Google, checkout terkunci. Alur setelah login Google, Midtrans, dan Resend belum diuji live.
+- Belum diperbarui: dokumen belajar lama (`PANDUAN_PENJELASAN_KODE.md`, `PETA_BELAJAR_CHECKOUT.md`, `CATATAN_BELAJAR_PER_FILE.md`, `BANK_PERTANYAAN_DOSEN.md`) masih menyebut `maybeReceipt`/checkout tanpa login. Rute admin lain (sesi, kuis, hero, ulasan, daftar order) masih memakai query langsung; di luar cakupan class diagram SRS.
+
+## D-067 - Validasi form checkout lebih ketat (30 Nov 2026, branch srs-revisi-6)
+- Permintaan Gilang: nama tanpa karakter khusus, nomor WhatsApp hanya angka, email wajib memakai @, konfirmasi email aturan sama dengan email.
+- Aturan (satu sumber di `src/core.js`: `NAME_RE`, `PHONE_RE`, `EMAIL_RE`; browser memakai pola yang sama persis, dijaga `tests/srs-revisi6.test.js`):
+  - Nama: 3 sampai 100 karakter, hanya huruf dan spasi (huruf beraksen seperti "José" boleh; angka, simbol, tanda hubung, titik, apostrof ditolak).
+  - Nomor WhatsApp: hanya angka, `08xxxxxxxxxx` atau `628xxxxxxxxxx`. Sebelumnya `+62`, spasi, dan tanda hubung boleh; sekarang ditolak. Di browser, karakter bukan angka langsung dibuang saat mengetik atau menempel.
+  - Email dan konfirmasi email: wajib `@` dengan domain benar; konfirmasi harus identik.
+- Browser: pesan merah langsung di bawah kolom (`.field-error`, `aria-invalid`, `role=alert`), tombol bayar tetap menunggu semua valid. Server memeriksa ulang (`validateBuyer`, pesan berbahasa Indonesia).
+- Dampak: nama dengan tanda hubung atau apostrof (misalnya "Siti-Aminah") sekarang ditolak sesuai permintaan; jika pembeli sungguhan mengeluh, longgarkan `NAME_RE`.
+- Tes: `npm run check` 0 gagal, `npm test` 144/144 (mock). Dicek di `wrangler dev`: 14 kasus isian di browser sesuai.
+
+## D-068 - Alamat pengiriman dipecah, SRS dirombak (30 Nov 2026, branch srs-revisi-6)
+- Usulan Gilang: alamat, kode pos yang mengisi wilayah otomatis, lalu provinsi, kecamatan, kelurahan. Dosen mengizinkan SRS dirombak.
+- Form checkout (02 Shipping address): Alamat (10-300 karakter: jalan, nomor rumah, RT/RW) -> Kode pos (hanya angka, 5 digit, memicu pencarian Biteship) -> Provinsi, Kota/Kabupaten, Kecamatan (terisi otomatis dari wilayah yang dipilih, baca-saja) -> Kelurahan (diisi pembeli). Cadangan: tautan "cari dengan nama kecamatan". Tombol Cek ongkir tetap menunggu wilayah dipilih (`destinationAreaId` dari Biteship tidak berubah).
+- Kelurahan manual karena `normalizeArea` (Biteship) hanya menyediakan provinsi, kota/kabupaten, dan kecamatan. Kota/kabupaten ditambahkan sebagai saran (kurir butuh).
+- Database tidak berubah: `validateBuyer` (src/core.js) memvalidasi kolom baru lalu menggabungkannya menjadi satu teks di `orders.address` ("Jl..., Kel. X, Kec. Y, Kota, Provinsi 16680"). ERD SRS tidak berubah. Kompromi: nama wilayah dikirim browser dan hanya diperiksa bentuknya, bukan dicocokkan ulang ke Biteship; hanya memengaruhi teks alamat, bukan harga atau ongkir (ongkir memakai `destinationAreaId` dan quote server).
+- Aturan baru: `POSTAL_RE` (5 angka), `PLACE_RE` (huruf, spasi, titik, tanda hubung, 3-60 karakter). Batas alamat turun dari 15-600 menjadi 10-300 karakter karena wilayah punya kolom sendiri.
+- Tes: `npm test` 146/146 (mock). Dicek di `wrangler dev` dengan Biteship ditiru di browser (tidak ada kunci Biteship lokal): kode pos membuang non-angka, memilih hasil mengisi provinsi/kota/kecamatan, fokus pindah ke kelurahan, pencarian nama kecamatan jalan. Belum diuji dengan Biteship live.
+- SRS Revisi 6 diperbarui: kebutuhan fungsional P-004, use case Membeli Digicam (alur alamat dan kode pos, decision wilayah ditemukan), activity otomatis, class CheckoutForm (`startAreaSearch`), sequence, ketentuan data, dan validasi. Crosscheck otomatis 377 lulus.
