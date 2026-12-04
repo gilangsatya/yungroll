@@ -115,8 +115,8 @@ test('kuis: dimuat sebagai modul di beranda dan katalog, tanpa request jaringan,
   assert.match(html, /<script src="js\/quiz\.js" type="module"><\/script>/);
   assert.match(
     html,
-    /class="v3-btn v3-btn-ghost" data-quiz-open=""[^>]*>Get a recommendation</,
-    'hero: tombol rekomendasi sebagai CTA kedua (garis, bukan merah)'
+    /class="v3-btn v3-btn-ghost[^"]*" data-quiz-open=""[^>]*>Get a recommendation</,
+    'beranda: tombol rekomendasi ada di kepala katalog (dekat tempat pengunjung memilih), bukan di hero'
   );
   const shop = readPublic('shop.html');
   assert.match(shop, /<script src="js\/quiz\.js" type="module"><\/script>/);

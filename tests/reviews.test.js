@@ -255,7 +255,7 @@ test('kontrak tampilan: bagian ulasan beranda tersembunyi bawaan, memakai esc(),
   const html = read('index.html');
   assert.match(
     html,
-    /<section aria-labelledby="reviewsTitle" class="v3-section v3-section--surface" hidden="" id="reviews">/
+    /<div aria-labelledby="reviewsTitle" class="v3-xtrust-reviews" hidden="" id="reviews"/
   );
   assert.match(html, /id="reviewList"/);
   const app = read('js/app.js');

@@ -308,3 +308,61 @@ test('/api/midtrans/config melaporkan mode dan alamat Snap sesuai lingkungan', a
   assert.equal(live.snapScript, 'https://app.midtrans.com/snap/snap.js');
   assert.equal(live.configured, true);
 });
+// Permintaan ongkir tiruan (langkah sebelum checkout); aturan unit yang boleh dibeli harus sama dengan checkout.
+const rates = (env) =>
+  worker.fetch(
+    new Request('http://localhost:8787/api/shipping/rates', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        origin: 'http://localhost:8787',
+        cookie: 'yr_visitor_dev=' + SID,
+        'x-visitor-csrf': CSRF
+      },
+      body: JSON.stringify({ productId: 'cam-1', destinationAreaId: 'area-123456' })
+    }),
+    env,
+    ctx
+  );
+test('unit terjual atau ditahan ditolak 409 di ongkir dan checkout, dengan jalan keluar ke katalog dan tanpa transaksi', async () => {
+  const realFetch = globalThis.fetch;
+  const calls = fakeMidtrans();
+  const asli = { data_json: cam.data_json, status: cam.status };
+  const kasus = [
+    [() => (cam.status = 'Sold'), /sudah terjual/],
+    [() => (cam.status = 'On hold'), /sedang tidak tersedia/]
+  ];
+  try {
+    for (const [ubah, pesan] of kasus) {
+      Object.assign(cam, asli);
+      ubah();
+      const { env, db } = setup();
+      for (const kirim of [() => checkout(env, 'q1'), () => rates(env)]) {
+        const r = await kirim();
+        assert.equal(r.status, 409);
+        const error = (await r.json()).error;
+        assert.match(error, pesan);
+        assert.match(error, /Lihat kamera lain di katalog/);
+      }
+      assert.equal(db.orders.length, 0, 'tidak ada order yang tercatat');
+      assert.equal(db.quotes.get('q1').used_at, null, 'kuota ongkir tidak hangus');
+    }
+    assert.equal(calls.length, 0, 'Midtrans tidak pernah dipanggil');
+  } finally {
+    Object.assign(cam, asli);
+    globalThis.fetch = realFetch;
+  }
+});
+test('tombol bayar ditekan dua kali dengan kuota ongkir yang sama menghasilkan paling banyak satu transaksi', async () => {
+  const realFetch = globalThis.fetch;
+  const calls = fakeMidtrans();
+  const { env, db } = setup();
+  try {
+    const [a, b] = await Promise.all([checkout(env, 'q1'), checkout(env, 'q1')]);
+    assert.deepEqual([a.status, b.status].sort(), [201, 409]);
+    assert.equal(db.orders.length, 1, 'hanya satu order');
+    assert.equal(calls.length, 1, 'Midtrans hanya dipanggil sekali');
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

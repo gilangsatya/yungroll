@@ -43,7 +43,8 @@ test('rental UI does not imply a simulated booking calendar', () => {
   }
   const js = readPublic('js/app.js');
   assert.doesNotMatch(js, /makeCalendar|simulatedBooked|#rentalCalendar/);
-  assert.match(js, /#rentalAvailability/);
+  assert.match(js, /data-rent-pick/, 'kartu rental mengisi unit di formulir pengajuan');
+  assert.match(js, /Ketersediaan dikonfirmasi admin/);
 });
 
 // Keputusan pemilik 2026-11-02: keterangan "aset demo" pada galeri dan detail kamera dihapus dan diganti teks buatan pemilik.
@@ -52,7 +53,7 @@ test('teks galeri dan detail buatan pemilik berada di dalam paragraf (tidak ters
   const gallery = readPublic('gallery.html');
   assert.match(
     gallery,
-    /<h1 class="v3-h1" id="pageTitle">Small camera for every moments<\/h1><p class="v3-lead">Momen terbaik kamu, cukup dengan satu kamera kecil\.<\/p>/
+    /<h1 class="v3-h1" id="pageTitle">Small camera for every moment<\/h1><p class="v3-lead">Momen terbaik kamu, cukup dengan satu kamera kecil\.<\/p>/
   );
   const camera = readPublic('camera.html');
   assert.match(

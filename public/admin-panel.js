@@ -154,7 +154,7 @@
       arr
         .map(
           (x) =>
-            `<article class="inventory-item"><span class="item-img-box"><img class="item-img" src="${esc(url(x.img))}" alt=""></span><div class="item-info"><div class="item-head"><span class="item-brand">${esc(x.brand)}</span><span class="stock-pill ${!x.published ? 'draft' : x.status === 'Ready' ? 'ready' : x.status === 'On hold' ? 'hold' : x.status === 'Sold' ? 'sold' : ''}">${x.published ? 'TERBIT · ' + esc(x.status) : 'DRAFT · ' + esc(x.status)}</span></div><h3>${esc(x.model)}</h3><small>${esc(x.id)} ${x.isDemo ? '· DATA DEMO' : ''}</small><strong>${rp(x.price)}</strong></div><div class="item-actions"><button class="item-edit" type="button" data-id="${esc(x.id)}">Edit</button><button class="admin-secondary item-delete" type="button" data-delete-id="${esc(x.id)}">Hapus</button></div></article>`
+            `<article class="inventory-item"><span class="item-img-box"><img class="item-img" src="${esc(url(x.img))}" alt=""></span><div class="item-info"><div class="item-head"><span class="item-brand">${esc(x.brand)}</span><span class="stock-pill ${!x.published ? 'draft' : x.status === 'Ready' ? 'ready' : x.status === 'On hold' ? 'hold' : x.status === 'Sold' ? 'sold' : ''}">${x.published ? 'Terbit · ' + esc(x.status) : 'DRAFT · ' + esc(x.status)}</span></div><h3>${esc(x.model)}</h3><small>${esc(x.id)} ${x.isDemo ? '· DATA DEMO' : ''}</small><strong>${rp(x.price)}</strong></div><div class="item-actions"><button class="item-edit" type="button" data-id="${esc(x.id)}">Edit</button><button class="admin-secondary item-delete" type="button" data-delete-id="${esc(x.id)}">Hapus</button></div></article>`
         )
         .join('') || '<p>Tidak ada kamera yang cocok.</p>';
     list
@@ -419,24 +419,81 @@
     }
   });
   // Ambil daftar 100 pesanan terbaru buat tabel "Pesanan" di dashboard, pasang tombol Verifikasi dan Kirim Receipt tiap barisnya.
+  // Pesanan ditampilkan sebagai kartu berbox: kepala (ID + lencana status), isi (produk, pembeli, total), kaki (aksi).
+  // Lencana memakai kata biasa (Lunas, Menunggu bayar) dan warna sesuai arti; nilai mentah dari server tetap ada di atribut title.
+  let orderCache = [],
+    orderFilter = 'all';
+  const orderPill = (text, tone, raw) =>
+    `<span class="order-pill ${tone}"${raw ? ` title="${esc(raw)}"` : ''}>${esc(text)}</span>`;
+  const orderStatusPill = (s) =>
+    s === 'paid'
+      ? orderPill('Lunas', 'is-ok', s)
+      : s === 'pending'
+        ? orderPill('Menunggu bayar', 'is-hold', s)
+        : orderPill(s === 'failed' ? 'Gagal' : s || 'Tidak diketahui', 'is-error', s);
+  const receiptPill = (s) => {
+    const v = s || 'not_sent';
+    return v === 'accepted'
+      ? orderPill('Email diterima Resend', 'is-ok', v)
+      : v === 'failed'
+        ? orderPill('Email gagal', 'is-error', v)
+        : v === 'sending'
+          ? orderPill('Email dikirim', 'is-hold', v)
+          : orderPill('Email belum dikirim', '', v);
+  };
+  const orderDate = (t) => {
+    const d = t ? new Date(String(t).replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(String(t)) ? '' : 'Z')) : null;
+    return d && !isNaN(d)
+      ? new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(d)
+      : '';
+  };
+  function renderOrders() {
+    const all = orderCache,
+      paid = all.filter((o) => o.status === 'paid'),
+      pending = all.filter((o) => o.status === 'pending'),
+      noMail = paid.filter((o) => o.receipt_status !== 'accepted');
+    $('#orderStats').innerHTML = [
+      ['Semua pesanan', all.length],
+      ['Lunas', paid.length],
+      ['Menunggu bayar', pending.length],
+      ['Lunas, email belum terkirim', noMail.length]
+    ]
+      .map(([k, v]) => `<div><small>${k}</small><strong>${v}</strong></div>`)
+      .join('');
+    document.querySelectorAll('[data-order-filter]').forEach((b) => {
+      const on = b.dataset.orderFilter === orderFilter;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    const list = orderFilter === 'paid' ? paid : orderFilter === 'pending' ? pending : all;
+    $('#ordersList').innerHTML =
+      list
+        .map((o) => {
+          const live = String(o.order_id).startsWith('YR-LIVE'),
+            when = orderDate(o.created_at);
+          return `<article class="order-card"><div class="order-head"><span class="order-id">${esc(o.order_id)}${when ? ` · ${esc(when)}` : ''}</span><span class="order-badges">${orderPill(live ? 'Live' : 'Sandbox', live ? 'is-env' : '', o.order_id)}${orderStatusPill(o.status)}${receiptPill(o.receipt_status)}</span></div><div class="order-body"><div><small>Produk</small><p>${esc(o.product_name || 'Uji Rp10.000')}</p></div><div><small>Pembeli</small><p>${esc(o.buyer_name || '-')}</p><p class="order-sub">${esc(o.buyer_email || 'Tidak ada email')}</p></div><div><small>Total</small><p class="order-total">${rp(o.amount)}</p></div></div>${o.kind === 'checkout' ? `<div class="order-foot"><button class="admin-secondary" type="button" data-verify="${esc(o.order_id)}">Verifikasi Midtrans &amp; cek receipt</button>${o.status === 'paid' ? `<button class="admin-secondary" type="button" data-receipt="${esc(o.order_id)}" data-email="${esc(o.buyer_email || '')}">Perbaiki email / kirim receipt</button>` : ''}</div>` : ''}</article>`;
+        })
+        .join('') || '<p class="admin-note">Tidak ada pesanan untuk filter ini.</p>';
+    $('#ordersList')
+      .querySelectorAll('[data-receipt]')
+      .forEach((b) => (b.onclick = () => resend(b.dataset.receipt, b.dataset.email)));
+    $('#ordersList')
+      .querySelectorAll('[data-verify]')
+      .forEach((b) => (b.onclick = () => verifyOrder(b.dataset.verify, b)));
+  }
+  document.querySelectorAll('[data-order-filter]').forEach((b) =>
+    b.addEventListener('click', () => {
+      orderFilter = b.dataset.orderFilter;
+      renderOrders();
+    })
+  );
   async function loadOrders() {
     try {
-      $('#ordersStatus').textContent = 'Memuat order…';
+      $('#ordersStatus').textContent = 'Memuat pesanan…';
       const d = await api('/api/admin/orders');
-      $('#ordersStatus').textContent = `${d.orders.length} transaksi Sandbox`;
-      $('#ordersList').innerHTML =
-        d.orders
-          .map(
-            (o) =>
-              `<article class="inventory-item order-item"><div class="item-info"><small>${esc(o.order_id)}</small><h3>${esc(o.product_name || 'Uji Rp10.000')}</h3><p>${esc(o.buyer_name || '—')} · ${rp(o.amount)}</p><p><strong>Status: ${esc(o.status)}</strong> · Email: ${esc(o.receipt_status || 'not_sent')}</p><small>${esc(o.buyer_email || 'Tidak ada email')}</small></div>${o.kind === 'checkout' ? `<div class="order-action-row"><button class="admin-secondary" type="button" data-verify="${esc(o.order_id)}">Verifikasi Midtrans &amp; cek receipt</button>${o.status === 'paid' ? `<button class="admin-secondary" type="button" data-receipt="${esc(o.order_id)}" data-email="${esc(o.buyer_email || '')}">Perbaiki email / kirim receipt</button>` : ''}</div>` : ''}</article>`
-          )
-          .join('') || '<p class="admin-note">Belum ada order.</p>';
-      $('#ordersList')
-        .querySelectorAll('[data-receipt]')
-        .forEach((b) => (b.onclick = () => resend(b.dataset.receipt, b.dataset.email)));
-      $('#ordersList')
-        .querySelectorAll('[data-verify]')
-        .forEach((b) => (b.onclick = () => verifyOrder(b.dataset.verify, b)));
+      orderCache = d.orders;
+      $('#ordersStatus').textContent = `${d.orders.length} pesanan terbaru`;
+      renderOrders();
     } catch (e) {
       $('#ordersStatus').textContent = e.message;
     }

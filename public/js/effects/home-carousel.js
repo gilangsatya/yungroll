@@ -1,42 +1,126 @@
 // MVC: VIEW — logika dan tampilan di browser.
-/* Galeri beranda: tiga foto (tengah besar, dua samping kecil dan pudar) berputar otomatis tiap 2 detik.
-   Nggak ada panah/titik. Bisa dijeda lewat tombol Jeda, hover, saat di luar layar, atau tab disembunyikan; reduced motion: diam. */
+/* Galeri beranda: strip foto yang melingkar dan bisa digeser ke kanan (sentuh, trackpad, shift + scroll).
+   Foto disalin sekali di belakang; saat posisi melewati satu set, posisi digeser balik tanpa animasi, jadi tidak ada ujung.
+   Berputar sendiri ke kanan tiap 3 detik. Dijeda lewat tombol Jeda, hover (mouse), sentuhan, saat di luar layar, atau tab disembunyikan.
+   Reduced motion: diam, tetap bisa digeser manual. */
 import { $, motionOk } from './core.js';
 
 const carousel = $('[data-carousel]');
 const row = carousel && $('[data-carousel-row]', carousel);
 if (carousel && row) {
-  const slides = [...row.children];
-  const n = slides.length;
+  const originals = [...row.children];
+  const n = originals.length;
   const toggle = $('[data-carousel-toggle]', carousel);
-  let at = 0;
-  // Posisi relatif ke foto aktif: center, next (kanan), prev (kiri), off (sembunyi).
-  const render = () =>
-    slides.forEach((s, i) => {
-      const d = (i - at + n) % n;
-      const pos = d === 0 ? 'center' : d === 1 ? 'next' : d === n - 1 ? 'prev' : 'off';
-      s.dataset.pos = pos;
-      s.setAttribute('aria-hidden', String(pos !== 'center'));
+  // Salinan untuk melingkar: disembunyikan dari pembaca layar dan tidak bisa difokus.
+  originals.forEach((li) => {
+    const copy = li.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    row.appendChild(copy);
+  });
+  const copies = [...row.children].slice(n);
+  const setWidth = () => copies[0].offsetLeft - originals[0].offsetLeft;
+  const slideWidth = () => (n > 1 ? originals[1].offsetLeft - originals[0].offsetLeft : row.clientWidth);
+  // Lompat tanpa animasi ke set yang sama di depan atau di belakang; foto identik, jadi tidak terlihat.
+  const wrap = () => {
+    const w = setWidth();
+    if (w <= 0) return;
+    if (row.scrollLeft >= w) row.scrollLeft -= w;
+    else if (row.scrollLeft < 0) row.scrollLeft += w;
+  };
+  // Foto di tengah tampil penuh; foto di sisi mengecil dan memudar sesuai jarak dari tengah (variabel --t: 0 di tengah, 1 jauh).
+  let shadeRaf = 0;
+  const shade = () => {
+    shadeRaf = 0;
+    const rr = row.getBoundingClientRect();
+    const mid = rr.left + rr.width / 2;
+    copies.concat(originals).forEach((li) => {
+      const r = li.getBoundingClientRect();
+      const t = Math.min(1, Math.abs(r.left + r.width / 2 - mid) / (r.width + 16));
+      li.style.setProperty('--t', t.toFixed(3));
     });
-  render();
+  };
+  // Kunci scroll halaman: selama galeri sedang di layar dan belum digeser sampai segmen terakhir oleh pengunjung,
+  // scroll ke bawah diarahkan jadi geser galeri ke kanan. Putaran otomatis tidak dihitung.
+  // Setelah segmen terakhir tercapai, kunci lepas dan halaman bisa discroll biasa.
+  let auto = false,
+    done = n <= 1 || !motionOk();
+  const lastSeen = () => originals[n - 1].offsetLeft - originals[0].offsetLeft;
+  const atEnd = () => row.scrollLeft >= lastSeen() - slideWidth() / 2;
+  const inView = () => {
+    const r = row.getBoundingClientRect();
+    return r.top < innerHeight * 0.7 && r.bottom > innerHeight * 0.3;
+  };
+  const lockStep = (dy) => {
+    if (done || !inView() || dy <= 0) return false;
+    row.scrollBy({ left: dy, behavior: 'instant' });
+    if (atEnd()) done = true;
+    return true;
+  };
+  let lastY = 0;
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      if (lockStep(e.deltaY)) e.preventDefault();
+    },
+    { passive: false }
+  );
+  window.addEventListener(
+    'touchstart',
+    (e) => {
+      lastY = e.touches[0].clientY;
+    },
+    { passive: true }
+  );
+  window.addEventListener(
+    'touchmove',
+    (e) => {
+      const y = e.touches[0].clientY,
+        dy = lastY - y;
+      lastY = y;
+      if (lockStep(dy)) e.preventDefault();
+    },
+    { passive: false }
+  );
+  const onScroll = () => {
+    if (!auto && atEnd()) done = true;
+    wrap();
+    if (!shadeRaf) shadeRaf = requestAnimationFrame(shade);
+  };
+  row.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll, { passive: true });
+  shade();
 
   let userPaused = false,
     hovered = false,
-    dragging = false,
+    touching = false,
     onScreen = false,
     timer = 0;
   const autoplay = motionOk() && n > 1;
-  const playing = () => autoplay && !userPaused && !hovered && !dragging && onScreen && !document.hidden;
+  const playing = () => autoplay && !userPaused && !hovered && !touching && onScreen && !document.hidden;
+  // Tiap putaran: segmen geser ke sebelah, dan foto tiap segmen ikut berganti (pudar).
+  let tick = 0;
+  const rotate = () => {
+    tick += 1;
+    row.querySelectorAll('.v3-seg-stack').forEach((stack) => {
+      const items = [...stack.children];
+      items.forEach((f, i) => f.classList.toggle('is-on', i === tick % items.length));
+    });
+  };
   function plan() {
     clearTimeout(timer);
     timer = playing()
       ? setTimeout(() => {
-          at = (at + 1) % n;
-          render();
+          rotate();
+          auto = true;
+          setTimeout(() => (auto = false), 900);
+          row.scrollBy({ left: slideWidth(), behavior: 'smooth' });
           plan();
-        }, 2000)
+        }, 3000)
       : 0;
   }
+  // Awal: segmen tengah (Human interest) yang tampil di tengah.
+  if (n > 2) row.scrollLeft = slideWidth();
   if (autoplay && toggle) {
     toggle.hidden = false;
     toggle.addEventListener('click', () => {
@@ -56,39 +140,21 @@ if (carousel && row) {
     hovered = false;
     plan();
   });
-  // Geser manual (sentuh dan mouse): catat titik awal, lalu pindah slide saat jari/mouse dilepas.
-  // Hanya gerakan mendatar yang dihitung; gerakan tegak dibiarkan untuk scroll halaman (touch-action: pan-y di CSS).
-  let downX = 0,
-    downY = 0,
-    downAt = 0,
-    dragId = null;
+  // Sentuhan dan geser manual menghentikan putaran sementara; setelah jari lepas, putaran lanjut.
   row.addEventListener('pointerdown', (e) => {
-    if (n < 2) return;
-    dragging = true;
-    dragId = e.pointerId;
-    downX = e.clientX;
-    downY = e.clientY;
-    downAt = performance.now();
-    plan();
-  });
-  row.addEventListener('pointerup', (e) => {
-    if (e.pointerId !== dragId) return;
-    dragging = false;
-    dragId = null;
-    const step = swipeStep(e.clientX - downX, e.clientY - downY, performance.now() - downAt);
-    if (step !== 0) {
-      at = (at + step + n) % n;
-      render();
+    if (e.pointerType !== 'mouse') {
+      touching = true;
+      plan();
     }
-    plan();
   });
-  // Cegah drag gambar bawaan browser (ghost image di desktop) yang membatalkan geser mouse.
+  const release = () => {
+    touching = false;
+    plan();
+  };
+  row.addEventListener('pointerup', release);
+  row.addEventListener('pointercancel', release);
+  // Cegah drag gambar bawaan browser (ghost image di desktop).
   row.addEventListener('dragstart', (e) => e.preventDefault());
-  row.addEventListener('pointercancel', () => {
-    dragging = false;
-    dragId = null;
-    plan();
-  });
   document.addEventListener('visibilitychange', plan);
   if ('IntersectionObserver' in window)
     new IntersectionObserver(
@@ -99,16 +165,4 @@ if (carousel && row) {
       { threshold: 0.3 }
     ).observe(row);
   plan();
-}
-
-/* Menentukan slide mana yang dituju setelah geser selesai.
-   Hasil: 1 = slide berikutnya (geser ke kiri), -1 = slide sebelumnya (geser ke kanan), 0 = tidak pindah.
-   Geser dianggap swipe bila mendatar (lebih lebar dari tegak), jaraknya minimal 40px, dan
-   jarak minimal 90px atau cukup cepat (lebih dari 0.3px per ms) supaya sentuhan tidak salah pindah. */
-function swipeStep(dx, dy, elapsedMs) {
-  const jarak = Math.abs(dx);
-  if (jarak < 40 || jarak <= Math.abs(dy)) return 0;
-  const cepat = jarak / Math.max(elapsedMs, 1) > 0.3;
-  if (jarak < 90 && !cepat) return 0;
-  return dx < 0 ? 1 : -1;
 }

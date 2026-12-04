@@ -9,7 +9,7 @@ Detail aturan visual: `docs/UI_UX_BASELINE.md` (bagian "Usulan Flash Diary").
 | Versi V4/V5 asli | `git switch redesign-v4` (tag `pre-ui-claude`) |
 | V4 + perbaikan UX kecil saja | `git switch ui-claude` |
 | Sebelum rombakan penuh | tag `pre-redesign-claude` |
-| Salinan folder penuh (tanpa rahasia) | `C:\Users\gilan\Documents\YUNGROLL\YUNGROLL_backup_2026-11-01` |
+| Salinan folder penuh (tanpa rahasia) | `C:\CLAUDE\WORK\YUNGROLL\ARSIP YUNGROLL\YUNGROLL_backup_2026-11-01` |
 | Worker online sebelum deploy ini | Version `982ca84f-634d-4eeb-810c-8ed0b999255c` (lihat `docs/V5_PROGRESS.md`) |
 
 ## Yang selesai

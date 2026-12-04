@@ -14,7 +14,7 @@
     <header class="admin-top">
       <a aria-label="yungroll — beranda" class="admin-brand" href="index.html"
         >yungroll<span aria-hidden="true"></span></a
-      ><span class="admin-area">BACKSTAGE / CATALOG STUDIO</span>
+      ><span class="admin-area">Backstage, catalog studio</span>
       <div class="admin-head-actions">
         <a href="#mailTestHeading" class="email-shortcut">Uji Email ↓</a
         ><a href="shop.html" target="_blank" rel="noopener">Lihat toko ↗</a
@@ -34,7 +34,7 @@
       <div data-panel="kamera">
       <section class="admin-hero">
         <div class="hero-text">
-          <p class="admin-kicker">OWNER WORKSPACE / INVENTORY</p>
+          <p class="admin-kicker">Ruang kerja pemilik</p>
           <h1>Koleksi,<br /><em>di tanganmu.</em></h1>
           <p>
             Tambah kamera, ubah harga, foto, dan ketersediaan langsung dari HP. Tidak pakai Google Sheets.
@@ -45,21 +45,21 @@
           </p>
         </div>
         <div class="hero-graphic">
-          <div class="hero-graphic-label">yungroll<br />CAMERA INDEX</div>
-          <strong>001—</strong><span>CURATED / NOT AUTOMATED</span>
+          <div class="hero-graphic-label">yungroll<br />Camera index</div>
+          <strong>001—</strong><span>Dikurasi manual</span>
         </div>
       </section>
       <section class="admin-metrics" aria-label="Ringkasan katalog">
-        <div><small>SEMUA UNIT (TERMASUK DRAFT)</small><strong id="countAll">—</strong></div>
-        <div><small>READY (TERBIT)</small><strong id="countReady">—</strong></div>
-        <div><small>ON HOLD (TERBIT)</small><strong id="countHold">—</strong></div>
-        <div><small>SOLD (TERBIT)</small><strong id="countSold">—</strong></div>
-        <div><small>ARSIP (TERJUAL)</small><strong id="countArchived">—</strong></div>
+        <div><small>Semua unit (termasuk draft)</small><strong id="countAll">—</strong></div>
+        <div><small>Ready (terbit)</small><strong id="countReady">—</strong></div>
+        <div><small>On hold (terbit)</small><strong id="countHold">—</strong></div>
+        <div><small>Sold (terbit)</small><strong id="countSold">—</strong></div>
+        <div><small>Arsip (terjual)</small><strong id="countArchived">—</strong></div>
       </section>
       <section class="admin-workspace">
         <div class="workspace-top">
           <div>
-            <p class="admin-kicker">01 / INVENTORY DATABASE</p>
+            <p class="admin-kicker">01, Inventory database</p>
             <h2>Kamera &amp; stok</h2>
           </div>
           <button id="createProduct" class="admin-primary" type="button">+ Tambah kamera</button>
@@ -86,7 +86,7 @@
         </div>
         <p class="admin-note" id="adminHelp">
           Ready = status stok. Agar kamera terlihat di landing page, aktifkan juga “Tampilkan kamera di
-          katalog publik”, lalu simpan. Kamera draft tetap tercatat dalam jumlah SEMUA UNIT.
+          katalog publik”, lalu simpan. Kamera draft tetap tercatat dalam jumlah Semua unit.
         </p>
         <div class="admin-test-toolbar">
           <button id="demoPublish" class="admin-secondary" type="button" hidden>
@@ -100,7 +100,7 @@
       <section class="admin-workspace" data-panel="hero" aria-labelledby="heroHeading">
         <div class="workspace-top">
           <div>
-            <p class="admin-kicker">05 / HERO BERANDA</p>
+            <p class="admin-kicker">Hero beranda</p>
             <h2 id="heroHeading">Foto carousel hero</h2>
           </div>
         </div>
@@ -113,7 +113,7 @@
       <section class="admin-workspace" data-panel="ulasan" aria-labelledby="reviewHeading">
         <div class="workspace-top">
           <div>
-            <p class="admin-kicker">06 / ULASAN PEMBELI</p>
+            <p class="admin-kicker">Ulasan pembeli</p>
             <h2 id="reviewHeading">Ulasan di beranda</h2>
           </div>
         </div>
@@ -126,7 +126,7 @@
       <section class="admin-workspace" data-panel="kuis" aria-labelledby="quizHeading">
         <div class="workspace-top">
           <div>
-            <p class="admin-kicker">04 / KUIS PEMILIHAN KAMERA</p>
+            <p class="admin-kicker">Kuis pemilihan kamera</p>
             <h2 id="quizHeading">Kuis di beranda</h2>
           </div>
         </div>
@@ -139,13 +139,19 @@
       <section class="admin-workspace" data-panel="pesanan" aria-labelledby="ordersHeading">
         <div class="workspace-top">
           <div>
-            <p class="admin-kicker">03 / SANDBOX ORDERS</p>
+            <p class="admin-kicker">Pesanan</p>
             <h2 id="ordersHeading">Pesanan &amp; receipt</h2>
           </div>
           <button id="reloadOrders" class="admin-secondary" type="button">↻ Refresh order</button>
         </div>
-        <p class="admin-status" id="ordersStatus">Memuat pesanan Sandbox…</p>
-        <div id="ordersList" class="inventory-list"></div>
+        <div id="orderStats" class="order-stats" aria-label="Ringkasan pesanan"></div>
+        <div class="order-filters" role="group" aria-label="Filter pesanan">
+          <button type="button" class="order-chip is-active" data-order-filter="all" aria-pressed="true">Semua</button>
+          <button type="button" class="order-chip" data-order-filter="paid" aria-pressed="false">Lunas</button>
+          <button type="button" class="order-chip" data-order-filter="pending" aria-pressed="false">Menunggu bayar</button>
+          <span class="admin-status" id="ordersStatus" aria-live="polite">Memuat pesanan…</span>
+        </div>
+        <div id="ordersList" class="order-list"></div>
         <p class="admin-note">
           Status "accepted" berarti Resend menerima permintaan, <strong>bukan</strong> bukti email masuk
           Inbox. Periksa dashboard Resend sebelum mencoba kirim ulang agar tidak menduplikasi receipt.
@@ -153,12 +159,12 @@
       </section>
       <div data-panel="email">
       <p class="admin-mail-shortcut-hint">
-        PENGUJIAN EMAIL / KHUSUS ADMIN LOKAL · Kirim percobaan tanpa harus melakukan pembayaran.
+        Pengujian email, khusus admin lokal · Kirim percobaan tanpa harus melakukan pembayaran.
       </p>
       <section class="admin-workspace" aria-labelledby="mailTestHeading">
         <div class="workspace-top">
           <div>
-            <p class="admin-kicker">02 / EMAIL TEST · SANDBOX</p>
+            <p class="admin-kicker">Tes email</p>
             <h2 id="mailTestHeading">Uji notifikasi email</h2>
           </div>
           <button id="emailConfigRefresh" class="admin-secondary" type="button">↻ Cek konfigurasi</button>
@@ -200,7 +206,7 @@
       </section>
       </div>
       <aside class="admin-note">
-        <strong>CATATAN / TEST MODE</strong>
+        <strong>Catatan mode uji</strong>
         <p>
           Data awal hanya contoh, bukan stok nyata. Foto, stok, dan pesanan disimpan di Cloudflare ketika
           sudah deploy. Arsip tidak menghapus riwayat produk.
@@ -212,7 +218,7 @@
       <form id="productForm" class="editor-panel">
         <div class="editor-head">
           <div>
-            <p class="admin-kicker">YUNGROLL / PRODUCT EDITOR</p>
+            <p class="admin-kicker">Editor produk</p>
             <h2 id="editorTitle">Tambah kamera</h2>
           </div>
           <button type="button" id="closeEditor" class="icon-close" aria-label="Tutup editor">×</button>
@@ -332,7 +338,7 @@
       </form>
     </dialog>
     <footer class="admin-footer">
-      <span>yungroll® / v3</span><span>D1 / R2 / SANDBOX — NO GOOGLE SHEETS</span>
+      <span>yungroll® / v3</span><span>D1 / R2 / Sandbox, tanpa Google Sheets</span>
     </footer>
     <script src="admin-panel.js" defer></script>
     <script src="admin-hero.js" defer></script>

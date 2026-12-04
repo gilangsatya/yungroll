@@ -354,7 +354,7 @@ test('callback: sukses membuat akun + sesi dan kembali ke halaman tujuan; state/
     { exp: 1 }
   ]) {
     const bad = await login(setup(google).env, { claims });
-    assert.equal(bad.cb.headers.get('location'), '/?login=gagal', JSON.stringify(claims));
+    assert.equal(bad.cb.headers.get('location'), '/orders.html?login=gagal', JSON.stringify(claims));
     assert.equal(bad.session, undefined);
   }
   const noState = await get(setup(google).env, '/api/auth/google/callback?code=abc&state=palsu');

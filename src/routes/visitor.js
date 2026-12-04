@@ -1,6 +1,6 @@
 // MVC: CONTROLLER — rute akun Pembeli (login Google, wajib untuk membeli; My orders).
 /* Rute akun pengunjung: login Google (mencari kamera tanpa login, membeli wajib login), sesi, profil singkat, riwayat pesanan, dan hapus akun.
-   Checkout nggak mewajibkan login; login cuma mengisi data checkout otomatis dan menautkan pesanan ke akun. Dipanggil dari routes/api.js. */
+   Membeli wajib login (SRS Revisi 6): login mengisi data checkout otomatis dan menautkan pesanan ke akun. Dipanggil dari routes/api.js. */
 import { epoch, err, id, json, limit, now, requireSameOrigin } from '../lib/http.js';
 import {
   oauthCookie,
@@ -15,6 +15,13 @@ import { orderPublic } from '../data/store.js';
 
 // Cuma jalur situs sendiri yang boleh jadi tujuan setelah login (biar nggak jadi open redirect).
 const safeReturn = (r) => (typeof r === 'string' && /^\/(?!\/)[\w\-./?=&%#]*$/.test(r) ? r : '/');
+// Tujuan setelah login gagal atau dibatalkan: halaman asal (jalur aman yang sama) dengan penanda ?login=gagal,
+// supaya pembeli kembali ke unit yang sedang dibuka dan bisa mencoba lagi dari sana.
+const gagalKe = (ret) => {
+  const u = new URL(safeReturn(ret), 'https://yungroll.invalid');
+  u.searchParams.set('login', 'gagal');
+  return u.pathname + u.search + u.hash;
+};
 // Balasan pengalihan 302 dengan satu atau lebih header Set-Cookie.
 const redirect = (location, cookies = []) => {
   const h = new Headers({ location, 'cache-control': 'no-store' });
@@ -75,12 +82,12 @@ export async function visitorApi(req, env, path, url) {
       url.searchParams.get('state') !== state ||
       !code
     )
-      return redirect('/?login=gagal', [clear]);
+      return redirect(gagalKe(ret), [clear]);
     let g;
     try {
       g = await googleExchange(env, req, code, nonce);
     } catch (e) {
-      if (e.status && e.status < 500) return redirect('/?login=gagal', [clear]);
+      if (e.status && e.status < 500) return redirect(gagalKe(ret), [clear]);
       throw e;
     }
     const t = now();

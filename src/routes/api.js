@@ -24,7 +24,7 @@ import {
 import { adminRoutes } from './admin.js';
 import { visitorApi } from './visitor.js';
 import { checkAndSetPaid, sendReceipt } from './pembayaran.js';
-import { validateBuyer } from '../core.js';
+import { unitUnavailable, validateBuyer } from '../core.js';
 
 // Router API publik: cocokkan path dan metode lalu jalankan logikanya; selain itu 404.
 export async function api(req, env, ctx, path, url) {
@@ -120,7 +120,8 @@ export async function api(req, env, ctx, path, url) {
       throw err('Harga, berat, jumlah hanya dihitung di server.');
     const p = await getProduct(env, String(b.productId || '')),
       dest = String(b.destinationAreaId || '');
-    if (!p || !p.published || p.status !== 'Ready') throw err('Kamera sedang tidak tersedia.', 409);
+    const unavailable = unitUnavailable(p);
+    if (unavailable) throw err(unavailable, 409);
     if (await isHeld(env, p.id)) throw err(heldMessage, 409);
     if (!/^[a-zA-Z0-9_-]{6,120}$/.test(dest)) throw err('Pilih wilayah tujuan dari pencarian Biteship.');
     const origin = env.BITESHIP_ORIGIN_AREA_ID
@@ -195,7 +196,9 @@ export async function api(req, env, ctx, path, url) {
       throw err('Manipulasi harga/ongkir tidak diizinkan.');
     const buyer = validateBuyer(b),
       p = await getProduct(env, String(b.productId || ''));
-    if (!p || !p.published || p.status !== 'Ready') throw err('Unit tidak tersedia untuk checkout.', 409);
+    // Status dicek ulang di server saat checkout dibuat: unit bisa berubah (terjual, ditahan, atau contoh) setelah detail dibuka.
+    const unavailable = unitUnavailable(p);
+    if (unavailable) throw err(unavailable, 409);
     // Kalau Turnstile (anti-bot) diaktifkan di server, token dari browser dicek dulu ke Cloudflare sebelum lanjut.
     if (env.TURNSTILE_SECRET_KEY) {
       const token = String(b.turnstileToken || '');

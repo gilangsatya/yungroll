@@ -97,7 +97,9 @@
     tools.prepend(a);
   });
   if (params.get('login') === 'gagal')
-    toast('Masuk dengan Google gagal. Coba lagi, atau lanjut belanja tanpa login.');
+    toast(
+      'Masuk dengan Google gagal atau dibatalkan. Coba lagi dari ikon akun, atau lanjut melihat katalog.'
+    );
   // Tautan WhatsApp di footer: tampil cuma kalau nomor admin valid (window.YR_WA dari server).
   const waFooter = $('[data-wa-link]');
   if (waFooter && /^[0-9]{8,15}$/.test(String(window.YR_WA || ''))) {
@@ -118,17 +120,38 @@
     if (e.target === searchModal) searchModal.close();
   });
   $('#global-search-input')?.addEventListener('input', (e) => {
-    const q = e.target.value.trim().toLowerCase();
-    const matches = q
-      ? products.filter((p) => (p.brand + ' ' + p.model).toLowerCase().includes(q)).slice(0, 5)
-      : [];
-    $('#global-suggestions').innerHTML =
-      matches
-        .map(
-          (p) =>
-            `<a href="camera.html?id=${encodeURIComponent(p.id)}"><img src="${image(p.img)}" alt=""><span>${esc(p.brand)} ${esc(p.model)}</span><b>→</b></a>`
-        )
-        .join('') || '<p>Masukkan nama merek atau model untuk melihat saran kamera.</p>';
+    const raw = e.target.value.trim(),
+      q = raw.toLowerCase(),
+      box = $('#global-suggestions');
+    // Kata kunci kosong: petunjuk awal. Kata kunci ada tapi tidak cocok: pesan tanpa hasil dengan jalan keluar.
+    if (!q) {
+      box.innerHTML = '<p>Masukkan nama merek atau model untuk melihat saran kamera.</p>';
+      return;
+    }
+    const matches = products.filter((p) => (p.brand + ' ' + p.model).toLowerCase().includes(q)).slice(0, 5);
+    if (!matches.length) {
+      const msg = document.createElement('p');
+      msg.textContent = `Tidak ada kamera yang cocok untuk “${raw}”.`;
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'v3-btn v3-btn-ghost';
+      edit.textContent = 'Ubah kata kunci';
+      edit.addEventListener('click', () => {
+        e.target.focus();
+        e.target.select();
+      });
+      const all = document.createElement('a');
+      all.href = 'shop.html';
+      all.textContent = 'Lihat semua kamera';
+      box.replaceChildren(msg, edit, all);
+      return;
+    }
+    box.innerHTML = matches
+      .map(
+        (p) =>
+          `<a href="camera.html?id=${encodeURIComponent(p.id)}"><img src="${image(p.img)}" alt=""><span>${esc(p.brand)} ${esc(p.model)}</span><b>→</b></a>`
+      )
+      .join('');
   });
   // ===== 4. KATALOG: pil filter, kartu produk, pencarian dan urutan (beranda dan halaman katalog) =====
   // Kartu tanpa kotak: foto di atas putih, di bawahnya label unit, nama, harga, dan status (teks kecil bertitik warna).
@@ -136,7 +159,7 @@
     [...new Set(arr.map((p) => p[k]).filter(Boolean))].sort((x, y) => String(x).localeCompare(String(y)));
   /* Pil filter (merek/warna) dibuat dari data unit; cuma satu yang aktif, 'all' = semua. */
   function pills(node, values, all, onPick) {
-    if (!node) return { ok: () => true, reset() {} };
+    if (!node) return { ok: () => true, reset() {}, set() {}, value: () => 'all' };
     let cur = 'all';
     node.hidden = !values.length;
     const draw = () => {
@@ -153,6 +176,8 @@
       if (!b) return;
       cur = b.dataset.v;
       draw();
+      // draw() membuat tombol baru; fokus dikembalikan ke pil yang sama supaya pengguna keyboard tidak kehilangan posisi.
+      node.querySelector('.pill.active')?.focus();
       onPick();
     });
     return {
@@ -160,12 +185,45 @@
       reset() {
         cur = 'all';
         draw();
-      }
+      },
+      // Pilih pil dari luar (mis. dipulihkan dari URL); nilai yang tidak dikenal diabaikan.
+      set(v) {
+        if (v === 'all' || values.includes(v)) {
+          cur = v;
+          draw();
+        }
+      },
+      value: () => cur
     };
   }
-  // Satu kartu produk (foto, status Ready/On hold/Sold, merek+model, harga, tombol detail).
+  // Kotak "tidak ada hasil": kalimat singkat plus jalan keluar yang sesuai keadaan (ubah kata kunci dan/atau hapus filter).
+  function emptyState(node, { query, filtered, onKeyword, onClear }) {
+    const msg = document.createElement('p');
+    msg.textContent = !products.length
+      ? 'Belum ada kamera yang tayang.'
+      : query
+        ? `Tidak ada kamera yang cocok untuk “${query}”.`
+        : 'Tidak ada kamera yang cocok.';
+    const row = document.createElement('div');
+    row.className = 'home-empty-actions';
+    const add = (label, fn) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'v3-btn v3-btn-ghost';
+      b.textContent = label;
+      b.addEventListener('click', fn);
+      row.append(b);
+    };
+    if (query) add('Ubah kata kunci', onKeyword);
+    if (filtered) add('Hapus filter', onClear);
+    node.replaceChildren(msg, row);
+  }
+  // Unit contoh (isDemo) bukan stok sungguhan; labelnya dipakai kartu dan detail. Alur beli tetap bisa dicoba lewat Sandbox.
+  const cardLabel = () => 'View details';
+  const demoFlag = (p) => (p.isDemo ? '<span class="card-flag">Unit contoh</span>' : '');
+  // Satu kartu produk (foto, merek+model, harga, penanda unit contoh, tombol detail).
   const productCard = (p) =>
-    `<article class="item-card"><a class="item-art" href="camera.html?id=${encodeURIComponent(p.id)}" tabindex="-1" aria-hidden="true"><img src="${image(p.img)}" loading="lazy" alt=""></a><div class="card-data"><span class="state-label" data-status="${esc(p.status)}">${p.status === 'Ready' ? 'Ready' : p.status === 'Sold' ? 'Sold' : 'On hold'}</span><h3>${esc(p.brand)} ${esc(p.model)}</h3><span class="card-price">${rupiah(p.price)}</span><a class="v3-box-btn card-cta" href="camera.html?id=${encodeURIComponent(p.id)}">View details<span class="visually-hidden"> ${esc(p.brand)} ${esc(p.model)}</span></a></div></article>`;
+    `<article class="item-card"><a class="item-art" href="camera.html?id=${encodeURIComponent(p.id)}" tabindex="-1" aria-hidden="true"><img src="${image(p.img)}" loading="lazy" alt=""></a><div class="card-data"><h3>${esc(p.brand)} ${esc(p.model)}</h3><span class="card-price">${rupiah(p.price)}</span>${demoFlag(p)}<a class="v3-box-btn card-cta" href="camera.html?id=${encodeURIComponent(p.id)}">${cardLabel(p)}<span class="visually-hidden"> ${esc(p.brand)} ${esc(p.model)}</span><svg aria-hidden="true" class="card-arrow" fill="none" height="14" viewBox="0 0 24 24" width="14"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg></a></div></article>`;
   // Render daftar kartu produk ke sebuah wadah (dipakai katalog mini beranda dan halaman shop).
   function mountProducts(node, arr) {
     if (node) node.innerHTML = arr.map(productCard).join('');
@@ -187,6 +245,20 @@
       if (sort.value === 'low') a.sort((x, y) => x.price - y.price);
       if (sort.value === 'high') a.sort((x, y) => y.price - x.price);
       mountProducts(finder, a);
+      if (!a.length)
+        emptyState($('#homeEmpty'), {
+          query: search.value.trim(),
+          filtered: fb.value() !== 'all' || fc.value() !== 'all',
+          onKeyword: () => {
+            search.focus();
+            search.select();
+          },
+          onClear: () => {
+            fb.reset();
+            fc.reset();
+            update();
+          }
+        });
       $('#homeEmpty').hidden = a.length !== 0;
       $('#homeCount').textContent = `${a.length} kamera ditemukan`;
     }
@@ -207,8 +279,30 @@
       filters.hidden = !filters.hidden;
       $('#moreFilters').setAttribute('aria-expanded', String(!filters.hidden));
     });
+    // Pilihan katalog disimpan di URL (search, brand, color, price, sort) dan dipulihkan saat halaman dibuka lagi,
+    // mis. setelah kembali dari halaman detail. Nilai dari URL divalidasi, jadi nilai asing diabaikan.
+    const PRICES = ['all', 'low', 'mid', 'high'],
+      SORTS = ['default', 'low', 'high'];
     const query = params.get('search');
-    if (query) search.value = query;
+    if (query) search.value = query.slice(0, 80);
+    fb.set(params.get('brand') || 'all');
+    fc.set(params.get('color') || 'all');
+    price.value = PRICES.includes(params.get('price')) ? params.get('price') : 'all';
+    sort.value = SORTS.includes(params.get('sort')) ? params.get('sort') : 'default';
+    if (price.value !== 'all' || sort.value !== 'default') {
+      filters.hidden = false;
+      $('#moreFilters')?.setAttribute('aria-expanded', 'true');
+    }
+    const syncUrl = () => {
+      const u = new URL(location.href);
+      const put = (k, v, none) => (v && v !== none ? u.searchParams.set(k, v) : u.searchParams.delete(k));
+      put('search', search.value.trim(), '');
+      put('brand', fb.value(), 'all');
+      put('color', fc.value(), 'all');
+      put('price', price.value, 'all');
+      put('sort', sort.value, 'default');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    };
     function render() {
       let arr = products.filter((p) => {
         const text = (p.brand + ' ' + p.model).toLowerCase(),
@@ -227,7 +321,23 @@
       if (sort.value === 'high') arr.sort((a, b) => b.price - a.price);
       mountProducts(shop, arr);
       $('#shopCount').textContent = `${arr.length} UNIT`;
+      if (!arr.length)
+        emptyState($('#shopEmpty'), {
+          query: search.value.trim(),
+          filtered: fb.value() !== 'all' || fc.value() !== 'all' || price.value !== 'all',
+          onKeyword: () => {
+            search.focus();
+            search.select();
+          },
+          onClear: () => {
+            fb.reset();
+            fc.reset();
+            price.value = 'all';
+            render();
+          }
+        });
       $('#shopEmpty').hidden = !!arr.length;
+      syncUrl();
     }
     [search, price, sort].forEach((n) => n.addEventListener('input', render));
     $('#resetShop')?.addEventListener('click', () => {
@@ -405,22 +515,49 @@
       alt: 'Pria berambut ikal duduk di depan kafe menyantap pizza di atas piring'
     }
   ];
-  // 5 foto pilihan buat carousel "Bring into your lifestyle" di beranda (subset dari galleryPhotos di atas).
-  const carouselPick = [
-    'photos/hasil-14.jpeg',
-    'photos/hasil-18.jpeg',
-    'photos/hasil-19.jpeg',
-    'photos/hasil-15.jpeg',
-    'photos/hasil-03.jpeg'
+  // Carousel "Bring into your lifestyle" di beranda: tiga segmen (kiri Landscapes, tengah Human interest, kanan Random things).
+  // Tiap segmen punya foto sendiri yang berganti bergantian, dan tiap foto diberi label. Kategori per foto ada di photoCat.
+  const photoCat = {
+    'photos/hasil-02.jpeg': 'landscape',
+    'photos/hasil-10.jpeg': 'landscape',
+    'photos/hasil-18.jpeg': 'landscape',
+    'photos/hasil-20.jpeg': 'landscape',
+    'photos/hasil-04.jpeg': 'human',
+    'photos/hasil-06.jpeg': 'human',
+    'photos/hasil-08.jpeg': 'human',
+    'photos/hasil-09.jpeg': 'human',
+    'photos/hasil-13.jpeg': 'human',
+    'photos/hasil-14.jpeg': 'human',
+    'photos/hasil-15.jpeg': 'human',
+    'photos/hasil-17.jpeg': 'human',
+    'photos/hasil-19.jpeg': 'human',
+    'photos/hasil-21.jpeg': 'human',
+    'photos/hasil-03.jpeg': 'random',
+    'photos/hasil-05.jpeg': 'random',
+    'photos/hasil-07.jpeg': 'random',
+    'photos/hasil-11.jpeg': 'random',
+    'photos/hasil-12.jpeg': 'random',
+    'photos/hasil-16.jpeg': 'random',
+    'photos/hasil-22.jpeg': 'random',
+    'photos/hasil-23.jpeg': 'random',
+    'photos/hasil-24.jpeg': 'random'
+  };
+  const SEGMENTS = [
+    { key: 'landscape', name: 'Landscapes' },
+    { key: 'human', name: 'Human interest' },
+    { key: 'random', name: 'Random things' }
   ];
   const homeRow = $('#homeGalleryRow');
   if (homeRow)
-    homeRow.innerHTML = carouselPick
-      .map((f) => {
-        const p = galleryPhotos.find((x) => x.f === f);
-        return `<li class="v3-cslide"><img src="${image(p.f)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"></li>`;
-      })
-      .join('');
+    homeRow.innerHTML = SEGMENTS.map((s) => {
+      const list = galleryPhotos.filter((p) => photoCat[p.f] === s.key);
+      return `<li class="v3-cslide v3-seg" aria-label="${esc(s.name)}"><div class="v3-seg-stack">${list
+        .map(
+          (p, i) =>
+            `<figure class="v3-seg-photo${i === 0 ? ' is-on' : ''}"><img src="${image(p.f)}" width="${p.w}" height="${p.h}" loading="lazy" decoding="async" alt="${esc(p.alt)}"></figure>`
+        )
+        .join('')}</div></li>`;
+    }).join('');
   // Ulasan pembeli di beranda: data window.YR_REVIEWS dari /data.js (diatur admin lewat dashboard). Bagiannya tetap sembunyi kalau belum ada ulasan tayang.
   const reviews = window.YR_REVIEWS || [],
     reviewBox = $('#reviewList');
@@ -435,14 +572,19 @@
   }
   // Kotak rental di beranda: satu foto unit rental yang gantian otomatis (4 detik), lengkap dengan nama dan harga per hari.
   const rentalImg = $('#rentalSlideImg'),
-    rentalLine = $('#rentalSlideLine');
-  if (rentalImg && rentalLine && rentals.length) {
+    rentalName = $('#rentalSlideName'),
+    rentalPrice = $('#rentalSlidePrice'),
+    rentalDots = $('#rentalDots');
+  if (rentalImg && rentalName && rentalPrice && rentals.length) {
     let at = 0;
+    if (rentalDots && rentals.length > 1) rentalDots.innerHTML = rentals.map(() => '<span></span>').join('');
     const show = () => {
       const u = rentals[at];
       rentalImg.src = image(u.img);
       rentalImg.alt = 'Foto ' + u.brand + ' ' + u.model;
-      rentalLine.textContent = u.brand + ' ' + u.model + ' · ' + rupiah(u.rate) + ' / hari';
+      rentalName.textContent = u.brand + ' ' + u.model;
+      rentalPrice.textContent = rupiah(u.rate) + ' / hari';
+      if (rentalDots) [...rentalDots.children].forEach((d, i) => d.classList.toggle('is-on', i === at));
     };
     show();
     if (rentals.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -472,7 +614,7 @@
         r
           .map(
             (p) =>
-              `<article class="rental-card"><div class="rental-card-img"><img src="${image(p.img)}" alt="Foto ${esc(p.brand)} ${esc(p.model)}"><span data-status="${esc(p.status)}">${esc(p.status)}</span></div><div class="rental-card-text"><small>RENTAL / UNIT TERPISAH</small><h3>${esc(p.brand)} ${esc(p.model)}</h3><p>${rupiah(p.rate)} <span>/ hari · harga contoh</span></p>${p.shots?.length ? `<div class="rental-card-shots">${p.shots.map((f) => `<img src="${image(f)}" alt="Hasil foto ${esc(p.brand)} ${esc(p.model)}" loading="lazy" decoding="async">`).join('')}</div>` : ''}<a href="#rentalAvailability" class="outline-link">Info jadwal ↓</a></div></article>`
+              `<article class="rental-card"><div class="rental-card-img"><img src="${image(p.img)}" alt="Foto ${esc(p.brand)} ${esc(p.model)}"></div><div class="rental-card-text"><small>Rental, unit terpisah</small><h3>${esc(p.brand)} ${esc(p.model)}</h3><p>${rupiah(p.rate)} <span>/ hari · harga contoh</span></p><p class="rental-confirm">Ketersediaan dikonfirmasi admin</p>${p.shots?.length ? `<div class="rental-card-shots">${p.shots.map((f) => `<img src="${image(f)}" alt="Hasil foto ${esc(p.brand)} ${esc(p.model)}" loading="lazy" decoding="async">`).join('')}</div>` : ''}<a href="#reqTitle" class="outline-link" data-rent-pick="${esc(p.id)}">Ajukan sewa<span class="visually-hidden"> ${esc(p.brand)} ${esc(p.model)}</span></a></div></article>`
           )
           .join('') || '<p>Tidak ada kamera rental yang cocok.</p>';
     }
@@ -502,23 +644,85 @@
         '<div class="not-found"><h1>Kamera tidak ditemukan.</h1><a href="shop.html">← Kembali ke katalog</a></div>';
       $$('.detail-gallery-section').forEach((e) => (e.hidden = true));
     } else {
-      mount.innerHTML = `<div class="detail-visual"><img src="${image(p.img)}" alt="Foto ${esc(p.brand)} ${esc(p.model)}"></div><div class="detail-info"><p class="eyebrow">YUNGROLL / UNIT ${esc(p.id)}</p><h1>${esc(p.brand)}<br>${esc(p.model)}</h1><span class="status-detail" data-status="${esc(p.status)}">${p.status === 'Ready' ? 'Tersedia' : p.status === 'Sold' ? 'Terjual' : esc(p.status)}</span><p class="detail-price">${rupiah(p.price)}</p><h2 class="condition-heading">Deskripsi kondisi</h2><p class="detail-condition">${esc(p.condition || 'Deskripsi kondisi belum ditambahkan.')}</p>${p.status === 'Ready' ? `<a class="pill-dark full-cta" href="checkout.html?product=${encodeURIComponent(p.id)}">Beli unit ini →</a>` : '<span class="disabled-cta">Unit tidak tersedia untuk checkout</span>'}</div>`;
-      // Pembelian wajib login (SRS Revisi 6): untuk tamu, tombol Beli unit ini mengarah ke Masuk dengan Google lalu kembali ke checkout.
+      // Foto kondisi: hanya yang benar-benar diunggah admin. Slot kosong tidak ditampilkan sebagai gambar pengganti.
+      const conditionNames = ['Bodi depan', 'Bodi atas', 'Bodi belakang', 'Layar dan tes fungsi'];
+      const conditionReal = conditionNames
+        .map((n, i) => ({ n, src: p.conditionPhotos?.[i] }))
+        .filter((x) => x.src);
+      // Thumbnail foto kondisi di bawah foto utama: hover, fokus, atau ketuk mengganti foto utama.
+      const thumbsHtml = conditionReal
+        .map(
+          ({ n, src }) =>
+            `<button type="button" class="detail-thumb" data-thumb-src="${image(src)}" aria-label="Lihat ${esc(n)}"><img src="${image(src)}" alt=""></button>`
+        )
+        .join('');
+      // Status dan tindakan mengikuti aturan server (unitUnavailable di src/core.js): unit contoh tidak dijual,
+      // unit terjual atau ditahan memberi jalan keluar ke katalog, dan hanya unit Ready yang punya tombol beli.
+      const demo = !!p.isDemo,
+        statusText = demo
+          ? 'Unit contoh'
+          : p.status === 'Ready'
+            ? 'Tersedia'
+            : p.status === 'Sold'
+              ? 'Terjual'
+              : esc(p.status),
+        offNote = p.status === 'Sold' ? 'Unit ini sudah terjual.' : 'Unit ini sedang tidak tersedia.',
+        action =
+          p.status === 'Ready'
+            ? `<a class="pill-dark full-cta" href="checkout.html?product=${encodeURIComponent(p.id)}">Beli unit ini →</a>${demo ? '<p class="detail-note">Unit contoh: foto dan harga hanya untuk tampilan, pembayaran hanya simulasi Sandbox.</p>' : ''}`
+            : `<p class="detail-note">${offNote}</p><a class="v3-btn v3-btn-ghost detail-alt" href="shop.html">Lihat kamera lain di katalog</a>`;
+      mount.innerHTML = `<div class="detail-media"><div class="detail-visual"><img src="${image(p.img)}" alt="Foto ${esc(p.brand)} ${esc(p.model)}"></div>${thumbsHtml ? `<div class="detail-thumbs" role="group" aria-label="Foto kondisi">${thumbsHtml}</div>` : ''}</div><div class="detail-info"><p class="eyebrow">Unit ${esc(p.id)}</p><h1>${esc(p.brand)}<br>${esc(p.model)}</h1><span class="status-detail" data-status="${demo ? 'Contoh' : esc(p.status)}">${statusText}</span><p class="detail-price">${rupiah(p.price)}</p><h2 class="condition-heading">Deskripsi kondisi</h2><p class="detail-condition">${esc(p.condition || 'Deskripsi kondisi belum ditambahkan.')}</p>${action}</div>`;
+      const mainImg = mount.querySelector('.detail-visual img'),
+        mainSrc = mainImg.getAttribute('src');
+      let pickedSrc = null;
+      const thumbsEl = mount.querySelector('.detail-thumbs');
+      if (thumbsEl) {
+        thumbsEl.addEventListener('mouseover', (e) => {
+          const t = e.target.closest('.detail-thumb');
+          if (t) mainImg.src = t.dataset.thumbSrc;
+        });
+        thumbsEl.addEventListener('focusin', (e) => {
+          const t = e.target.closest('.detail-thumb');
+          if (t) mainImg.src = t.dataset.thumbSrc;
+        });
+        thumbsEl.addEventListener('click', (e) => {
+          const t = e.target.closest('.detail-thumb');
+          if (!t) return;
+          pickedSrc = t.dataset.thumbSrc;
+          mainImg.src = pickedSrc;
+          thumbsEl
+            .querySelectorAll('.detail-thumb')
+            .forEach((b) => b.setAttribute('aria-pressed', String(b === t)));
+        });
+        thumbsEl.addEventListener('mouseleave', () => {
+          mainImg.src = pickedSrc || mainSrc;
+        });
+      }
+      // Pembelian wajib login (SRS Revisi 6): untuk tamu, tombol Beli unit ini mengarah ke Masuk dengan Google lalu kembali ke
+      // checkout unit yang sama, dan aturan itu dijelaskan di bawah tombol sebelum pengunjung menekannya.
       const buy = mount.querySelector('.full-cta');
       if (buy)
         meReady.then((me) => {
-          if (me && !me.user && me.googleEnabled)
+          if (!me || me.user) return;
+          const hint = document.createElement('p');
+          hint.className = 'detail-note';
+          if (me.googleEnabled) {
             buy.href =
               '/api/auth/google/start?return=' + encodeURIComponent('/checkout.html?product=' + p.id);
+            hint.textContent =
+              'Membeli perlu masuk dengan Google. Setelah masuk, kamu kembali ke checkout unit ini.';
+          } else
+            hint.textContent = 'Login Google belum aktif di situs ini, jadi pembelian belum dapat dilakukan.';
+          buy.after(hint);
         });
-      const conditionNames = ['Bodi depan', 'Bodi atas', 'Bodi belakang', 'Layar dan tes fungsi'];
-      const conditionImgs = [0, 1, 2, 3].map((i) => p.conditionPhotos?.[i] || 'camera-angle-placeholder.svg');
-      $('#conditionGrid').innerHTML = conditionNames
-        .map(
-          (n, i) =>
-            `<button type="button" class="condition-photo photo-open" data-photo-src="${image(conditionImgs[i])}" aria-label="${p.conditionPhotos?.[i] ? 'Perbesar foto' : 'Perbesar slot'} ${n}"><img src="${image(conditionImgs[i])}" alt="${p.conditionPhotos?.[i] ? `Foto kondisi ${n}` : `Slot foto ${n} belum diisi`}"><span class="condition-caption">${n}</span></button>`
-        )
-        .join('');
+      $('#conditionGrid').innerHTML = conditionReal.length
+        ? conditionReal
+            .map(
+              ({ n, src }) =>
+                `<button type="button" class="condition-photo photo-open" data-photo-src="${image(src)}" aria-label="Perbesar foto ${n}"><img src="${image(src)}" alt="Foto kondisi ${n}"><span class="condition-caption">${n}</span></button>`
+            )
+            .join('')
+        : `<p class="detail-note">${demo ? 'Unit contoh tidak memiliki foto kondisi.' : 'Foto kondisi unit ini belum diunggah.'}</p>`;
       $('#sampleGrid').innerHTML = p.shots
         .map(
           (name, i) =>
@@ -614,9 +818,16 @@
       }
     }
     const endpoint = '/api/midtrans/config';
-    if (!p || p.status !== 'Ready') {
-      card.innerHTML =
-        '<p>Unit tidak ditemukan atau tidak tersedia. Silakan pilih unit Ready dari katalog jual.</p>';
+    // Unit boleh dibeli hanya jika Ready (aturan yang sama dengan server: unitUnavailable di src/core.js).
+    // Unit contoh tetap lolos selama situs belum dibuka untuk pembelian nyata.
+    const sellable = !!p && p.status === 'Ready';
+    if (!sellable) {
+      const why = !p
+        ? 'Unit tidak ditemukan.'
+        : p.status === 'Sold'
+          ? 'Unit ini sudah terjual.'
+          : 'Unit ini sedang tidak tersedia.';
+      card.innerHTML = `<p>${why} <a href="shop.html">Lihat kamera lain di katalog.</a></p>`;
       getRates.disabled = true;
       checkoutForm.querySelectorAll('input, textarea').forEach((x) => (x.disabled = true));
     } else {
@@ -624,29 +835,40 @@
       subtotal.textContent = total.textContent = rupiah(p.price);
     }
     // Pembelian wajib login Google (SRS Revisi 6). Pembeli yang sudah masuk memakai token CSRF akunnya;
-    // tamu melihat ajakan masuk dan formulir dikunci (server juga menolak ongkir/checkout tanpa login).
+    // tamu melihat ajakan masuk dan formulir dikunci (server juga menolak ongkir/checkout untuk tamu).
     let visitorCsrf = '';
     meReady.then((me) => {
       if (me && me.user) {
         visitorCsrf = me.csrf || '';
         return;
       }
-      if (!p || p.status !== 'Ready') return;
+      if (!sellable) return;
       getRates.disabled = true;
       checkoutForm.querySelectorAll('input, textarea').forEach((x) => (x.disabled = true));
       const note = document.createElement('p');
       note.className = 'account-note';
+      const failed = params.get('login') === 'gagal';
       note.textContent =
         me && me.googleEnabled
-          ? 'Masuk dengan Google dulu untuk membeli unit ini.'
+          ? failed
+            ? 'Masuk dengan Google gagal atau dibatalkan. Coba masuk lagi untuk membeli unit ini.'
+            : 'Masuk dengan Google dulu untuk membeli unit ini.'
           : 'Login Google belum diaktifkan di situs ini, jadi pembelian belum dapat dilakukan.';
       card.append(note);
       if (me && me.googleEnabled) {
         const a = document.createElement('a');
         a.className = 'v3-btn v3-btn-primary account-cta';
-        a.textContent = 'Masuk dengan Google';
-        a.href = '/api/auth/google/start?return=' + encodeURIComponent(location.pathname + location.search);
+        a.textContent = failed ? 'Coba masuk lagi' : 'Masuk dengan Google';
+        a.href =
+          '/api/auth/google/start?return=' +
+          encodeURIComponent('/checkout.html?product=' + encodeURIComponent(p.id));
         card.append(a);
+        // Jalan kembali ke unit yang sama kalau pengunjung memilih tidak lanjut masuk.
+        const back = document.createElement('a');
+        back.className = 'v3-btn v3-btn-ghost account-cta';
+        back.textContent = 'Kembali ke detail unit';
+        back.href = 'camera.html?id=' + encodeURIComponent(p.id);
+        card.append(back);
       }
     });
     // (pembantu) Baca balasan JSON server; error server diubah jadi pesan yang bisa ditampilkan
@@ -742,7 +964,7 @@
       );
     };
     const payHintText = () => {
-      if (!p || p.status !== 'Ready') return 'Unit ini tidak bisa dibeli. Pilih unit Ready dari katalog.';
+      if (!sellable) return 'Unit ini tidak bisa dibeli. Pilih unit lain dari katalog.';
       const missing = [];
       if (!buyerReady()) missing.push('data pembeli');
       if (!selectedArea) missing.push('wilayah tujuan');
@@ -755,13 +977,12 @@
     // Nyala/matiin tombol Bayar sesuai kelengkapan data, lagi proses apa nggak, dan lagi cooldown apa nggak; sekalian update teks petunjuknya.
     const updateButtons = () => {
       const cooling = Date.now() < cooldownUntil;
-      payBtn.disabled =
-        working || cooling || !sandboxReady || !p || p.status !== 'Ready' || !selectedArea || !selectedRate;
+      payBtn.disabled = working || cooling || !sandboxReady || !sellable || !selectedArea || !selectedRate;
       if (payHint && !working && !cooling) payHint.textContent = payHintText();
     };
     checkoutForm.addEventListener('input', updateButtons);
     updateButtons();
-    // Kalau pembeli login Google, nama dan email terisi otomatis (boleh diubah). Pembeli tanpa login nggak terpengaruh.
+    // Pembeli yang login Google: nama dan email terisi otomatis dari akunnya (boleh diubah).
     meReady.then((me) => {
       if (!me?.user) return;
       const f = (n) => checkoutForm.elements.namedItem(n);
@@ -845,6 +1066,7 @@
         // Sesuaikan teks UI dengan mode: Sandbox menampilkan penanda simulasi; Production netral.
         liveMode = !cfg.sandbox;
         const callout = $('.sandbox-callout'),
+          sandboxTop = $('#sandboxTop'),
           head = $('#paymentPanel h2'),
           totalLabel = $('#checkoutSummary .summary-row.total span'),
           sandboxNote = $('#checkoutSummary > p'),
@@ -852,6 +1074,7 @@
         if (liveMode) {
           modeName = 'Midtrans';
           if (callout) callout.hidden = true;
+          if (sandboxTop) sandboxTop.hidden = true;
           if (head && head.lastChild) head.lastChild.textContent = ' Pembayaran';
           payBtn.textContent = 'Bayar dengan Midtrans';
           if (totalLabel) totalLabel.textContent = 'Total checkout';
@@ -859,11 +1082,13 @@
             sandboxNote.textContent =
               'Setelah pembayaran terverifikasi, pesanan diproses dan stok otomatis diperbarui.';
         } else {
-          modeName = 'Midtrans Sandbox';
+          // Judul, tombol, dan label total dibuat netral (permintaan pemilik 3 Des 2026); kotak peringatan simulasi di bawah tetap tampil.
+          modeName = 'Midtrans';
           if (callout) callout.hidden = false;
-          if (head && head.lastChild) head.lastChild.textContent = ' Sandbox payment';
-          payBtn.textContent = 'Bayar dengan Midtrans Sandbox';
-          if (totalLabel) totalLabel.textContent = 'Total checkout Sandbox';
+          if (sandboxTop) sandboxTop.hidden = false;
+          if (head && head.lastChild) head.lastChild.textContent = ' Pembayaran';
+          payBtn.textContent = 'Bayar dengan Midtrans';
+          if (totalLabel) totalLabel.textContent = 'Total checkout';
           if (sandboxNote)
             sandboxNote.textContent =
               'Pembayaran Sandbox hanya simulasi. Belum ada pesanan nyata, perubahan stok, atau pengiriman otomatis.';

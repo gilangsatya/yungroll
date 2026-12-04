@@ -1,5 +1,5 @@
 // MVC: VIEW — logika dan tampilan di browser.
-/* Hero beranda: lima foto melayang yang masuk pakai animasi slide-in lalu berputar otomatis tiap 4 detik (gaya coverflow:
+/* Hero beranda: lima foto melayang yang masuk pakai animasi slide-in lalu berputar otomatis tiap 2,5 detik (gaya coverflow:
    tengah besar, dua samping kecil dan miring). Kartunya nggak bisa diklik (aria-hidden + inert).
    Foto dari pengaturan admin (window.YR_HERO, pas 5) kalau ada, urutannya diacak tiap halaman dimuat; kalau nggak, diacak per kategori
    (js/hero-slides.js). Melayang = animasi CSS; file ini mengisi foto, memasang kelas is-ready (memicu slide-in), menggeser posisi
@@ -13,12 +13,16 @@ if (hero && float) {
   const cards = $$('.v3-float-card', float);
   const n = cards.length;
   const images = cards.map((card) => $('[data-float-photo]', card));
+  // Foto hero tetap: satu foto yang tidak berganti. Kosongkan HERO_PHOTO kalau mau kembali ke foto acak / dari admin.
+  const HERO_PHOTO = 'photos/hero-ruang.jpg';
   const configured = window.YR_HERO;
-  (Array.isArray(configured) && configured.length === n ? shuffle(configured) : pickHeroPhotos())
-    .slice(0, n)
-    .forEach((name, i) => {
-      images[i].src = 'assets/' + encodeURIComponent(name).replace(/%2F/gi, '/');
-    });
+  if (HERO_PHOTO) images[0].src = 'assets/' + HERO_PHOTO;
+  else
+    (Array.isArray(configured) && configured.length === n ? shuffle(configured) : pickHeroPhotos())
+      .slice(0, n)
+      .forEach((name, i) => {
+        images[i].src = 'assets/' + encodeURIComponent(name).replace(/%2F/gi, '/');
+      });
   // Slide-in mulai setelah foto tengah siap (maks 700 ms) biar yang masuk bukan kotak kosong.
   // offsetWidth memaksa keadaan awal (di luar layar) dihitung dulu biar kelas berikutnya jadi transisi; nggak pakai rAF supaya tetap jalan di tab latar belakang.
   const start = () => {
@@ -36,7 +40,7 @@ if (hero && float) {
       const d = (i - at + n) % n;
       card.dataset.pos = d === 0 ? 'center' : d === 1 ? 'next' : d === n - 1 ? 'prev' : 'off';
     });
-  const playing = () => motionOk() && n > 2 && onScreen && !document.hidden;
+  const playing = () => motionOk() && n > 2 && !HERO_PHOTO && onScreen && !document.hidden;
   const plan = () => {
     clearTimeout(timer);
     timer = playing()
@@ -44,7 +48,7 @@ if (hero && float) {
           at = (at + 1) % n;
           render();
           plan();
-        }, 4000)
+        }, 2500)
       : 0;
   };
   const sync = () => {

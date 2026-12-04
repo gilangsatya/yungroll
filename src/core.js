@@ -198,6 +198,16 @@ export function receiptHTML(order, waNumber, sandbox = true) {
   return emailShell('Receipt pesanan yungroll', emailLabel('ORDER RECEIPT'), body, 'yungroll · yungroll.com');
 }
 export const validWANumber = (value) => /^62[0-9]{9,13}$/.test(String(value || ''));
+// Alasan sebuah unit tidak bisa dibeli, dalam kalimat untuk pembeli dan dengan jalan keluar ke katalog.
+// String kosong berarti unit boleh dibeli. Dipakai ongkir dan checkout, jadi aturannya sama di kedua langkah.
+export function unitUnavailable(p) {
+  if (!p || !p.published) return 'Unit tidak ditemukan. Lihat kamera lain di katalog.';
+  // Unit contoh (isDemo) sengaja boleh lewat: situs belum dibuka untuk pembelian nyata, jadi alur login, checkout,
+  // dan simulasi Sandbox tetap bisa dicoba (keputusan pemilik, 4 Des 2026). Tinjau lagi sebelum situs dibuka untuk umum.
+  if (p.status === 'Sold') return 'Unit ini sudah terjual. Lihat kamera lain di katalog.';
+  if (p.status !== 'Ready') return 'Unit ini sedang tidak tersedia. Lihat kamera lain di katalog.';
+  return '';
+}
 
 // Email percobaan: sengaja BUKAN receipt dan bukan bukti pembelian.
 export function testEmailHTML(waNumber) {

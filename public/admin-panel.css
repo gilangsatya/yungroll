@@ -59,9 +59,9 @@
   --r: 16px;
   --r-sm: 12px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --display: 'Instrument Serif', 'Times New Roman', serif;
+  --display: 'Inter', -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
   --sans: 'Inter', -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --mono: 'Inter', -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
   --pad: 16px;
 }
 @media (min-width: 640px) {
@@ -178,7 +178,7 @@ h3 {
 .admin-area {
   display: none;
   font: 500 12px/1.3 var(--mono);
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   color: var(--muted);
 }
 .admin-head-actions {
@@ -225,7 +225,7 @@ h3 {
   border-top: 1px solid var(--line);
   background: var(--bg);
   font: 500 12px/1.4 var(--mono);
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   color: var(--muted);
 }
 .admin-footer a {
@@ -256,8 +256,7 @@ h3 {
   gap: 8px;
   margin: 0 0 14px;
   font: 500 12px/1.3 var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--muted);
 }
 .admin-kicker::before {
@@ -270,8 +269,8 @@ h3 {
 }
 .admin-hero h1,
 .login-head h1 {
-  font: 400 clamp(52px, 13vw, 104px) / 0.96 var(--display);
-  letter-spacing: -0.015em;
+  font: 500 clamp(30px, 6vw, 52px) / 1.1 var(--display);
+  letter-spacing: -0.025em;
 }
 .admin-hero h1 em,
 .login-head h1 em {
@@ -280,8 +279,8 @@ h3 {
 }
 .workspace-top h2,
 .editor-head h2 {
-  font: 400 clamp(34px, 7vw, 48px) / 1 var(--display);
-  letter-spacing: -0.015em;
+  font: 500 clamp(24px, 4vw, 32px) / 1.15 var(--display);
+  letter-spacing: -0.025em;
 }
 
 /* ===== 5. Tombol ===== */
@@ -521,7 +520,7 @@ aside.admin-note {
 }
 aside.admin-note strong {
   font: 500 12px/1.4 var(--mono);
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
 }
 aside.admin-note p {
   margin: 0;
@@ -529,7 +528,7 @@ aside.admin-note p {
 .admin-mail-shortcut-hint {
   margin: 32px 0 12px;
   font: 500 12px/1.5 var(--mono);
-  letter-spacing: 0.06em;
+  letter-spacing: 0;
   color: var(--muted);
 }
 
@@ -637,12 +636,12 @@ aside.admin-note p {
 .hero-graphic-label,
 .hero-graphic span {
   font: 500 12px/1.5 var(--mono);
-  letter-spacing: 0.08em;
+  letter-spacing: 0;
   color: var(--on-dark-muted);
 }
 .hero-graphic strong {
-  font: 400 clamp(72px, 16vw, 140px) / 0.8 var(--display);
-  letter-spacing: -0.02em;
+  font: 500 clamp(56px, 11vw, 96px) / 0.95 var(--display);
+  letter-spacing: -0.04em;
   color: var(--flash);
 }
 .hero-graphic span {
@@ -664,12 +663,12 @@ aside.admin-note p {
 }
 .admin-metrics small {
   font: 500 12px/1.35 var(--mono);
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   color: var(--muted);
 }
 .admin-metrics strong {
-  font: 400 48px/1 var(--display);
-  letter-spacing: -0.01em;
+  font: 500 36px/1 var(--display);
+  letter-spacing: -0.025em;
 }
 @media (min-width: 960px) {
   .admin-hero {
@@ -805,8 +804,7 @@ aside.admin-note p {
 }
 .item-brand {
   font: 500 12px/1.3 var(--mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--muted);
 }
 .item-info {
@@ -860,8 +858,7 @@ aside.admin-note p {
   border-radius: 999px;
   background: var(--bg);
   font: 500 12px/1 var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--muted-strong);
 }
 .stock-pill::before {
@@ -1678,4 +1675,212 @@ aside.admin-note p {
   min-height: 36px;
   padding: 0 14px;
   font-size: 13px;
+}
+
+/* ===== 15. Dashboard berbox: batas jelas di setiap blok agar mudah dipindai ===== */
+.admin-workspace {
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.admin-metrics > div {
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.admin-metrics strong {
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 960px) {
+  .admin-side {
+    border: 1px solid var(--line);
+    background: var(--bg);
+  }
+}
+.inventory-list {
+  display: grid;
+  gap: 10px;
+  border-top: 0;
+}
+.inventory-item {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+}
+#productList .inventory-item {
+  padding: 10px 14px;
+}
+
+/* Pesanan: ringkasan, filter, dan kartu */
+.order-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.order-stats > div {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--paper);
+}
+.order-stats small {
+  font: 500 12px/1.35 var(--sans);
+  color: var(--muted);
+}
+.order-stats strong {
+  font: 500 28px/1 var(--display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.order-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.order-filters .admin-status {
+  margin: 0 0 0 auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+.order-chip {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted-strong);
+  font: 500 14px/1 var(--sans);
+  cursor: pointer;
+}
+.order-chip:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.order-chip.is-active {
+  border-color: var(--dark);
+  background: var(--dark);
+  color: var(--on-dark);
+}
+.order-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.order-list {
+  display: grid;
+  gap: 12px;
+}
+.order-card {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+  overflow: hidden;
+}
+.order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+.order-id {
+  font: 500 13px/1.3 var(--sans);
+  color: var(--muted-strong);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.order-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.order-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted-strong);
+  font: 500 12px/1 var(--sans);
+  white-space: nowrap;
+}
+.order-pill.is-ok {
+  border-color: transparent;
+  background: var(--ok-surface);
+  color: var(--ok);
+}
+.order-pill.is-hold {
+  border-color: transparent;
+  background: var(--hold-surface);
+  color: var(--hold);
+}
+.order-pill.is-error {
+  border-color: transparent;
+  background: var(--accent-soft);
+  color: var(--error);
+}
+.order-pill.is-env {
+  border-color: var(--dark);
+  background: var(--dark);
+  color: var(--on-dark);
+}
+.order-body {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+.order-body small {
+  display: block;
+  margin-bottom: 4px;
+  font: 500 12px/1.3 var(--sans);
+  color: var(--muted);
+}
+.order-body p {
+  margin: 0;
+  font: 500 15px/1.4 var(--sans);
+  overflow-wrap: anywhere;
+}
+.order-body .order-sub {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--muted);
+}
+.order-body .order-total {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.order-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+.order-foot button {
+  flex: 1 1 200px;
+  min-height: 44px;
+}
+@media (min-width: 720px) {
+  .order-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .order-body {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.6fr) auto;
+    gap: 24px;
+    align-items: start;
+  }
+  .order-body > div:last-child {
+    text-align: right;
+  }
+  .order-foot button {
+    flex: 0 0 auto;
+  }
 }

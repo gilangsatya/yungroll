@@ -63,12 +63,10 @@
     <main>
       <section aria-labelledby="pageTitle" class="v3-page-head">
         <div class="content-wrap">
-          <p class="eyebrow">RENTAL · YOGYAKARTA</p>
+          <p class="eyebrow">Rental, Yogyakarta</p>
           <div class="v3-page-title">
             <h1 class="v3-h1" id="pageTitle">Rental for Yogyakarta!</h1>
-            <p class="v3-lead">
-              Khusus warga Yogyakarta. Pilih unit dan tanggal, lalu kirim pengajuan lewat WhatsApp.
-            </p>
+            <p class="v3-lead">Pilih unit dan tanggal, lalu kirim pengajuan lewat WhatsApp.</p>
           </div>
         </div>
       </section>
@@ -76,14 +74,11 @@
         <div class="content-wrap">
           <div class="rent-split">
             <div class="rent-split-catalog">
-              <div class="v3-section-head">
-                <div><h2 class="v3-h2">Choose a camera</h2></div>
-              </div>
               <div aria-live="polite" class="rental-grid" data-reveal-group="" id="rentalProducts"></div>
             </div>
             <div class="rent-split-request">
               <div class="v3-section-head">
-                <div><h2 class="v3-h2" id="reqTitle">Pick your date</h2></div>
+                <div><h2 class="v3-h2" id="reqTitle" tabindex="-1">Pick your date</h2></div>
                 <p>
                   Pilih tanggal ambil dan kembali (1 hari = ambil hari ini, kembali besok jam yang sama).
                   Admin mengonfirmasi ketersediaan dan biaya lewat WhatsApp.
@@ -123,7 +118,15 @@
                   ><input name="jogja" type="checkbox" /><span
                     >Saya berada di Yogyakarta dan bisa mengambil kamera di sini.</span
                   ></label
-                ><button class="v3-btn v3-btn-primary" type="submit">Send request via WhatsApp</button>
+                ><dl aria-label="Ringkasan pengajuan" class="rent-summary" data-rent-summary=""></dl>
+                <p class="rent-note">
+                  Pengajuan belum terkirim sampai kamu menekan Kirim di WhatsApp. Admin mengonfirmasi
+                  ketersediaan dan biaya, jadi tunggu balasannya.
+                </p>
+                <div class="rent-actions">
+                  <button class="v3-btn v3-btn-primary" type="submit">Buka WhatsApp</button
+                  ><button class="v3-btn v3-btn-ghost" data-rent-copy="" type="button">Salin pesan</button>
+                </div>
                 <p aria-live="polite" class="rent-msg" data-rent-msg="" role="status"></p>
               </form>
             </div>
@@ -134,7 +137,7 @@
         <div class="content-wrap">
           <div class="rental-info">
             <div class="rental-info-copy" data-reveal="">
-              <p class="eyebrow">PENGAMBILAN DENGAN JANJI</p>
+              <p class="eyebrow">Pengambilan dengan janji</p>
               <h2 class="v3-h2" id="rentalInfoTitle">Jadwal pengambilan disepakati bersama.</h2>
               <p class="v3-lead">
                 Satu lokasi pengambilan berlaku untuk seluruh unit rental. Alamat lengkap diberikan setelah
@@ -156,7 +159,7 @@
             </div>
           </div>
           <div class="rental-policy" data-reveal="">
-            <p class="eyebrow">CARA RENTAL</p>
+            <p class="eyebrow">Cara rental</p>
             <ol class="v3-steps">
               <li>
                 <span class="v3-label">01</span>
@@ -180,20 +183,19 @@
         <div class="footer-top">
           <div class="footer-brand">
             <p class="footer-mark">yungroll</p>
-            <p>Curated digicams, new stories.<br />Digicam pilihan dari Yogyakarta.</p>
+            <p>Digicam pilihan dari Yogyakarta.</p>
           </div>
           <nav aria-label="Tautan footer" class="footer-links">
             <div>
-              <small>EXPLORE</small><a href="shop.html">Catalog</a><a href="rent.html">Rental</a
+              <small>Explore</small><a href="shop.html">Catalog</a><a href="rent.html">Rental</a
               ><a href="gallery.html">Gallery</a><a href="guide.html">Guide</a>
             </div>
             <div>
-              <small>BELANJA</small><a href="orders.html">My orders</a><span>Satu unit per pesanan</span
-              ><span>Kirim ke seluruh Indonesia</span><span>Bayar lewat Midtrans</span
-              ><span>Rental khusus warga Yogyakarta</span>
+              <small>Belanja</small><a href="orders.html">My orders</a><span>Satu unit per pesanan</span
+              ><span>Kirim ke seluruh Indonesia</span><span>Bayar lewat Midtrans</span>
             </div>
             <div>
-              <small>BANTUAN</small><a href="guide.html">Camera guide</a
+              <small>Bantuan</small><a href="guide.html">Camera guide</a
               ><a href="guide.html#memory">Memory cards</a><a href="guide.html#transfer">Photo transfer</a
               ><a data-wa-link="" hidden="" href="#" rel="noopener noreferrer" target="_blank"
                 >Chat WhatsApp</a
@@ -202,7 +204,7 @@
           </nav>
         </div>
         <div class="footer-bottom">
-          <span>© 2026 yungroll</span><span>CURATED DIGICAMS · YOGYAKARTA</span>
+          <span>© 2026 yungroll</span><span>Yogyakarta, Indonesia</span>
         </div>
       </div>
     </footer>

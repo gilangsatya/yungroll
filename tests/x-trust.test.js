@@ -42,10 +42,15 @@ test('ikon X ada di navbar semua halaman publik dan footer tidak lagi memuatnya'
 test('beranda: bagian kepercayaan X selalu tampil (tidak tersembunyi), tautan di ulasan, dan semua tautan X aman', () => {
   const html = read('index.html');
   const trust = html.match(/<section aria-labelledby="xTrustTitle"[^]*?<\/section>/)?.[0] || '';
-  assert.ok(trust && !/\shidden/.test(trust), 'bagian kepercayaan ada dan tidak hidden');
+  const trustOpen = trust.match(/^<section[^>]*>/)?.[0] || '';
+  const trustBox = trust.slice(0, trust.indexOf('<div aria-labelledby="reviewsTitle"'));
+  assert.ok(
+    trust && !/\shidden/.test(trustOpen) && !/\shidden/.test(trustBox),
+    'bagian kepercayaan ada dan tidak hidden (hanya blok ulasan di dalamnya yang boleh tersembunyi)'
+  );
   assert.match(trust, /Trusted by buyers on X/);
-  const reviews = html.match(/<section aria-labelledby="reviewsTitle"[^]*?<\/section>/)?.[0] || '';
-  assert.ok(reviews.includes(X), 'tautan rekam jejak di bagian ulasan');
+  const reviews = html.match(/<div aria-labelledby="reviewsTitle"[^]*?<\/section>/)?.[0] || '';
+  assert.ok(reviews.includes(X), 'tautan rekam jejak di bagian ulasan (digabung dalam kotak kepercayaan X)');
   assert.ok(
     html.indexOf('id="xTrust"') < html.indexOf('id="reviews"'),
     'kepercayaan X berdampingan sebelum ulasan'
@@ -64,14 +69,13 @@ test('checkout: baris rekam jejak X berupa elemen terpisah dari #payHint (yang t
   assert.ok(hint && !hint.includes('x.com'), 'payHint tidak memuat tautan (akan tertimpa JS)');
 });
 
-test('teks kepercayaan hanya memuat fakta dari pemilik (sejak September 2019, 1K followers, 6K posts dari profil X asli), tanpa klaim penjualan atau nama lama', () => {
+test('teks kepercayaan hanya memuat fakta dari pemilik (sejak September 2019, 1.251 followers, 17 following dari profil X asli), tanpa klaim penjualan atau nama lama', () => {
   const trust = read('index.html').match(/<section aria-labelledby="xTrustTitle"[^]*?<\/section>/)?.[0] || '';
   const text = trust.replace(/<[^>]+>/g, ' ');
-  assert.match(text, /September 2019/);
-  assert.match(text, /1K followers/);
-  assert.match(text, /6K posts/);
+  assert.match(trust, /alt="Profil X @_yungroll: Yogyakarta, joined September 2019, 17 following, 1,251 followers"/);
+  assert.match(trust, /src="assets\/photos\/x-profil-yungroll\.jpg"/);
   assert.doesNotMatch(
-    text.replace(/September 2019|1K followers|6K posts/g, ''),
+    text.replace(/September 2019|1,251|17|@_yungroll/g, ''),
     /\d/,
     'tidak ada angka klaim lain'
   );
